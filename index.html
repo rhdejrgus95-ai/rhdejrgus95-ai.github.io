@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0D">
+<title>MONEYPICK 무료 계산기 | 머니픽</title>
+<meta name="description" content="머니픽이 만든 무료 금융 계산기 모음. 배당소득·금융소득종합과세를 3초 만에 계산해 보세요.">
+<style>
+  :root{
+    --bg:#0B0B0D; --card:#141518; --line:#2E3138; --line2:#3A3D45;
+    --gold:#F5C518; --white:#F5F6F8; --gray:#C3C6CC; --gray2:#969AA2;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--white);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",Arial,sans-serif;
+    font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+    word-break:keep-all; padding:0 0 48px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 18px}
+  header{display:flex;align-items:baseline;justify-content:space-between;padding:26px 0 18px}
+  .logo{font-size:22px;font-weight:800;letter-spacing:.02em}
+  .logo b{color:var(--gold)}
+  .badge{font-size:11px;color:var(--gray2);border:1px solid var(--line);border-radius:20px;padding:5px 10px;white-space:nowrap}
+
+  .hero{
+    background:linear-gradient(160deg,#181613 0%,#141518 45%,#141518 100%);
+    border:1px solid #3A3423; border-radius:20px; padding:26px 20px 22px;
+    position:relative; overflow:hidden; margin-bottom:18px;
+  }
+  .hero:after{
+    content:""; position:absolute; right:-70px; top:-90px; width:220px; height:220px; border-radius:50%;
+    background:radial-gradient(circle,rgba(245,197,24,.14),rgba(245,197,24,0) 70%);
+  }
+  .eyebrow{font-size:12px; font-weight:800; letter-spacing:.12em; color:var(--gold); margin:0 0 10px}
+  .hero h1{font-size:24px; line-height:1.35; font-weight:800; margin:0 0 10px; letter-spacing:-.01em}
+  .hero h1 em{font-style:normal; color:var(--gold)}
+  .hero p{font-size:13.5px; color:var(--gray2); margin:0}
+
+  .list{display:grid; gap:12px}
+  a.tool{
+    display:flex; align-items:center; gap:14px; text-decoration:none;
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:18px; color:inherit; transition:border-color .15s ease, transform .15s ease;
+  }
+  a.tool:active{transform:scale(.99); border-color:var(--line2)}
+  .icon{
+    flex:0 0 44px; width:44px; height:44px; border-radius:13px;
+    background:#1E1A0E; border:1px solid #3A3423;
+    display:grid; place-items:center; font-size:20px;
+  }
+  .tool-title{font-size:15.5px; font-weight:750; margin:0 0 3px}
+  .tool-desc{font-size:12.5px; color:var(--gray2); margin:0; line-height:1.45}
+  .arrow{color:var(--gold); font-size:18px; margin-left:auto; padding-left:6px}
+
+  .soon{opacity:.55}
+  .soon .tool-title{color:var(--gray)}
+
+  .note{font-size:12px; color:#6E727A; line-height:1.6; margin:22px 2px 0; text-align:center}
+  .note b{color:var(--gray2); font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><b>MONEY</b><span>PICK</span></div>
+    <div class="badge">무료 계산기</div>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">MONEYPICK TOOLS</p>
+    <h1>돈이 되는 숫자,<br><em>3초</em> 만에 확인하세요.</h1>
+    <p>머니픽이 직접 만든 무료 금융 계산기입니다. 설치도, 로그인도 없이 바로 쓸 수 있어요.</p>
+  </section>
+
+  <div class="list">
+    <a class="tool" href="./dividend/">
+      <div class="icon">📊</div>
+      <div>
+        <p class="tool-title">배당·금융소득종합과세 계산기</p>
+        <p class="tool-desc">연 배당소득에 붙는 세금과 2,000만 원 초과 시 종합과세 여부를 한눈에</p>
+      </div>
+      <span class="arrow">›</span>
+    </a>
+
+    <div class="tool soon">
+      <div class="icon">🧾</div>
+      <div>
+        <p class="tool-title">연말정산 환급 계산기</p>
+        <p class="tool-desc">곧 공개됩니다</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">본 계산기는 참고용이며, 실제 세액은 개인별 소득·공제 조건에 따라 달라질 수 있습니다.<br><b>@moneypick__k</b></p>
+</div>
+</body>
+</html>

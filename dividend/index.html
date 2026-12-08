@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0D">
+<title>배당·금융소득종합과세 계산기 | MONEYPICK</title>
+<style>
+  :root{
+    --bg:#0B0B0D;
+    --card:#141518;
+    --card2:#1A1B1F;
+    --line:#2E3138;
+    --line2:#3A3D45;
+    --gold:#F5C518;
+    --gold-soft:#E8BA4A;
+    --gold-dim:#7A6428;
+    --white:#F5F6F8;
+    --gray:#C3C6CC;
+    --gray2:#969AA2;
+    --red:#F05656;
+    --red-bg:#2C1618;
+    --blue:#569CEC;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--white);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",Arial,"Helvetica Neue",sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    padding:0 0 40px;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 18px}
+  .mnum{font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+
+  /* header */
+  header{display:flex;align-items:baseline;justify-content:space-between;padding:22px 0 14px}
+  .logo{font-size:21px;font-weight:800;letter-spacing:0.02em}
+  .logo b{color:var(--gold)}
+  .logo span{color:var(--white)}
+  .badge{font-size:11px;color:var(--gray2);border:1px solid var(--line);border-radius:20px;padding:5px 10px;white-space:nowrap}
+
+  .title{font-size:19px;font-weight:700;margin:6px 0 2px}
+  .subtitle{font-size:13px;color:var(--gray2);margin-bottom:16px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+  .sec-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0 0 4px}
+  .sec-title em{font-style:normal;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:0.06em}
+  .sec-desc{font-size:12.5px;color:var(--gray2);margin:0 0 14px;line-height:1.45}
+
+  /* hero */
+  .hero{
+    background:linear-gradient(160deg,#181613 0%,#141518 42%,#141518 100%);
+    border:1px solid #3A3423;
+    border-radius:18px;padding:20px 18px 18px;margin-bottom:12px;
+    position:relative;overflow:hidden;
+  }
+  .hero:after{
+    content:"";position:absolute;right:-70px;top:-90px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(245,197,24,0.13),rgba(245,197,24,0) 70%);
+  }
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .hero-label{font-size:12.5px;color:var(--gray2)}
+  .chip{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:20px;white-space:nowrap}
+  .chip.ok{color:#7FD08A;background:#152A1B;border:1px solid #2C5436}
+  .chip.warn{color:#F0B24A;background:#2B2413;border:1px solid #5C4A1E}
+  .chip.over{color:#FF8A8A;background:var(--red-bg);border:1px solid #6E2C30}
+  .hero-amount{font-size:36px;font-weight:800;margin:6px 0 16px;letter-spacing:-0.03em}
+  .hero-amount small{font-size:16px;font-weight:600;color:var(--gray2);margin-left:4px}
+
+  .bar{position:relative;height:12px;border-radius:8px;background:#22242A;overflow:hidden;display:flex}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#C79F12,#F5C518);transition:width .25s ease}
+  .bar-over{height:100%;background:linear-gradient(90deg,#D84343,#F05656);transition:width .25s ease}
+  .bar-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:#6E727C;left:0;transition:left .25s ease}
+  .bar-scale{display:flex;justify-content:space-between;font-size:11px;color:#7C8088;margin-top:6px}
+  .hero-grid{display:flex;gap:10px;margin-top:14px}
+  .hero-cell{flex:1;background:#101114;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .hero-cell .k{font-size:11.5px;color:var(--gray2);display:block;margin-bottom:3px}
+  .hero-cell .v{font-size:17px;font-weight:800}
+  .v.gold{color:var(--gold)}
+  .v.red{color:#FF7B7B}
+
+  /* inputs */
+  .field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #23252B}
+  .field:last-child{border-bottom:0;padding-bottom:2px}
+  .field label{font-size:14px;color:var(--gray);display:flex;flex-direction:column;gap:2px}
+  .field label i{font-style:normal;font-size:11.5px;color:#7C8088}
+  .inp-wrap{display:flex;align-items:center;gap:6px;min-width:0}
+  input.txt{
+    background:#0E0F11;border:1px solid var(--line2);border-radius:9px;color:var(--white);
+    font-size:16px;font-weight:700;text-align:right;padding:9px 11px;width:150px;
+    font-variant-numeric:tabular-nums;outline:none;
+  }
+  input.txt:focus{border-color:var(--gold);background:#141408}
+  input.txt.name{text-align:left;font-weight:600;width:100%;min-width:0;flex:1}
+  .unit{font-size:13px;color:var(--gray2);min-width:14px}
+
+  /* holdings */
+  .hold{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:9px}
+  .hold-top{display:flex;align-items:center;gap:8px}
+  .seg{display:flex;background:#0E0F11;border:1px solid var(--line2);border-radius:8px;padding:2px;flex:none}
+  .seg button{
+    background:transparent;border:0;color:var(--gray2);font-size:12px;font-weight:700;
+    padding:5px 9px;border-radius:6px;cursor:pointer;font-family:inherit;
+  }
+  .seg button.on{background:var(--gold);color:#141200}
+  .del{background:transparent;border:0;color:#6E727C;font-size:17px;line-height:1;padding:6px 4px;cursor:pointer;flex:none}
+  .hold-grid{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .hg{flex:1 1 74px;min-width:74px;display:flex;flex-direction:column;gap:3px}
+  .hg .lb{font-size:10.5px;color:#7C8088;padding-left:2px}
+  .hg input{
+    background:#0E0F11;border:1px solid var(--line2);border-radius:8px;color:var(--white);
+    font-size:14.5px;font-weight:700;padding:8px 9px;width:100%;text-align:right;
+    font-variant-numeric:tabular-nums;outline:none;
+  }
+  .hg input:focus{border-color:var(--gold)}
+  .hamt{flex:1 1 100px;min-width:100px;display:flex;flex-direction:column;gap:3px;justify-content:flex-end}
+  .hamt .lb{font-size:10.5px;color:#7C8088;padding-left:2px}
+  .hamt b{font-size:15px;font-weight:800;color:var(--gold);text-align:right;padding-bottom:8px;font-variant-numeric:tabular-nums}
+  .hidden{display:none!important}
+  .addbtn{
+    width:100%;background:#101114;border:1px dashed var(--line2);color:var(--gold);
+    font-size:13.5px;font-weight:700;padding:12px;border-radius:11px;cursor:pointer;font-family:inherit;
+  }
+  .addbtn:active{background:#16170F}
+  .subtotal{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:12px;border-top:1px solid #23252B;font-size:13px;color:var(--gray2)}
+  .subtotal b{font-size:17px;color:var(--white);font-weight:800}
+
+  /* results */
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .stat{flex:1 1 calc(50% - 8px);min-width:140px;background:#101114;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  .stat .k{font-size:11.5px;color:var(--gray2);display:block;margin-bottom:2px}
+  .stat .v{font-size:19px;font-weight:800;letter-spacing:-0.02em}
+  .stat .s{font-size:11px;color:#7C8088;margin-top:2px}
+  .stat.hl{border-color:#5C4A1E;background:#191507}
+  .stat.hl .v{color:var(--gold)}
+  .stat.bad .v{color:#FF7B7B}
+  .stat.good .v{color:#7FD08A}
+
+  details{margin-top:12px;border-top:1px solid #23252B;padding-top:10px}
+  summary{font-size:12.5px;color:var(--gray2);cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"계산 내역 보기 ▾";font-size:12px;color:var(--gold-soft)}
+  details[open] summary:after{content:"접기 ▴"}
+  .rows{margin-top:10px}
+  .row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 0;color:var(--gray2)}
+  .row b{color:var(--gray);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row.tot{border-top:1px solid #23252B;margin-top:4px;padding-top:8px;color:var(--white);font-weight:700}
+  .row.tot b{color:var(--gold)}
+
+  select.sel{
+    width:100%;background:#0E0F11;border:1px solid var(--line2);color:var(--white);
+    font-size:14px;font-weight:600;padding:11px 34px 11px 12px;border-radius:10px;font-family:inherit;
+    text-overflow:ellipsis;
+    appearance:none;-webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#8A8E96 50%),linear-gradient(135deg,#8A8E96 50%,transparent 50%);
+    background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  select.sel:focus{outline:none;border-color:var(--gold)}
+  .note{font-size:12px;color:#8A8E96;line-height:1.55;margin:10px 0 0}
+  .note b{color:var(--gray)}
+
+  .alert{display:flex;gap:9px;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.5;margin-top:12px}
+  .alert.over{background:var(--red-bg);border:1px solid #6E2C30;color:#F3C9C9}
+  .alert.warn{background:#221C0F;border:1px solid #55431B;color:#EADCB4}
+  .alert.ok{background:#12200F;border:1px solid #2A4A26;color:#CBE3C4}
+  .alert i{font-style:normal;font-weight:800;color:var(--gold)}
+  .alert b{color:#fff}
+
+  ul.tips{margin:0;padding:0;list-style:none}
+  ul.tips li{position:relative;padding:0 0 0 15px;margin-bottom:10px;font-size:12.5px;line-height:1.6;color:var(--gray)}
+  ul.tips li:last-child{margin-bottom:0}
+  ul.tips li:before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--gold-dim)}
+  ul.tips b{color:var(--white)}
+
+  .reset{
+    width:100%;background:transparent;border:1px solid var(--line2);color:var(--gray2);
+    font-size:13px;font-weight:600;padding:13px;border-radius:12px;cursor:pointer;font-family:inherit;margin-top:4px;
+  }
+  footer{text-align:center;padding:22px 8px 0;font-size:11.5px;color:#6E727C;line-height:1.7}
+  footer b{color:var(--gold-soft);font-size:13px}
+  .disclaim{font-size:11px;color:#5C6068;margin-top:10px;line-height:1.6}
+
+  @media (max-width:400px){
+    .hero-amount{font-size:31px}
+    input.txt{width:128px;font-size:15px}
+    .wrap{padding:0 14px}
+  }
+  @media (max-width:380px){
+    .field{flex-direction:column;align-items:stretch;gap:6px}
+    .inp-wrap{justify-content:flex-end}
+    input.txt{width:100%}
+    .hero-cell .v{font-size:15px}
+    .hold-top{flex-wrap:wrap}
+    input.txt.name{flex:1 1 100%}
+  }
+  @media (min-width:721px){
+    body{padding-top:10px}
+    .hero-amount{font-size:40px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span>MONEY</span><b>PICK</b></div>
+    <div class="badge">2026년 귀속 기준</div>
+  </header>
+
+  <div class="title">배당 · 금융소득종합과세 계산기</div>
+  <div class="subtitle">이자 + 배당 2,000만원, 넘기 전에 미리 계산해 보세요.</div>
+
+  <!-- SUMMARY -->
+  <div class="hero">
+    <div class="hero-top">
+      <span class="hero-label">2026년 금융소득 (세전 합계)</span>
+      <span class="chip ok" id="chip">한도 이내</span>
+    </div>
+    <div class="hero-amount mnum" id="finTotal">0<small>원</small></div>
+
+    <div class="bar">
+      <div class="bar-fill" id="barFill" style="width:0%"></div>
+      <div class="bar-over" id="barOver" style="width:0%"></div>
+      <div class="bar-mark" id="barMark" style="left:100%"></div>
+    </div>
+    <div class="bar-scale"><span>0원</span><span>종합과세 기준 2,000만원</span></div>
+
+    <div class="hero-grid">
+      <div class="hero-cell">
+        <span class="k">남은 여유 한도</span>
+        <div class="v gold mnum" id="remain">0원</div>
+      </div>
+      <div class="hero-cell">
+        <span class="k">2,000만원 초과</span>
+        <div class="v mnum" id="excess">0원</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. 이미 받은 소득 -->
+  <div class="card">
+    <div class="sec-title"><em>01</em> 올해 이미 받은 소득</div>
+    <p class="sec-desc">세전 금액으로 넣어 주세요. ISA·연금저축·IRP 안에서 난 소득은 합산 대상이 아니므로 빼고 적습니다.</p>
+
+    <div class="field">
+      <label>이자소득<i>예금·적금·채권·발행어음·RP</i></label>
+      <div class="inp-wrap">
+        <input class="txt mnum" id="inInterest" inputmode="numeric" value="2,500,000">
+        <span class="unit">원</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>배당소득 — 국내<i>배당가산(10%) 대상</i></label>
+      <div class="inp-wrap">
+        <input class="txt mnum" id="inDivKr" inputmode="numeric" value="0">
+        <span class="unit">원</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>배당소득 — 해외·기타<i>해외주식 배당, ETF 분배금 등</i></label>
+      <div class="inp-wrap">
+        <input class="txt mnum" id="inDivEtc" inputmode="numeric" value="0">
+        <span class="unit">원</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 보유 종목 -->
+  <div class="card">
+    <div class="sec-title"><em>02</em> 보유 종목 — 앞으로 받을 배당</div>
+    <p class="sec-desc">연간 주당 배당금 × 수량으로 계산합니다. 해외 종목은 주당 배당금을 달러로 넣고 환율을 확인하세요. 처음 열면 예시 종목이 채워져 있으니 내 종목으로 바꿔 주세요.</p>
+
+    <div id="hlist"></div>
+    <button class="addbtn" id="addHold">+ 종목 추가</button>
+
+    <div class="subtotal">
+      <span>보유 종목 예상 배당 합계</span>
+      <b class="mnum" id="holdSum">0원</b>
+    </div>
+  </div>
+
+  <!-- 3. 세금 -->
+  <div class="card">
+    <div class="sec-title"><em>03</em> 예상 세금과 실수령액</div>
+    <p class="sec-desc">2,000만원을 넘으면 넘는 금액만 다른 종합소득과 합산됩니다. 내 다른 소득 구간을 골라 주세요.</p>
+
+    <select class="sel" id="otherSel">
+      <option value="0">다른 소득 없음 · 금융소득만</option>
+      <option value="12000000">과표 1,400만 이하 · 연봉 2,500만</option>
+      <option value="40000000" selected>과표 5,000만 이하 · 연봉 6,000만</option>
+      <option value="70000000">과표 8,800만 이하 · 연봉 1억</option>
+      <option value="110000000">과표 1.5억 이하 · 연봉 1.7억</option>
+      <option value="200000000">과표 3억 이하 · 연봉 3억</option>
+      <option value="350000000">과표 5억 이하</option>
+      <option value="600000000">과표 10억 이하</option>
+    </select>
+    <p class="note" style="margin-top:8px">직장인은 연말정산 원천징수영수증의 <b>‘종합소득 과세표준’</b>을 넣으면 더 정확합니다.</p>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat">
+        <span class="k">기납부 원천징수 15.4%</span>
+        <div class="v mnum" id="rWithhold">0원</div>
+        <div class="s">소득세 14% + 지방세 1.4%</div>
+      </div>
+      <div class="stat hl">
+        <span class="k">5월에 추가로 낼 세금</span>
+        <div class="v mnum" id="rExtra">0원</div>
+        <div class="s" id="rExtraSub">소득세 + 지방소득세</div>
+      </div>
+      <div class="stat">
+        <span class="k">세후 실수령액</span>
+        <div class="v mnum" id="rNet">0원</div>
+        <div class="s" id="rNetSub">세전 − 세금</div>
+      </div>
+      <div class="stat">
+        <span class="k">실효세율</span>
+        <div class="v mnum" id="rRate">0%</div>
+        <div class="s" id="rRateSub">세금 합계 ÷ 세전 금융소득</div>
+      </div>
+    </div>
+
+    <div id="alertBox"></div>
+
+    <details>
+      <summary>계산 내역</summary>
+      <div class="rows" id="detailRows"></div>
+    </details>
+  </div>
+
+  <!-- 4. 건보료 -->
+  <div class="card">
+    <div class="sec-title"><em>04</em> 건강보험료 참고</div>
+    <p class="sec-desc">금융소득이 늘면 세금 말고 보험료도 따라옵니다. 2026년 보험료율 7.19% 기준 단순 추정입니다.</p>
+
+    <select class="sel" id="insSel">
+      <option value="employee" selected>직장가입자 (회사에 다니는 중)</option>
+      <option value="region">지역가입자 (은퇴·자영업 등)</option>
+      <option value="dependent">피부양자 (가족 건보에 올라가 있음)</option>
+      <option value="none">해당 없음 / 모르겠음</option>
+    </select>
+
+    <div class="stats" style="margin-top:12px">
+      <div class="stat">
+        <span class="k">월 추가 부담 (추정)</span>
+        <div class="v mnum" id="rIns">0원</div>
+        <div class="s">건강보험 + 장기요양</div>
+      </div>
+      <div class="stat">
+        <span class="k">연 환산</span>
+        <div class="v mnum" id="rInsYear">0원</div>
+        <div class="s">12개월 기준</div>
+      </div>
+    </div>
+
+    <div id="insBox"></div>
+  </div>
+
+  <!-- 5. tips -->
+  <div class="card">
+    <div class="sec-title"><em>05</em> 계산 전에 꼭 알아두세요</div>
+    <ul class="tips">
+      <li><b>2,000만원 전체가 아니라 넘는 부분만</b> 다른 소득과 합쳐집니다. 2,000만원까지는 14%(+지방세 1.4%)로 끝납니다.</li>
+      <li><b>비교과세</b>라서, 합산 방식 세액이 14% 분리과세 세액보다 작으면 추가로 낼 세금이 0원입니다. 다만 2,000만원을 넘으면 <b>5월 신고 대상</b>은 맞습니다.</li>
+      <li><b>배당가산(Gross-up)은 2026년 지급분 10%</b>, 2027년 지급분부터 11%입니다. 늘어난 금액만큼 배당세액공제로 돌려받습니다.</li>
+      <li><b>결산배당의 소득 귀속은 잉여금처분 결의일(3월 주총)</b>입니다. 12월 배당락·입금과 올해 2,000만원 한도는 별개이고, 중간·분기배당은 결의일, ETF 분배금은 지급일 기준입니다.</li>
+      <li><b>해외 배당은 원천징수가 없어 2,000만원 이하라도 종합과세 신고 대상</b>입니다. 이 계산기에서는 합계에 포함해 계산합니다.</li>
+      <li><b>고배당기업 공시 종목</b>의 배당은 5월 신고 때 분리과세(14~30%)를 선택할 수 있습니다. 이 계산기에는 반영되지 않았습니다.</li>
+      <li>건강보험료는 2026년 요율 기준 추정이며, 올해 소득은 보통 <b>내년 11월분부터</b> 반영됩니다.</li>
+    </ul>
+  </div>
+
+  <button class="reset" id="resetBtn">입력값 초기화</button>
+
+  <footer>
+    <b>@moneypick__k</b><br>
+    복잡한 주식·재테크를 돈 되는 정보로 Pick!<br>
+    <span style="color:#5C6068">litt.ly/moneypick__k</span>
+    <div class="disclaim">
+      본 계산기는 2026년 귀속 소득세법(제14조·제55조·제56조·제62조)과 2026년 건강보험료율을 기준으로 한 참고용 간이 계산입니다.
+      소득공제·세액공제·외국납부세액공제·고배당기업 분리과세 등은 반영하지 않았으므로 실제 신고·고지 금액과 차이가 있을 수 있습니다.
+      정확한 세액은 홈택스 또는 세무사 상담으로 확인하세요.
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "moneypick_fin_income_2026_v1";
+  var LIMIT = 20000000;      // 종합과세 기준금액
+  var RATE = 0.14;           // 이자·배당 원천징수세율
+  var LOCAL = 0.10;          // 개인지방소득세 (소득세의 10%)
+  var GROSSUP = 0.10;        // 배당가산율 (2026년 지급분)
+  var HI_RATE = 0.0719;      // 2026년 건강보험료율
+  var LTC_RATE = 0.1314;     // 장기요양보험료 = 건강보험료의 13.14%
+
+  var DEFAULTS = {
+    interest: 2500000,
+    divKr: 0,
+    divEtc: 0,
+    other: 40000000,
+    ins: "employee",
+    holdings: [
+      { cur:"kr", name:"삼성전자",   qty:300,  dps:1500, fx:1316 },
+      { cur:"kr", name:"KT&G",       qty:100,  dps:5400, fx:1316 },
+      { cur:"kr", name:"맥쿼리인프라", qty:1000, dps:700,  fx:1316 },
+      { cur:"us", name:"SCHD",       qty:60,   dps:0.82, fx:1316 }
+    ]
+  };
+
+  var S = null;
+
+  /* ---------- 숫자 유틸 ---------- */
+  function digits(str, dec){
+    var s = String(str == null ? "" : str).replace(/,/g, "");
+    s = dec ? s.replace(/[^\d.]/g, "") : s.replace(/[^\d]/g, "");
+    if (dec) {
+      var parts = s.split(".");
+      s = parts.shift() + (parts.length ? "." + parts.join("").slice(0,4) : "");
+    }
+    return s;
+  }
+  function group(s, dec){
+    if (!s) return "";
+    var p = s.split(".");
+    var n = p[0] === "" ? "0" : Number(p[0]).toLocaleString("en-US");
+    return (dec && p.length > 1) ? n + "." + p[1] : n;
+  }
+  function num(v){ var n = Number(String(v).replace(/[^\d.]/g,"")); return isFinite(n) ? n : 0; }
+  function won(n){
+    var v = Math.round(n);
+    var sign = v < 0 ? "-" : "";
+    return sign + Math.abs(v).toLocaleString("ko-KR") + "원";
+  }
+  function man(n){ return Math.round(n / 10000).toLocaleString("ko-KR"); }
+
+  /* ---------- 상태 ---------- */
+  function load(){
+    var base = JSON.parse(JSON.stringify(DEFAULTS));
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === "object") {
+          if (typeof o.interest === "number") base.interest = o.interest;
+          if (typeof o.divKr === "number") base.divKr = o.divKr;
+          if (typeof o.divEtc === "number") base.divEtc = o.divEtc;
+          if (typeof o.other === "number") base.other = o.other;
+          if (typeof o.ins === "string") base.ins = o.ins;
+          if (Array.isArray(o.holdings)) base.holdings = o.holdings;
+        }
+      }
+    } catch (e) { /* 저장값이 깨졌으면 기본값 */ }
+    S = base;
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+
+  /* ---------- 계산 ---------- */
+  function holdingAmt(h){
+    var fx = h.cur === "us" ? (h.fx || 0) : 1;
+    return num(h.qty) * num(h.dps) * fx;
+  }
+  function baseTax(t){
+    if (t <= 0) return 0;
+    var v;
+    if (t <= 14000000)            v = t * 0.06;
+    else if (t <= 50000000)       v = t * 0.15 - 1260000;
+    else if (t <= 88000000)       v = t * 0.24 - 5760000;
+    else if (t <= 150000000)      v = t * 0.35 - 15440000;
+    else if (t <= 300000000)      v = t * 0.38 - 19940000;
+    else if (t <= 500000000)      v = t * 0.40 - 25940000;
+    else if (t <= 1000000000)     v = t * 0.42 - 35940000;
+    else                          v = t * 0.45 - 65940000;
+    return Math.floor(v);
+  }
+
+  function calc(){
+    var hKr = 0, hEtc = 0;
+    S.holdings.forEach(function(h){
+      if (h.cur === "us") hEtc += holdingAmt(h); else hKr += holdingAmt(h);
+    });
+    var divKr  = num(S.divKr) + hKr;
+    var divEtc = num(S.divEtc) + hEtc;
+    var interest = num(S.interest);
+    var fin = interest + divKr + divEtc;
+    var other = num(S.other);
+
+    var over = Math.max(0, fin - LIMIT);
+    var grossTarget = Math.min(divKr, over);            // 가산대상 국내배당 중 초과분
+    var gross = Math.floor(grossTarget * GROSSUP);
+
+    var withheld = Math.floor(fin * RATE);
+    var A = Math.floor(LIMIT * RATE) + baseTax(over + gross + other);
+    var B = Math.floor(fin * RATE) + baseTax(other);
+    var calcTax = Math.max(A, B);
+    var credit = (A > B) ? Math.min(gross, A - B) : 0;
+    var finalTax = calcTax - credit;
+    var otherOnly = baseTax(other);
+
+    var extra, extraLocal;
+    if (fin <= LIMIT) {
+      extra = 0; extraLocal = 0; finalTax = withheld; credit = 0;
+    } else {
+      extra = finalTax - otherOnly - withheld;
+      extraLocal = Math.round(extra * LOCAL);
+    }
+    var refund = extra < 0;
+    var totalTax = withheld + Math.round(withheld * LOCAL) + extra + extraLocal;
+    var net = fin - totalTax;
+
+    /* 건강보험료 */
+    var insMonth = 0, insType = S.ins;
+    if (insType === "employee" && fin > LIMIT) {
+      insMonth = (fin - LIMIT) / 12 * HI_RATE * (1 + LTC_RATE);
+    } else if ((insType === "region" || insType === "dependent") && fin > 10000000) {
+      insMonth = fin / 12 * HI_RATE * (1 + LTC_RATE);
+    }
+    if (insType === "none") insMonth = 0;
+
+    return {
+      interest: interest, divKr: divKr, divEtc: divEtc, hKr: hKr, hEtc: hEtc,
+      fin: fin, other: other, over: over, gross: gross, grossTarget: grossTarget,
+      withheld: withheld, A: A, B: B, calcTax: calcTax, credit: credit,
+      finalTax: finalTax, otherOnly: otherOnly,
+      extra: extra, extraLocal: extraLocal, refund: refund,
+      totalTax: totalTax, net: net, insMonth: insMonth, insType: insType
+    };
+  }
+
+  /* ---------- 렌더 ---------- */
+  function renderHero(c){
+    document.getElementById("finTotal").innerHTML = Math.round(c.fin).toLocaleString("ko-KR") + "<small>원</small>";
+
+    // 막대 전체 = 금융소득. 금색 = 2,000만원까지, 빨강 = 초과분
+    var fillPct, overPct;
+    if (c.fin <= LIMIT) {
+      fillPct = c.fin / LIMIT * 100;
+      overPct = 0;
+    } else {
+      fillPct = LIMIT / c.fin * 100;
+      overPct = 100 - fillPct;
+    }
+    document.getElementById("barFill").style.width = fillPct + "%";
+    document.getElementById("barOver").style.width = overPct + "%";
+    document.getElementById("barMark").style.left = fillPct + "%";
+
+    var chip = document.getElementById("chip");
+    if (c.fin <= LIMIT) {
+      chip.className = "chip " + (c.fin > LIMIT * 0.8 ? "warn" : "ok");
+      chip.textContent = c.fin > LIMIT * 0.8 ? "한도 임박" : "한도 이내";
+    } else {
+      chip.className = "chip over";
+      chip.textContent = "2,000만원 초과";
+    }
+
+    var remainEl = document.getElementById("remain");
+    remainEl.textContent = c.fin <= LIMIT ? won(LIMIT - c.fin) : "0원";
+    remainEl.className = "v mnum" + (c.fin <= LIMIT ? " gold" : "");
+
+    var exEl = document.getElementById("excess");
+    exEl.textContent = won(c.over);
+    exEl.className = "v mnum" + (c.over > 0 ? " red" : "");
+  }
+
+  function renderTax(c){
+    document.getElementById("rWithhold").textContent = won(c.withheld + Math.round(c.withheld * LOCAL));
+    document.getElementById("rExtra").textContent = c.refund ? ("-" + won(Math.abs(c.extra + c.extraLocal))) : won(c.extra + c.extraLocal);
+    var sub = document.getElementById("rExtraSub");
+    if (c.fin <= LIMIT) { sub.textContent = "신고 대상 아님 · 원천징수로 종결"; }
+    else if (c.refund) { sub.textContent = "비교과세로 환급 예상"; }
+    else if (c.extra === 0) { sub.textContent = "비교과세로 추가 납부 0원 · 신고는 필요"; }
+    else { sub.textContent = "소득세 " + won(c.extra) + " + 지방세 " + won(c.extraLocal); }
+
+    document.getElementById("rNet").textContent = won(c.net);
+    document.getElementById("rNetSub").textContent = "세전 " + won(c.fin) + " − 세금 " + won(c.totalTax);
+
+    var rate = c.fin > 0 ? (c.totalTax / c.fin * 100) : 0;
+    document.getElementById("rRate").textContent = rate.toFixed(1) + "%";
+
+    /* alert */
+    var box = document.getElementById("alertBox");
+    if (c.fin <= LIMIT) {
+      box.innerHTML = '<div class="alert ok"><i>OK</i><div>아직 2,000만원 이하입니다. 받을 때 떼는 <b>15.4%</b>로 세금이 끝나고, 5월에 따로 신고할 필요가 없습니다.</div></div>';
+    } else if (c.extra === 0 || c.refund) {
+      box.innerHTML = '<div class="alert warn"><i>!</i><div>2,000만원을 넘었지만 <b>비교과세</b> 덕분에 추가로 낼 세금은 없습니다(이미 낸 15.4%가 최종 세액). 그래도 <b>다음 해 5월 종합소득세 신고</b>는 해야 합니다.</div></div>';
+    } else {
+      box.innerHTML = '<div class="alert over"><i>!</i><div>2,000만원 초과분 <b>' + won(c.over) + '</b>이 다른 소득과 합산됩니다. 5월에 <b>' + won(c.extra + c.extraLocal) + '</b>을 더 내야 할 것으로 보입니다.</div></div>';
+    }
+
+    /* 상세 */
+    var rows = [
+      ["금융소득 합계(세전)", won(c.fin)],
+      ["2,000만원 초과분", won(c.over)],
+      ["배당가산액 (국내배당 × 10%)", won(c.gross)],
+      ["① 합산 방식 세액", won(c.A)],
+      ["② 14% 비교과세 세액", won(c.B)],
+      ["산출세액 (①·② 중 큰 금액)", won(c.calcTax)],
+      ["배당세액공제", "-" + won(c.credit)],
+      ["결정세액", won(c.finalTax)],
+      ["다른 소득만 있을 때의 세금", won(c.otherOnly)],
+      ["기납부 원천징수세액(14%)", "-" + won(c.withheld)]
+    ];
+    var html = rows.map(function(r){
+      return '<div class="row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+    }).join("");
+    html += '<div class="row tot"><span>추가 납부 세액(소득세)</span><b>' + won(c.extra) + '</b></div>';
+    html += '<div class="row"><span>개인지방소득세(10%)</span><b>' + won(c.extraLocal) + '</b></div>';
+    document.getElementById("detailRows").innerHTML = html;
+  }
+
+  function renderIns(c){
+    document.getElementById("rIns").textContent = won(c.insMonth);
+    document.getElementById("rInsYear").textContent = won(c.insMonth * 12);
+    var box = document.getElementById("insBox");
+    var t = c.insType;
+    if (t === "none") {
+      box.innerHTML = '<p class="note">가입자 유형을 모르면 국민건강보험공단 앱이나 고객센터(1577-1000)에서 확인할 수 있습니다.</p>';
+      return;
+    }
+    if (t === "employee") {
+      if (c.fin > LIMIT) {
+        box.innerHTML = '<div class="alert warn"><i>i</i><div>직장가입자는 <b>보수 외 소득 2,000만원 초과분</b>에 소득월액보험료가 붙습니다. 초과분(' + won(c.over) + ')을 12로 나눈 뒤 7.19%를 적용한 금액이며, <b>본인이 전액 부담</b>합니다. 급여 보험료와 별도입니다.</div></div>';
+      } else {
+        box.innerHTML = '<div class="alert ok"><i>OK</i><div>보수 외 소득이 2,000만원 이하라면 <b>소득월액보험료는 0원</b>입니다. 다만 이자·배당이 1,000만원을 넘으면 보험료 산정 소득에 포함되니, 다른 소득과 합쳐 2,000만원을 넘는지 확인하세요.</div></div>';
+      }
+    } else if (t === "region") {
+      if (c.fin > 10000000) {
+        box.innerHTML = '<div class="alert warn"><i>i</i><div>지역가입자는 이자·배당이 <b>1,000만원을 넘으면 전액</b>이 소득분 보험료에 반영됩니다. 위 금액은 <b>소득분만</b> 계산한 값이고, 재산보험료는 따로 붙습니다.</div></div>';
+      } else {
+        box.innerHTML = '<div class="alert ok"><i>OK</i><div>이자·배당이 1,000만원 이하라면 <b>보험료 산정에서 제외</b>됩니다(재산보험료는 별도).</div></div>';
+      }
+    } else if (t === "dependent") {
+      if (c.fin > LIMIT) {
+        box.innerHTML = '<div class="alert over"><i>!</i><div>금융소득이 2,000만원을 넘으면 <b>피부양자 자격을 잃을 수 있습니다</b>. 자격을 잃으면 지역가입자로 전환되어 위 금액(소득분)에 재산보험료까지 붙습니다.</div></div>';
+      } else if (c.fin > 10000000) {
+        box.innerHTML = '<div class="alert warn"><i>!</i><div>1,000만원을 넘어 <b>금융소득 전액</b>이 합산소득에 들어갑니다. 연금·근로소득과 합쳐 2,000만원을 넘으면 자격이 상실되니 꼭 확인하세요.</div></div>';
+      } else {
+        box.innerHTML = '<div class="alert ok"><i>OK</i><div>금융소득이 1,000만원 이하라 <b>합산소득에서 제외</b>됩니다. 자격 유지에 문제가 없습니다.</div></div>';
+      }
+    }
+  }
+
+  /* ---------- 종목 리스트 ---------- */
+  function rowHTML(h, i){
+    return '<div class="hold" data-i="' + i + '">' +
+      '<div class="hold-top">' +
+        '<div class="seg">' +
+          '<button type="button" data-cur="kr" class="' + (h.cur === "kr" ? "on" : "") + '">국내</button>' +
+          '<button type="button" data-cur="us" class="' + (h.cur === "us" ? "on" : "") + '">해외</button>' +
+        '</div>' +
+        '<input class="txt name" data-f="name" placeholder="종목명" value="' + String(h.name || "").replace(/"/g,"&quot;") + '">' +
+        '<button type="button" class="del" aria-label="삭제">✕</button>' +
+      '</div>' +
+      '<div class="hold-grid">' +
+        '<div class="hg"><span class="lb">수량(주)</span><input data-f="qty" inputmode="numeric" value="' + group(digits(h.qty,false),false) + '"></div>' +
+        '<div class="hg"><span class="lb">주당 배당금' + (h.cur === "us" ? "(달러)" : "(원)") + '</span><input data-f="dps" inputmode="decimal" value="' + group(digits(h.dps,true),true) + '"></div>' +
+        '<div class="hg fx ' + (h.cur === "us" ? "" : "hidden") + '"><span class="lb">환율(원)</span><input data-f="fx" inputmode="numeric" value="' + group(digits(h.fx,false),false) + '"></div>' +
+        '<div class="hamt"><span class="lb">예상 배당</span><b>' + won(holdingAmt(h)) + '</b></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderList(){
+    var box = document.getElementById("hlist");
+    box.innerHTML = S.holdings.map(rowHTML).join("");
+  }
+
+  function updateHoldSum(){
+    var sum = S.holdings.reduce(function(a, h){ return a + holdingAmt(h); }, 0);
+    document.getElementById("holdSum").textContent = won(sum);
+  }
+
+  function renderAll(){
+    var c = calc();
+    renderHero(c);
+    renderTax(c);
+    renderIns(c);
+    updateHoldSum();
+  }
+
+  /* ---------- 이벤트 ---------- */
+  function bindMoney(el, key, dec){
+    if (!el) return;
+    el.addEventListener("input", function(){
+      var v = digits(el.value, dec);
+      el.value = group(v, dec);
+      try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+      if (key) { S[key] = Number(v || 0); save(); }
+      renderAll();
+    });
+    el.addEventListener("blur", function(){
+      if (dec) {
+        el.value = digits(el.value, true) === "" ? "" : group(digits(el.value, true), true);
+      }
+    });
+  }
+
+  function bindStatic(){
+    bindMoney(document.getElementById("inInterest"), "interest", false);
+    bindMoney(document.getElementById("inDivKr"), "divKr", false);
+    bindMoney(document.getElementById("inDivEtc"), "divEtc", false);
+
+    var sel = document.getElementById("otherSel");
+    sel.addEventListener("change", function(){
+      S.other = Number(sel.value || 0);
+      save(); renderAll();
+    });
+
+    var ins = document.getElementById("insSel");
+    ins.addEventListener("change", function(){
+      S.ins = ins.value; save(); renderAll();
+    });
+
+    document.getElementById("addHold").addEventListener("click", function(){
+      S.holdings.push({ cur:"kr", name:"", qty:0, dps:0, fx:1316 });
+      save(); renderList(); renderAll();
+    });
+
+    document.getElementById("hlist").addEventListener("click", function(e){
+      var row = e.target.closest(".hold");
+      if (!row) return;
+      var i = Number(row.getAttribute("data-i"));
+
+      if (e.target.classList.contains("del")) {
+        S.holdings.splice(i, 1);
+        save(); renderList(); renderAll();
+        return;
+      }
+      var segBtn = e.target.closest(".seg button");
+      if (segBtn) {
+        var cur = segBtn.getAttribute("data-cur");
+        S.holdings[i].cur = cur;
+        if (cur === "us" && !S.holdings[i].fx) S.holdings[i].fx = 1316;
+        save(); renderList(); renderAll();
+      }
+    });
+
+    document.getElementById("hlist").addEventListener("input", function(e){
+      var row = e.target.closest(".hold");
+      if (!row) return;
+      var i = Number(row.getAttribute("data-i"));
+      var f = e.target.getAttribute("data-f");
+      if (!f) return;
+      var dec = (f === "dps");
+
+      if (f === "name") {
+        S.holdings[i].name = e.target.value;
+      } else {
+        var v = digits(e.target.value, dec);
+        e.target.value = group(v, dec);
+        try { e.target.setSelectionRange(e.target.value.length, e.target.value.length); } catch (err) {}
+        S.holdings[i][f] = Number(v || 0);
+      }
+      row.querySelector(".hamt b").textContent = won(holdingAmt(S.holdings[i]));
+      save();
+      var c = calc();
+      renderHero(c); renderTax(c); renderIns(c); updateHoldSum();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function(){
+      if (!confirm("입력한 값을 모두 지우고 처음 예시로 돌아갈까요?")) return;
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      S = JSON.parse(JSON.stringify(DEFAULTS));
+      syncInputs(); renderList(); renderAll(); save();
+    });
+  }
+
+  function syncInputs(){
+    document.getElementById("inInterest").value = group(digits(S.interest,false),false);
+    document.getElementById("inDivKr").value = group(digits(S.divKr,false),false);
+    document.getElementById("inDivEtc").value = group(digits(S.divEtc,false),false);
+    document.getElementById("otherSel").value = String(S.other);
+    document.getElementById("insSel").value = S.ins;
+  }
+
+  /* ---------- 시작 ---------- */
+  load();
+  if (!S.holdings.length) S.holdings = JSON.parse(JSON.stringify(DEFAULTS.holdings));
+  renderList();
+  syncInputs();
+  bindStatic();
+  renderAll();
+  save();
+})();
+</script>
+</body>
+</html>
