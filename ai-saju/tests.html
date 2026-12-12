@@ -38,14 +38,16 @@
   <div id="tables"></div>
   <p class="note">
     · 절기·일진·음양력 변환은 <b>lunar-javascript 1.6.13</b>(절기 기반 만세력) 엔진으로 계산됩니다.<br>
-    · 음력→양력 기대값은 <b>한국천문연구원(KASI) 음양력 데이터</b>를 쓰는 korean_lunar_calendar 0.4.0으로 대조했습니다.<br>
+    · 음력→양력은 <b>한국천문연구원(KASI) 음양력 데이터</b>(1900–2050)를 표로 내장해 변환하며, 기대값도 같은 데이터를 쓰는 korean_lunar_calendar 0.4.0으로 대조했습니다.<br>
+    · 위 표의 음력 케이스 중 6건은 중국 표준시(UTC+8) 기준 라이브러리에서 하루 어긋나던 날짜입니다 — 한국 시간(UTC+9) 신월 기준으로 바로잡았습니다.<br>
     · 일진 기대값은 율리우스적일(JDN) 기반 독립 산식, 연주·월주 기대값은 태양 황경(Meeus)으로 절입을 따로 계산해 대조했습니다.<br>
     · 시주는 오자둔원법(五鼠遁元法)으로 검산합니다.
   </p>
 </div>
 
-<script src="./vendor/lunar.js?v=20261212h"></script>
-<script src="./saju-engine.js?v=20261212h"></script>
+<script src="./vendor/lunar.js?v=20261212i"></script>
+<script src="./vendor/korean-lunar.js?v=20261212i"></script>
+<script src="./saju-engine.js?v=20261212i"></script>
 <script>
 (function(){
   var E = window.SajuEngine;
@@ -77,7 +79,14 @@
     { l:'1988-02-29', leap:false, solar:'1988-04-15' },
     { l:'2012-06-15', leap:false, solar:'2012-08-02' },
     { l:'2026-01-01', leap:false, solar:'2026-02-17' },
-    { l:'1960-02-29', leap:false, solar:'1960-03-26' }
+    { l:'1960-02-29', leap:false, solar:'1960-03-26' },
+    // 중국 표준시 기반 라이이브러리와 하루 어긋나던 날짜들 (KASI 기준)
+    { l:'1995-07-03', leap:false, solar:'1995-07-30' },
+    { l:'1998-12-27', leap:false, solar:'1999-02-13' },
+    { l:'2001-04-21', leap:false, solar:'2001-05-14' },
+    { l:'2028-01-21', leap:false, solar:'2028-02-16' },
+    { l:'2040-08-03', leap:false, solar:'2040-09-09' },
+    { l:'1936-06-18', leap:false, solar:'1936-08-05' }
   ];
 
   // ---- 3) 시주 (오자둔원법) ----

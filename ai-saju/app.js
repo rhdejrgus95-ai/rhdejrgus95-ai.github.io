@@ -76,9 +76,9 @@
     if (state.calendar === 'lunar') {
       var hasLeap = false;
       try {
-        var ly = LunarYear.fromYear(y);
-        var lm = ly.getLeapMonth();
-        hasLeap = !!lm;
+        hasLeap = (typeof KoreanLunar !== 'undefined' && KoreanLunar.hasLeapMonth(y))
+          ? KoreanLunar.hasLeapMonth(y)
+          : !!LunarYear.fromYear(y).getLeapMonth();
       } catch (e) { hasLeap = false; }
       leapWrap.hidden = !hasLeap;
       if (!hasLeap) { state.leap = false; $('leapInput').checked = false; }

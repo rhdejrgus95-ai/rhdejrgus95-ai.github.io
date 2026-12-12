@@ -279,14 +279,25 @@
 
     var solar, lunar;
 
+    var KL = (typeof KoreanLunar !== 'undefined') ? KoreanLunar : null;
+    var inKR = KL && y >= KL.range[0] && y <= KL.range[1];
+
     if (input.calendar === 'lunar') {
-      var lm = input.leap ? -m : m;
-      try {
-        lunar = Lunar.fromYmd(y, lm, d);
-      } catch (e) {
-        throw new Error('해당 음력 날짜를 찾을 수 없습니다. 윤달 여부와 일자를 확인해 주세요.');
+      if (inKR) {
+        // 한국천문연구원(KASI) 음양력 기준 변환
+        var k = KL.toSolar(y, m, d, !!input.leap);
+        if (!k) throw new Error('해당 음력 날짜가 없습니다. 윤달 여부와 일자를 확인해 주세요.');
+        solar = Solar.fromYmdHms(k.year, k.month, k.day, hour, minute, 0);
+        lunar = solar.getLunar();
+      } else {
+        var lm = input.leap ? -m : m;
+        try {
+          lunar = Lunar.fromYmd(y, lm, d);
+        } catch (e) {
+          throw new Error('해당 음력 날짜를 찾을 수 없습니다. 윤달 여부와 일자를 확인해 주세요.');
+        }
+        solar = lunar.getSolar();
       }
-      solar = lunar.getSolar();
     } else {
       solar = Solar.fromYmdHms(y, m, d, hour, minute, 0);
       lunar = solar.getLunar();
@@ -360,12 +371,21 @@
         hourRange: hourOpt ? hourOpt.range : ''
       },
       solar: { year: sy, month: sm, day: sd, weekday: ['일', '월', '화', '수', '목', '금', '토'][new Date(sy, sm - 1, sd).getDay()] },
-      lunar: {
-        year: lunarFixed.getYear(), month: Math.abs(lunarFixed.getMonth()),
-        day: lunarFixed.getDay(), isLeap: lunarFixed.getMonth() < 0,
-        text: lunarFixed.getYearInChinese() + '년 ' + (lunarFixed.getMonth() < 0 ? '윤' : '') +
-              lunarFixed.getMonthInChinese() + '월 ' + lunarFixed.getDayInChinese()
-      },
+      lunar: (function () {
+        var kl = KL ? KL.toLunar(sy, sm, sd) : null;
+        if (kl) {
+          return {
+            year: kl.year, month: kl.month, day: kl.day, isLeap: kl.leap,
+            text: kl.year + '년 ' + (kl.leap ? '윤' : '') + kl.month + '월 ' + kl.day + '일'
+          };
+        }
+        return {
+          year: lunarFixed.getYear(), month: Math.abs(lunarFixed.getMonth()),
+          day: lunarFixed.getDay(), isLeap: lunarFixed.getMonth() < 0,
+          text: lunarFixed.getYearInChinese() + '년 ' + (lunarFixed.getMonth() < 0 ? '윤' : '') +
+                lunarFixed.getMonthInChinese() + '월 ' + lunarFixed.getDayInChinese()
+        };
+      })(),
       pillars: pillars,
       dayMaster: {
         gan: dayGan, ko: koStem(dayGan), el: elOfStem(dayGan), yy: yyOfStem(dayGan),
