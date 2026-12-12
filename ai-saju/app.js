@@ -854,7 +854,7 @@
     badge.addEventListener('click', function () {
       taps++;
       clearTimeout(timer);
-      timer = setTimeout(function () { taps = 0; }, 2500);
+      timer = setTimeout(function () { taps = 0; }, 6000);
       if (taps < 5) return;
       taps = 0;
       var ok = window.confirm('이 기기의 잠금 해제 정보를 지울까요?\n다시 열려면 코드를 입력해야 합니다. (테스트용)');
