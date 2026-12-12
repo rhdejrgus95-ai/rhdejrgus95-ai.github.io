@@ -1,0 +1,689 @@
+/* ============================================================
+   app.js — 萬歲曆 · AI 사주 리포트
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ------- 해설자 설정 : 이 두 줄만 바꾸면 됩니다 ------- */
+  var MASTER = {
+    name: '사주 마스터',
+    line: '절기와 일진으로 세운 글자를 읽어 드립니다.'
+  };
+
+  var E = window.SajuEngine;
+  var R = window.SajuReading;
+
+  var state = {
+    gender: 'F',
+    calendar: 'solar',
+    leap: false,
+    hourBranch: 'unknown',
+    topic: 'overall',
+    saju: null,
+    reading: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  /* ---------------- 초기화 ---------------- */
+  function init() {
+    // 해설자 이름 반영
+    if (MASTER.name) {
+      $('masterName').textContent = MASTER.name;
+      $('narratorName').textContent = MASTER.name;
+      $('narratorLine').textContent = MASTER.line;
+    }
+
+    buildYearSelect();
+    buildHourGrid();
+    bindSegs();
+    bindTopics();
+    bindForm();
+    bindActions();
+    updateDays();
+    $('leapWrap').hidden = true;
+  }
+
+  function buildYearSelect() {
+    var sel = $('yearSel');
+    var now = 2026;
+    var html = '';
+    for (var y = now; y >= 1900; y--) {
+      html += '<option value="' + y + '"' + (y === 2000 ? ' selected' : '') + '>' + y + '년</option>';
+    }
+    sel.innerHTML = html;
+    var mHtml = '';
+    for (var m = 1; m <= 12; m++) {
+      mHtml += '<option value="' + m + '"' + (m === 1 ? ' selected' : '') + '>' + m + '월</option>';
+    }
+    $('monthSel').innerHTML = mHtml;
+  }
+
+  function updateDays() {
+    var y = +$('yearSel').value, m = +$('monthSel').value;
+    var max = state.calendar === 'lunar' ? 30 : new Date(y, m, 0).getDate();
+    var cur = +$('daySel').value || 1;
+    var html = '';
+    for (var d = 1; d <= max; d++) {
+      html += '<option value="' + d + '"' + (d === cur ? ' selected' : '') + '>' + d + '일</option>';
+    }
+    $('daySel').innerHTML = html;
+    if (cur > max) $('daySel').value = max;
+
+    // 음력 선택 시 윤달 지원 여부
+    var leapWrap = $('leapWrap');
+    if (state.calendar === 'lunar') {
+      var hasLeap = false;
+      try {
+        var ly = LunarYear.fromYear(y);
+        var lm = ly.getLeapMonth();
+        hasLeap = !!lm;
+      } catch (e) { hasLeap = false; }
+      leapWrap.hidden = !hasLeap;
+      if (!hasLeap) { state.leap = false; $('leapInput').checked = false; }
+      $('dateHint').textContent = hasLeap
+        ? '음력 ' + y + '년에는 윤달이 있습니다. 윤달 출생이면 ‘윤달’을 켜 주세요.'
+        : '음력 생일은 ‘음력’을 선택해 주세요. 입력한 음력 날짜는 양력으로 자동 변환됩니다.';
+    } else {
+      leapWrap.hidden = true;
+      state.leap = false;
+      $('dateHint').textContent = '음력 생일은 ‘음력’을 선택하고, 윤달이면 윤달도 함께 표시해 주세요.';
+    }
+  }
+
+  function buildHourGrid() {
+    var grid = $('hourGrid');
+    var html = '<button type="button" class="hour-chip wide is-on" data-hour="unknown">' +
+      '<span class="h-name">시간 모름</span><span class="h-hanja">時未知</span></button>';
+    E.HOUR_BRANCH_OPTIONS.forEach(function (h) {
+      html += '<button type="button" class="hour-chip" data-hour="' + h.idx + '">' +
+        '<span class="h-name">' + h.label + '</span>' +
+        '<span class="h-hanja">' + h.hanja + '</span>' +
+        '</button>';
+    });
+    grid.innerHTML = html;
+    grid.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('.hour-chip');
+      if (!btn) return;
+      $$('.hour-chip', grid).forEach(function (b) { b.classList.remove('is-on'); });
+      btn.classList.add('is-on');
+      state.hourBranch = btn.dataset.hour;
+    });
+  }
+
+  function bindSegs() {
+    $$('[data-gender]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('[data-gender]').forEach(function (x) { x.classList.remove('is-on'); });
+        b.classList.add('is-on');
+        state.gender = b.dataset.gender;
+      });
+    });
+    $$('[data-cal]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('[data-cal]').forEach(function (x) { x.classList.remove('is-on'); });
+        b.classList.add('is-on');
+        state.calendar = b.dataset.cal;
+        updateDays();
+      });
+    });
+    $('yearSel').addEventListener('change', updateDays);
+    $('monthSel').addEventListener('change', updateDays);
+    $('leapInput').addEventListener('change', function () {
+      state.leap = this.checked;
+    });
+  }
+
+  function bindTopics() {
+    $$('[data-topic]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('[data-topic]').forEach(function (x) { x.classList.remove('is-on'); });
+        b.classList.add('is-on');
+        state.topic = b.dataset.topic;
+        if (state.saju) {
+          // 이미 결과가 있으면 주제만 다시 풀이
+          setReading(state.saju, state.topic);
+          $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  }
+
+  function bindForm() {
+    $('sajuForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      run();
+    });
+  }
+
+  function bindActions() {
+    $('againBtn').addEventListener('click', function () {
+      document.querySelector('.form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('copyBtn').addEventListener('click', function () {
+      if (!state.saju || !state.reading) return;
+      var text = R.summary(state.saju, state.reading);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('요약을 복사했습니다'); },
+          function () { legacyCopy(text); });
+      } else { legacyCopy(text); }
+    });
+    $('saveBtn').addEventListener('click', function () {
+      if (!state.saju) return;
+      try {
+        drawShareCard(state.saju, state.reading);
+        toast('결과 카드를 저장했습니다');
+      } catch (e) {
+        toast('이미지 저장에 실패했습니다');
+      }
+    });
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('요약을 복사했습니다'); }
+    catch (e) { toast('복사할 수 없습니다'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------------- 실행 ---------------- */
+  function run() {
+    var payload = {
+      name: $('nameInput').value.trim(),
+      gender: state.gender,
+      calendar: state.calendar,
+      leap: state.leap,
+      year: +$('yearSel').value,
+      month: +$('monthSel').value,
+      day: +$('daySel').value,
+      hourBranch: state.hourBranch,
+      nowYear: 2026
+    };
+
+    var inputDate = new Date(payload.year, payload.month - 1, payload.day);
+    if (payload.calendar === 'solar' && inputDate > new Date(2026, 11, 31)) {
+      toast('생년월일을 확인해 주세요');
+      return;
+    }
+
+    showOverlay(true);
+    setTimeout(function () {
+      var saju;
+      try {
+        saju = E.computeSaju(payload);
+      } catch (err) {
+        showOverlay(false);
+        toast(err && err.message ? err.message : '사주를 계산할 수 없습니다');
+        return;
+      }
+      state.saju = saju;
+      renderReport(saju);
+      setReading(saju, state.topic);
+      showOverlay(false);
+      $('result').hidden = false;
+      requestAnimationFrame(function () {
+        $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        animateBars();
+      });
+    }, 420);
+  }
+
+  function showOverlay(on) {
+    $('overlay').hidden = !on;
+  }
+
+  /* ---------------- 리포트 렌더 ---------------- */
+  function renderReport(s) {
+    var name = s.input.name || '이름 없는 사주';
+    $('rhKicker').textContent = s.input.name ? '사주 리포트' : '사주 리포트';
+    $('rhName').textContent = (s.input.name ? s.input.name + ' 님' : '익명의 사주');
+    var dateLine = s.solar.year + '.' + p2(s.solar.month) + '.' + p2(s.solar.day) + ' (' + s.solar.weekday + ')';
+    if (s.input.calendar === 'lunar') {
+      dateLine += ' · 음력 ' + (s.lunar.isLeap ? '윤' : '') + s.lunar.month + '월 ' + s.lunar.day + '일';
+    } else {
+      dateLine += ' · 양력';
+    }
+    dateLine += s.input.hourKnown ? ' · ' + s.input.hourLabel + '(' + s.input.hourRange + ')' : ' · 시간 모름';
+    $('rhSub').textContent = dateLine;
+
+    var badges = [
+      '<span>세는나이 <b>' + s.age.korean + '세</b></span>',
+      '<span>' + s.zodiac + '띠</span>',
+      '<span>일간 <b>' + s.dayMaster.hanja + '(' + s.dayMaster.ko + ')</b></span>',
+      '<span>' + s.strength.label + ' <b>' + s.strength.score + '</b></span>',
+      '<span>용신 <b>' + s.yongsin.primary + '</b></span>'
+    ].join('');
+    $('rhBadges').innerHTML = badges;
+
+    renderPillars(s);
+    renderElements(s);
+    renderDayMaster(s);
+    renderDaewoon(s);
+  }
+
+  function renderPillars(s) {
+    var order = ['year', 'month', 'day', 'hour'];
+    var labels = { year: '년주', month: '월주', day: '일주', hour: '시주' };
+    var keys = order.filter(function (k) { return s.pillars[k]; });
+    var html = '';
+    keys.forEach(function (k) {
+      var p = s.pillars[k];
+      html += '<div class="pillar' + (k === 'day' ? ' is-day' : '') + '">' +
+        '<div class="p-label">' + labels[k] + '</div>' +
+        '<div class="p-sip">' + (k === 'day' ? '일간' : p.ganSipsin) + '</div>' +
+        '<div class="p-gan">' + p.gan + '</div>' +
+        '<div class="p-zhi">' + p.zhi + '</div>' +
+        '<div class="p-ko">' + p.ganKo + ' ' + p.zhiKo + '</div>' +
+        '<div class="p-el">' +
+          '<i style="background:' + E.EL_COLOR[p.ganEl] + '" title="' + p.ganEl + '"></i>' +
+          '<i style="background:' + E.EL_COLOR[p.zhiEl] + '" title="' + p.zhiEl + '"></i>' +
+        '</div>' +
+        '<div class="p-unseong">' + p.unseong + '</div>' +
+      '</div>';
+    });
+    var box = $('pillars');
+    box.className = 'pillars' + (keys.length === 3 ? ' three' : '');
+    box.innerHTML = html;
+    $('pillarSide').textContent = keys.length === 3 ? '三柱' : '四柱';
+    var note = '천간·지지 순으로 읽습니다. 지지의 점 두 개는 천간과 지지의 오행입니다.';
+    if (s.gongmang) note += ' · 공망 ' + s.gongmang.join('·');
+    if (!s.input.hourKnown) note = '출생 시간을 몰라 시주를 비웠습니다. 세 기둥으로 세운 사주입니다.';
+    $('pillarNote').textContent = note;
+  }
+
+  function renderElements(s) {
+    var el = s.elements;
+    var html = '';
+    E.EL_ORDER.forEach(function (k) {
+      var n = el.counts[k], pct = el.pct[k];
+      html += '<div class="el-row">' +
+        '<div class="el-name"><i style="background:' + E.EL_COLOR[k] + '"></i>' + k + ' <span style="color:#6B6659;font-size:10px">' + E.EL_HANJA[k] + '</span></div>' +
+        '<div class="el-track"><div class="el-fill" data-w="' + Math.max(pct, 2) + '" style="background:linear-gradient(90deg,' + E.EL_COLOR[k] + 'aa,' + E.EL_COLOR[k] + ')"></div></div>' +
+        '<div class="el-val"><b>' + n + '</b> · ' + pct + '%</div>' +
+      '</div>';
+    });
+    $('elBars').innerHTML = html;
+
+    var chips = [];
+    chips.push('<span class="el-chip gold">용신 ' + s.yongsin.primary + '(' + E.EL_HANJA[s.yongsin.primary] + ')</span>');
+    chips.push('<span class="el-chip">희신 ' + s.yongsin.secondary + '</span>');
+    if (el.missing.length) {
+      chips.push('<span class="el-chip warn">없는 기운 ' + el.missing.join('·') + '</span>');
+    } else {
+      chips.push('<span class="el-chip">오행 완비</span>');
+    }
+    chips.push('<span class="el-chip">' + s.strength.season + '</span>');
+    $('elChips').innerHTML = chips.join('');
+  }
+
+  function renderDayMaster(s) {
+    var dm = R.DAY_MASTER[s.dayMaster.gan];
+    $('dmMark').innerHTML = s.dayMaster.hanja + '<small>' + s.dayMaster.el + ' · ' + s.dayMaster.yy + '간</small>';
+    $('dmText').innerHTML =
+      '<p><b>' + dm.image + '</b></p>' +
+      '<p>' + dm.core + '</p>' +
+      '<p>강약은 <b>' + s.strength.label + ' ' + s.strength.score + '</b> — ' + s.strength.season + '에 놓여 ' +
+      (s.strength.score >= 62 ? '스스로 밀어붙이는 힘이 강한 편입니다.' : s.strength.score <= 38 ? '주변의 도움과 환경을 잘 고르는 것이 관건입니다.' : '균형이 잡힌 편입니다.') + '</p>' +
+      '<p>' + s.yongsin.reason + '</p>';
+
+    var g = s.sipsin.counts;
+    var html = '';
+    [['비겁', '비겁'], ['식상', '식상'], ['재성', '재성'], ['관성', '관성'], ['인성', '인성']].forEach(function (x) {
+      html += '<div class="sip-cell' + (g[x[0]] === 0 ? ' zero' : '') + '">' +
+        '<b>' + g[x[0]] + '</b><span>' + x[1] + '</span></div>';
+    });
+    $('sipGrid').innerHTML = html;
+  }
+
+  function renderDaewoon(s) {
+    if (!s.daewoon || !s.daewoon.list.length) {
+      $('dwMeta').textContent = '대운 정보를 계산하지 못했습니다.';
+      $('dwRail').innerHTML = '';
+      return;
+    }
+    var dw = s.daewoon;
+    $('dwMeta').innerHTML = '대운수 <b>' + dw.start.years + '년 ' + dw.start.months + '개월</b> · ' +
+      (dw.forward ? '순행' : '역행') + ' · 10년 단위로 흐름이 바뀝니다';
+    var now = s.age.nowYear;
+    var html = '';
+    dw.list.forEach(function (d) {
+      if (d.isBefore) return;
+      var gz = d.ganZhi || '';
+      var isNow = now >= d.startYear && now <= d.endYear;
+      html += '<div class="dw-item' + (isNow ? ' is-now' : '') + '">' +
+        '<div class="dw-age">' + d.startAge + '세</div>' +
+        '<div class="dw-gz">' + gz + '</div>' +
+        '<div class="dw-yr">' + d.startYear + '</div>' +
+      '</div>';
+    });
+    $('dwRail').innerHTML = html;
+    var cur = $('dwRail').querySelector('.is-now');
+    if (cur && cur.scrollIntoView) {
+      cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+  }
+
+  function animateBars() {
+    $$('.el-fill').forEach(function (f) {
+      f.style.width = f.dataset.w + '%';
+    });
+  }
+
+  /* ---------------- 풀이 ---------------- */
+  function setReading(saju, topic) {
+    var local = R.build(saju, topic);
+    state.reading = local;
+    renderReading(local, 'local');
+    // 실시간 AI 시도 (정적 호스팅에서는 자동으로 체험 모드 유지)
+    tryAI(saju, topic);
+  }
+
+  function renderReading(reading, mode) {
+    $('readingTitle').textContent = '사주 풀이';
+    $('readingHeadline').textContent = reading.headline;
+    $('keywords').innerHTML = (reading.keywords || []).map(function (k) {
+      return '<span>' + k + '</span>';
+    }).join('');
+
+    var order = reading.order || reading.sections.map(function (s) { return s.key; });
+    var byKey = {};
+    reading.sections.forEach(function (s) { byKey[s.key] = s; });
+
+    var body = order.map(function (k) {
+      var s = byKey[k];
+      if (!s) return '';
+      return '<article class="art" data-key="' + s.key + '">' +
+        '<p class="art-kicker">' + s.kicker + '</p>' +
+        '<h3>' + s.title + '</h3>' +
+        s.paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
+      '</article>';
+    }).join('');
+    $('readingBody').innerHTML = body;
+    $('readingBody').classList.remove('loading');
+
+    var extraEl = $('topicExtra');
+    if (reading.extra) {
+      var ex = reading.extra;
+      extraEl.innerHTML = '<article class="art extra">' +
+        '<p class="art-kicker">' + ex.kicker + '</p>' +
+        '<h3>' + ex.title + '</h3>' +
+        ex.paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
+      '</article>';
+    } else {
+      extraEl.innerHTML = '';
+    }
+
+    setMode(mode);
+  }
+
+  function setMode(mode) {
+    var pill = $('readingMode');
+    var top = $('modePill');
+    if (mode === 'live') {
+      pill.dataset.mode = 'live';
+      pill.innerHTML = '<i></i>실시간 AI 풀이';
+      top.dataset.mode = 'live';
+      top.innerHTML = '<i></i>AI 연결됨';
+    } else {
+      pill.dataset.mode = 'local';
+      pill.innerHTML = '<i></i>체험 모드';
+      top.dataset.mode = 'local';
+      top.innerHTML = '<i></i>체험 모드';
+    }
+  }
+
+  function tryAI(saju, topic) {
+    var token = ++tryAI.token;
+    var isStatic = /github\.io$/.test(location.hostname) || location.protocol === 'file:';
+    if (isStatic) return;
+
+    var payload = {
+      topic: topic,
+      input: saju.input,
+      solar: saju.solar,
+      lunar: saju.lunar,
+      pillars: saju.pillars,
+      dayMaster: saju.dayMaster,
+      elements: saju.elements,
+      strength: saju.strength,
+      yongsin: saju.yongsin,
+      sipsin: { counts: saju.sipsin.counts },
+      daewoon: saju.daewoon ? {
+        forward: saju.daewoon.forward,
+        start: saju.daewoon.start,
+        list: saju.daewoon.list.filter(function (d) { return !d.isBefore; }).slice(0, 6)
+      } : null,
+      seun: saju.seun,
+      age: saju.age
+    };
+
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 20000);
+
+    fetch('./api/saju', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    }).then(function (res) {
+      clearTimeout(timer);
+      var ct = res.headers.get('content-type') || '';
+      if (!res.ok || ct.indexOf('json') === -1) throw new Error('no-api');
+      return res.json();
+    }).then(function (data) {
+      if (token !== tryAI.token) return;
+      if (!data || !data.sections || !data.sections.length) throw new Error('bad');
+      var reading = {
+        mode: 'live',
+        headline: data.headline || '',
+        keywords: data.keywords || [],
+        sections: data.sections,
+        extra: data.extra || null,
+        order: ['temper', 'wealth', 'love', 'year']
+      };
+      state.reading = reading;
+      renderReading(reading, 'live');
+      toast('실시간 AI 풀이로 업데이트했습니다');
+    }).catch(function () {
+      clearTimeout(timer);
+      // 조용히 체험 모드 유지
+      if (token === tryAI.token) setMode('local');
+    });
+  }
+  tryAI.token = 0;
+
+  /* ---------------- 공유 카드 ---------------- */
+  function drawShareCard(s, reading) {
+    var cv = $('shareCanvas');
+    var W = cv.width, H = cv.height;
+    var ctx = cv.getContext('2d');
+
+    // 배경
+    ctx.fillStyle = '#0C0B09';
+    ctx.fillRect(0, 0, W, H);
+    var g = ctx.createRadialGradient(W / 2, H * 0.06, 40, W / 2, H * 0.06, H * 0.7);
+    g.addColorStop(0, 'rgba(217,192,138,0.18)');
+    g.addColorStop(1, 'rgba(217,192,138,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // 테두리
+    ctx.strokeStyle = 'rgba(217,192,138,0.28)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(46, 46, W - 92, H - 92);
+    ctx.strokeStyle = 'rgba(217,192,138,0.12)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(60, 60, W - 120, H - 120);
+
+    var serif = "'Noto Serif KR','Nanum Myeongjo',serif";
+    var sans = "'Noto Sans KR',sans-serif";
+    ctx.textAlign = 'center';
+
+    // 상단
+    ctx.fillStyle = '#B99B62';
+    ctx.font = '500 22px ' + sans;
+    ctx.letterSpacing = '8px';
+    ctx.fillText('萬 歲 曆', W / 2, 138);
+    ctx.letterSpacing = '0px';
+    ctx.fillStyle = 'rgba(217,192,138,0.55)';
+    ctx.font = '400 17px ' + sans;
+    ctx.fillText('S A J U   R E P O R T', W / 2, 178);
+
+    // 이름
+    ctx.fillStyle = '#F2E9D8';
+    ctx.font = '500 52px ' + serif;
+    ctx.fillText((s.input.name || '익명') + ' 님의 사주', W / 2, 272);
+
+    ctx.fillStyle = '#8E8778';
+    ctx.font = '400 24px ' + sans;
+    ctx.fillText(
+      s.solar.year + '.' + p2(s.solar.month) + '.' + p2(s.solar.day) +
+      (s.input.calendar === 'lunar' ? '  ·  음력 ' + (s.lunar.isLeap ? '윤' : '') + s.lunar.month + '.' + s.lunar.day : '') +
+      '  ·  ' + (s.input.hourKnown ? s.input.hourLabel : '시간 모름'),
+      W / 2, 320);
+
+    // 구분선
+    ctx.strokeStyle = 'rgba(217,192,138,0.22)';
+    ctx.beginPath(); ctx.moveTo(W / 2 - 60, 366); ctx.lineTo(W / 2 + 60, 366); ctx.stroke();
+
+    // 사주 4주
+    var order = ['year', 'month', 'day', 'hour'].filter(function (k) { return s.pillars[k]; });
+    var colW = 200, startX = W / 2 - (colW * order.length) / 2 + colW / 2;
+    var labels = { year: '年', month: '月', day: '日', hour: '時' };
+    order.forEach(function (k, i) {
+      var p = s.pillars[k];
+      var x = startX + colW * i;
+      ctx.fillStyle = 'rgba(217,192,138,0.6)';
+      ctx.font = '400 20px ' + serif;
+      ctx.fillText(labels[k], x, 432);
+      ctx.fillStyle = '#8E8778';
+      ctx.font = '400 17px ' + sans;
+      ctx.fillText(k === 'day' ? '일간' : p.ganSipsin, x, 462);
+      ctx.fillStyle = k === 'day' ? '#F7EEDC' : '#E4DCCB';
+      ctx.font = '500 92px ' + serif;
+      ctx.fillText(p.gan, x, 552);
+      ctx.fillText(p.zhi, x, 646);
+      ctx.fillStyle = '#7C7666';
+      ctx.font = '400 20px ' + sans;
+      ctx.fillText(p.ganKo + ' ' + p.zhiKo, x, 684);
+      // 오행 점
+      ctx.fillStyle = E.EL_COLOR[p.ganEl];
+      ctx.beginPath(); ctx.arc(x - 9, 708, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = E.EL_COLOR[p.zhiEl];
+      ctx.beginPath(); ctx.arc(x + 9, 708, 5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 오행 바
+    var barY = 792;
+    ctx.textAlign = 'left';
+    E.EL_ORDER.forEach(function (el, i) {
+      var y = barY + i * 46;
+      ctx.fillStyle = '#CEC6B7';
+      ctx.font = '400 22px ' + serif;
+      ctx.fillText(el, 130, y + 8);
+      var trackX = 182, trackW = 640;
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      roundRect(ctx, trackX, y - 4, trackW, 12, 6); ctx.fill();
+      var w = Math.max(trackW * (s.elements.pct[el] / 100), 8);
+      ctx.fillStyle = E.EL_COLOR[el];
+      roundRect(ctx, trackX, y - 4, w, 12, 6); ctx.fill();
+      ctx.fillStyle = '#8E8778';
+      ctx.font = '400 20px ' + sans;
+      ctx.textAlign = 'right';
+      ctx.fillText(s.elements.counts[el] + ' · ' + s.elements.pct[el] + '%', 940, y + 8);
+      ctx.textAlign = 'left';
+    });
+
+    // 요약 문장
+    ctx.textAlign = 'center';
+    var dm = R.DAY_MASTER[s.dayMaster.gan];
+    ctx.fillStyle = 'rgba(217,192,138,0.9)';
+    ctx.font = '400 26px ' + serif;
+    ctx.fillText(s.dayMaster.hanja + '(' + s.dayMaster.ko + ') 일간 · ' + s.strength.label + ' · 용신 ' + s.yongsin.primary, W / 2, 1064);
+
+    ctx.fillStyle = '#E1D9C8';
+    ctx.font = '400 27px ' + serif;
+    wrapText(ctx, (reading ? reading.headline : dm.image), W / 2, 1112, W - 240, 42);
+
+    // 키워드
+    if (reading && reading.keywords) {
+      ctx.font = '400 20px ' + sans;
+      ctx.fillStyle = 'rgba(217,192,138,0.8)';
+      ctx.fillText(reading.keywords.join('   ·   '), W / 2, 1226);
+    }
+
+    // 하단
+    ctx.strokeStyle = 'rgba(217,192,138,0.18)';
+    ctx.beginPath(); ctx.moveTo(120, 1370); ctx.lineTo(W - 120, 1370); ctx.stroke();
+    ctx.fillStyle = '#6B6659';
+    ctx.font = '400 19px ' + sans;
+    ctx.fillText('절기 만세력 엔진으로 세운 사주 · AI 사주 리포트', W / 2, 1416);
+    ctx.fillStyle = 'rgba(217,192,138,0.55)';
+    ctx.font = '400 19px ' + sans;
+    ctx.fillText('만세력 계산과 해석은 명리학의 상징 체계에 근거합니다', W / 2, 1454);
+
+    ctx.fillStyle = 'rgba(217,192,138,0.5)';
+    ctx.font = '500 22px ' + serif;
+    ctx.fillText('命', W / 2, 1524);
+
+    cv.toBlob(function (blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'saju-' + (s.input.name || 'report') + '-2026.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }, 'image/png');
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lh) {
+    var chars = String(text).split('');
+    var line = '', lines = [];
+    for (var i = 0; i < chars.length; i++) {
+      var test = line + chars[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        lines.push(line); line = chars[i];
+      } else { line = test; }
+    }
+    lines.push(line);
+    lines.slice(0, 3).forEach(function (l, i) { ctx.fillText(l, x, y + i * lh); });
+  }
+
+  /* ---------------- utils ---------------- */
+  function p2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  // 폰트 준비 후 초기화 (캔버스 한글 렌더 대비)
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(init);
+  } else {
+    init();
+  }
+})();

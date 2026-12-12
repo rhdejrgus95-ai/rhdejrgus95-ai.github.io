@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C0B09">
+<title>萬歲曆 · AI 사주 리포트</title>
+<meta name="description" content="생년월일시로 사주팔자를 세우고, 오행·십신·대운을 읽어 드리는 AI 사주 리포트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C0B09'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23D9C08A' font-family='serif'%3E命%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="page-glow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-head">
+    <div class="brand">
+      <span class="brand-seal">萬</span>
+      <span class="brand-text">萬歲曆<em>AI SAJU REPORT</em></span>
+    </div>
+    <span class="mode-pill" id="modePill" data-mode="local">
+      <i></i>체험 모드
+    </span>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-hanja" aria-hidden="true">四柱八字</div>
+    <p class="hero-kicker">SAJU &amp; FIVE ELEMENTS</p>
+    <h1 class="hero-title">타고난 결을<br>글자로 읽다</h1>
+    <p class="hero-sub">생년월일시로 사주팔자를 세우고,<br>오행과 십신, 대운의 흐름을 풀어 드립니다.</p>
+
+    <!-- 사주 마스터 프로필 슬롯 : assets/master.jpg (세로) / assets/master-avatar.jpg (원형) 로 교체 -->
+    <figure class="master">
+      <div class="master-frame">
+        <span class="master-fallback" aria-hidden="true">命</span>
+        <img id="masterImg" class="master-img" src="./assets/master.jpg" alt="사주 마스터 프로필" decoding="async">
+        <span class="frame-mark tl" aria-hidden="true"></span>
+        <span class="frame-mark tr" aria-hidden="true"></span>
+        <span class="frame-mark bl" aria-hidden="true"></span>
+        <span class="frame-mark br" aria-hidden="true"></span>
+      </div>
+      <figcaption>
+        <span class="master-role">四柱 命理</span>
+        <span class="master-name" id="masterName">사주 마스터</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ FORM ============ -->
+  <form class="card form-card" id="sajuForm" novalidate>
+    <div class="card-title">
+      <span class="num">01</span>
+      <h2>사주 정보</h2>
+    </div>
+
+    <div class="field">
+      <label class="label" for="nameInput">이름 <span class="opt">선택</span></label>
+      <input id="nameInput" class="input" type="text" maxlength="12" placeholder="이름 또는 별칭" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <span class="label">성별</span>
+      <div class="seg" role="group" aria-label="성별">
+        <button type="button" class="seg-btn is-on" data-gender="F">여성</button>
+        <button type="button" class="seg-btn" data-gender="M">남성</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <span class="label">생년월일</span>
+        <label class="switch-sm" id="leapWrap" hidden>
+          <input type="checkbox" id="leapInput">
+          <span>윤달</span>
+        </label>
+      </div>
+      <div class="seg seg-tight" role="group" aria-label="달력 종류">
+        <button type="button" class="seg-btn is-on" data-cal="solar">양력</button>
+        <button type="button" class="seg-btn" data-cal="lunar">음력</button>
+      </div>
+      <div class="date-row">
+        <select id="yearSel" class="select" aria-label="출생 연도"></select>
+        <select id="monthSel" class="select" aria-label="출생 월"></select>
+        <select id="daySel" class="select" aria-label="출생 일"></select>
+      </div>
+      <p class="hint" id="dateHint">음력 생일은 ‘음력’을 선택하고, 윤달이면 윤달도 함께 표시해 주세요.</p>
+    </div>
+
+    <div class="field">
+      <span class="label">태어난 시간 <span class="opt">12지시</span></span>
+      <div class="hour-grid" id="hourGrid" role="group" aria-label="태어난 시간"></div>
+    </div>
+
+    <div class="field">
+      <span class="label">궁금한 주제</span>
+      <div class="topic-grid" id="topicGrid" role="group" aria-label="궁금한 주제">
+        <button type="button" class="topic is-on" data-topic="overall">
+          <span class="topic-hanja">總</span>
+          <span class="topic-name">종합 총운</span>
+          <span class="topic-desc">전체 흐름과 기질</span>
+        </button>
+        <button type="button" class="topic" data-topic="wealth">
+          <span class="topic-hanja">財</span>
+          <span class="topic-name">재물·사업운</span>
+          <span class="topic-desc">돈의 그릇과 방향</span>
+        </button>
+        <button type="button" class="topic" data-topic="love">
+          <span class="topic-hanja">緣</span>
+          <span class="topic-name">연애·인연운</span>
+          <span class="topic-desc">배우자궁과 인연</span>
+        </button>
+        <button type="button" class="topic" data-topic="newyear">
+          <span class="topic-hanja">歲</span>
+          <span class="topic-name">2026–2027</span>
+          <span class="topic-desc">신년 핵심 조언</span>
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" class="cta" id="submitBtn">
+      <span>사주 풀이 보기</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="form-note">만세력 계산은 이 기기 안에서 이뤄집니다 · 입력 정보는 저장되지 않습니다</p>
+  </form>
+
+  <!-- ============ RESULT ============ -->
+  <main id="result" class="result" hidden>
+
+    <!-- report head -->
+    <section class="card report-head">
+      <div class="rh-top">
+        <div>
+          <p class="rh-kicker" id="rhKicker">사주 리포트</p>
+          <h2 class="rh-name" id="rhName">—</h2>
+          <p class="rh-sub" id="rhSub">—</p>
+        </div>
+        <span class="rh-seal" aria-hidden="true">命</span>
+      </div>
+      <div class="rh-badges" id="rhBadges"></div>
+    </section>
+
+    <!-- pillars -->
+    <section class="card">
+      <div class="card-title">
+        <span class="num">02</span>
+        <h2>사주팔자</h2>
+        <span class="title-side" id="pillarSide">四柱</span>
+      </div>
+      <div class="pillars" id="pillars"></div>
+      <p class="hint center" id="pillarNote"></p>
+    </section>
+
+    <!-- elements -->
+    <section class="card">
+      <div class="card-title">
+        <span class="num">03</span>
+        <h2>오행의 균형</h2>
+        <span class="title-side" id="elSide">五行</span>
+      </div>
+      <div class="el-bars" id="elBars"></div>
+      <div class="el-chips" id="elChips"></div>
+    </section>
+
+    <!-- day master -->
+    <section class="card dm-card">
+      <div class="card-title">
+        <span class="num">04</span>
+        <h2>일간 · 나의 중심</h2>
+      </div>
+      <div class="dm-body">
+        <div class="dm-mark" id="dmMark"></div>
+        <div class="dm-text" id="dmText"></div>
+      </div>
+      <div class="sip-grid" id="sipGrid"></div>
+    </section>
+
+    <!-- daewoon -->
+    <section class="card">
+      <div class="card-title">
+        <span class="num">05</span>
+        <h2>대운의 흐름</h2>
+        <span class="title-side" id="dwSide">大運</span>
+      </div>
+      <div class="dw-meta" id="dwMeta"></div>
+      <div class="dw-rail" id="dwRail"></div>
+    </section>
+
+    <!-- narrator -->
+    <section class="card narrator">
+      <div class="narrator-avatar">
+        <span class="narrator-glyph" aria-hidden="true">命</span>
+        <img id="narratorImg" src="./assets/master-avatar.jpg" alt="해설자 프로필" decoding="async">
+      </div>
+      <div class="narrator-body">
+        <p class="narrator-kicker">READING BY</p>
+        <p class="narrator-name" id="narratorName">사주 마스터</p>
+        <p class="narrator-line" id="narratorLine">절기와 일진으로 세운 글자를 읽어 드립니다.</p>
+      </div>
+    </section>
+
+    <!-- reading -->
+    <section class="reading">
+      <div class="reading-head">
+        <div>
+          <p class="rh-kicker">READING</p>
+          <h2 class="reading-title" id="readingTitle">풀이</h2>
+        </div>
+        <span class="mode-pill small" id="readingMode" data-mode="local"><i></i>체험 모드</span>
+      </div>
+      <p class="reading-headline" id="readingHeadline"></p>
+      <div class="keywords" id="keywords"></div>
+      <div id="readingBody" class="reading-body"></div>
+      <div id="topicExtra"></div>
+    </section>
+
+    <!-- actions -->
+    <section class="actions">
+      <button type="button" class="ghost" id="saveBtn">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        결과 카드 저장
+      </button>
+      <button type="button" class="ghost" id="copyBtn">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 16V6a2 2 0 012-2h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        요약 복사
+      </button>
+      <button type="button" class="ghost" id="againBtn">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 12a8 8 0 1114 5.3M4 12V6m0 6h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        다시 보기
+      </button>
+    </section>
+
+    <p class="disclaimer">
+      이 리포트는 명리학의 상징 체계를 바탕으로 한 해석이며, 미래를 확정하는 예언이 아닙니다.
+      의료·법률·투자 등 중요한 결정의 근거로 삼지 마세요.
+    </p>
+  </main>
+
+  <footer class="site-foot">
+    <span>萬歲曆 · 節氣 萬歲力 엔진</span>
+    <a href="./tests.html">만세력 정확도 검증</a>
+  </footer>
+</div>
+
+<!-- loading -->
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-inner">
+    <div class="spinner" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="52" height="52">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(217,192,138,.18)" stroke-width="1"/>
+        <path d="M24 4a20 20 0 0114 34.1" fill="none" stroke="#D9C08A" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="overlay-text" id="overlayText">만세력 계산 중</p>
+    <p class="overlay-sub" id="overlaySub">절기와 일진을 세우고 있습니다</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<canvas id="shareCanvas" width="1080" height="1620" hidden></canvas>
+
+<script src="./vendor/lunar.js"></script>
+<script src="./saju-engine.js"></script>
+<script src="./readings.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
