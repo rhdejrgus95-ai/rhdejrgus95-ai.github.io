@@ -262,6 +262,9 @@
         updateBgmButton();
       });
     }
+    if (bgm.ctx && bgm.ctx.state === 'suspended' && bgm.ctx.resume) {
+      bgm.ctx.resume();
+    }
     bgm.on = true;
     fadeTo(BGM_VOLUME, 2600);
     updateBgmButton();
