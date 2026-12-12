@@ -843,6 +843,26 @@
     card.hidden = false;
     card.className = 'card premium is-unlocked';
     card.innerHTML = premiumReportHTML(data);
+    bindPremiumReset();
+  }
+
+  /* 테스트용 : ‘열림’ 배지를 5번 누르면 이 기기의 잠금 해제 정보를 지운다 */
+  function bindPremiumReset() {
+    var badge = $('pmReset');
+    if (!badge) return;
+    var taps = 0, timer = 0;
+    badge.addEventListener('click', function () {
+      taps++;
+      clearTimeout(timer);
+      timer = setTimeout(function () { taps = 0; }, 2500);
+      if (taps < 5) return;
+      taps = 0;
+      var ok = window.confirm('이 기기의 잠금 해제 정보를 지울까요?\n다시 열려면 코드를 입력해야 합니다. (테스트용)');
+      if (!ok) return;
+      P.lock();
+      renderPremium(state.saju);
+      toast('잠금 해제 정보를 지웠습니다');
+    });
   }
 
   function premiumLockedHTML() {
@@ -959,7 +979,7 @@
           '<h2 class="pm-title" id="pmTitle">2027 월별·재물·연애 심층 리포트</h2>' +
           '<p class="pm-sub">잠금이 해제되었습니다. 이 기기에서는 계속 열려 있습니다.</p>' +
         '</div>' +
-        '<span class="pm-price">열림</span>' +
+        '<span class="pm-price" id="pmReset">열림</span>' +
       '</div>';
 
     var foot = '<div class="pm-lockfoot"><span>명리학의 상징 체계에 근거한 해석입니다. 투자·의료·법률 결정의 근거로 삼지 마세요.</span></div>';

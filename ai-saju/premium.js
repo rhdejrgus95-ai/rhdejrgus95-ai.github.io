@@ -112,6 +112,11 @@
     return true;
   }
 
+  function lock() {
+    try { global.localStorage.removeItem(STORE_KEY); } catch (e) {}
+    return false;
+  }
+
   /* ---------------- 기본 표 ---------------- */
   var GEN = { 목: '화', 화: '토', 토: '금', 금: '수', 수: '목' };
   var CTRL = { 목: '토', 토: '수', 수: '화', 화: '금', 금: '목' };
@@ -829,6 +834,7 @@
     normalizeCode: normalizeCode,
     isUnlocked: isUnlocked,
     unlock: unlock,
+    lock: lock,
     sha256: sha256,
     TOSS_URL: TOSS_URL,
     STORE_KEY: STORE_KEY
