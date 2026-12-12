@@ -240,6 +240,9 @@
   function koGan(g) { return STEM_KO[STEMS.indexOf(g)]; }
   function koZhi(z) { return BRANCH_KO[BRANCHES.indexOf(z)]; }
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
+  /* 받침에 맞춘 조사 */
+  function ro(el) { return (el === '토' || el === '수' || el === '화') ? '로' : '으로'; }
+  function eul(el) { return (el === '토' || el === '수' || el === '화') ? '를' : '을'; }
 
   function groupOf(dayEl, el) {
     if (el === dayEl) return '비겁';
@@ -632,20 +635,20 @@
       '끌림 다음에 꼭 확인할 것은 대화의 속도와 하루의 시간대입니다.'
     );
 
-    // 잘 맞는 기운 (일간 합/상생)
+    // 잘 맞는 기운 (내가 생하는 기운 · 나를 생하는 기운 중 더 얇은 쪽)
     var matchText = [];
-    if (dayEl === '목') matchText = ['수(水)', '화(火)'];
-    else if (dayEl === '화') matchText = ['목(木)', '토(土)'];
-    else if (dayEl === '토') matchText = ['화(火)', '금(金)'];
-    else if (dayEl === '금') matchText = ['토(土)', '수(水)'];
-    else matchText = ['금(金)', '목(木)'];
+    var drainEl = GEN[dayEl];
+    var parentEl = { 화: '목', 토: '화', 금: '토', 수: '금', 목: '수' }[dayEl];
+    var counts = saju.elements.counts;
+    if (counts[parentEl] <= counts[drainEl]) matchText = [parentEl, drainEl];
+    else matchText = [drainEl, parentEl];
 
     // 배우자궁 지지와 합이 맞는 지지
     var hapZhi = YUKHAP[spouse.zhi];
     var hapAnimal = { 子: '쥐', 丑: '소', 寅: '호랑이', 卯: '토끼', 辰: '용', 巳: '뱀', 午: '말', 未: '양', 申: '원숭이', 酉: '닭', 戌: '개', 亥: '돼지' }[hapZhi];
 
     paras.push(
-      '잘 맞는 기운은 ' + matchText[0] + '·' + matchText[1] + '입니다. 그중에서도 ' + matchText[0] + '의 결을 가진 사람이 내 사주의 빈자리를 정확히 채워 줍니다. ' +
+      '잘 맞는 기운은 ' + matchText[0] + '(' + EL_HANJA[matchText[0]] + ')·' + matchText[1] + '(' + EL_HANJA[matchText[1]] + ')입니다. 그중에서도 ' + matchText[0] + '의 결을 가진 사람이 내 사주의 빈자리를 정확히 채워 줍니다. ' +
       '지지로 보면 ' + hapZhi + '(' + hapAnimal + ')띠와 육합이 되어, 말이 통하고 생활 리듬이 크게 어긋나지 않습니다. ' +
       '반대로 나와 같은 기운이 지나치게 겹치는 상대는 편하지만 서로의 부족한 곳을 채우지 못해 오래가기 어렵습니다.'
     );
@@ -704,8 +707,10 @@
     paras.push(
       '2027년 정미(丁未)년은 화(火)와 토(土)가 함께 들어오는 해입니다. ' +
       (strong === '화' || strong === '토'
-        ? '이미 ' + strong + ' 기운이 ' + strongN + '개로 두터운 사주라, 이 해에는 열이 과해지기 쉽습니다. 채우는 개운보다 덜어내는 개운이 먼저입니다.'
-        : '이 사주에는 ' + strong + ' 기운이 상대적으로 두텁고 ' + ys + ' 쪽이 얕아, 이 해의 화 기운을 ' + ys + '로 흘려보내고 ' + ys + '를 단단히 채우는 것이 핵심입니다.')
+        ? (strongN >= 3
+          ? '이미 ' + strong + ' 기운이 ' + strongN + '개로 두터운 사주라, 이 해에는 열이 과해지기 쉽습니다. 채우는 개운보다 덜어내는 개운이 먼저입니다.'
+          : '이 해에 ' + strong + ' 기운이 한 번 더 들어옵니다. 두텁지는 않지만 같은 기운이 반복해 오니, ' + ys + ' 기운으로 받쳐 균형을 잡는 것이 좋습니다.')
+        : '이 사주에는 ' + strong + ' 기운이 상대적으로 두텁고 ' + ys + ' 쪽이 얕아, 이 해의 화 기운을 ' + ys + ro(ys) + ' 흘려보내고 ' + ys + eul(ys) + ' 단단히 채우는 것이 핵심입니다.')
     );
 
     items.push({ k: '색', v: style.color + ' 계열을 가까이 두기 — 지갑·휴대폰 케이스·속옷처럼 매일 닿는 것부터' });
