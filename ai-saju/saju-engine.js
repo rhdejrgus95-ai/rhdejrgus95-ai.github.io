@@ -144,8 +144,20 @@
       stems.push(p.ganEl); branches.push(p.zhiEl);
     });
     var total = Object.keys(counts).reduce(function (s, k) { return s + counts[k]; }, 0);
+    // 최대잔여법으로 반올림해도 합계가 100이 되게 한다
     var pct = {};
-    EL_ORDER.forEach(function (el) { pct[el] = total ? Math.round((counts[el] / total) * 100) : 0; });
+    var rawSum = 0;
+    var fracs = [];
+    EL_ORDER.forEach(function (el) {
+      var raw = total ? (counts[el] / total) * 100 : 0;
+      var base = Math.floor(raw);
+      pct[el] = base;
+      rawSum += base;
+      fracs.push({ el: el, frac: raw - base });
+    });
+    var remain = total ? 100 - rawSum : 0;
+    fracs.sort(function (a, b) { return b.frac - a.frac; });
+    for (var i = 0; i < remain && i < fracs.length; i++) pct[fracs[i].el] += 1;
 
     var max = -1, min = 99, strongest = [], weakest = [];
     EL_ORDER.forEach(function (el) {
