@@ -12,6 +12,7 @@
 
   var E = window.SajuEngine;
   var R = window.SajuReading;
+  var P = window.SajuPremium;
 
   var state = {
     gender: 'F',
@@ -42,6 +43,7 @@
     bindForm();
     bindActions();
     bindOverview();
+    bindPremium();
     updateDays();
     $('leapWrap').hidden = true;
   }
@@ -411,6 +413,7 @@
       state.saju = saju;
       renderReport(saju);
       setReading(saju, state.topic);
+      renderPremium(saju);
       showOverlay(false);
       $('result').hidden = false;
       setDetailOpen(false);
@@ -735,6 +738,240 @@
     });
   }
   tryAI.token = 0;
+
+  /* ---------------- 2027 심층 리포트 (₩2,000) ---------------- */
+  var pmLastFocus = null;
+
+  function bindPremium() {
+    var modal = $('premiumModal');
+    if (!modal) return;
+
+    // QR에서 디코딩한 토스 송금 링크를 버튼에 연결 (화면에 숫자를 찍지 않음)
+    var toss = $('pmTossBtn');
+    if (toss && P && P.TOSS_URL) toss.setAttribute('href', P.TOSS_URL);
+
+    $('pmClose').addEventListener('click', closePremiumModal);
+    $$('[data-pm-close]', modal).forEach(function (el) {
+      el.addEventListener('click', closePremiumModal);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !modal.hidden) closePremiumModal();
+    });
+    $('pmCodeForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      submitPremiumCode();
+    });
+    $('pmCodeInput').addEventListener('input', function () {
+      $('pmError').hidden = true;
+    });
+  }
+
+  function openPremiumModal() {
+    var modal = $('premiumModal');
+    if (!modal) return;
+    pmLastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('pm-open');
+    setTimeout(function () {
+      var input = $('pmCodeInput');
+      if (input) { try { input.focus({ preventScroll: true }); } catch (e) {} }
+    }, 80);
+  }
+
+  function closePremiumModal() {
+    var modal = $('premiumModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('pm-open');
+    $('pmError').hidden = true;
+    if (pmLastFocus && pmLastFocus.focus) {
+      try { pmLastFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  function submitPremiumCode() {
+    var input = $('pmCodeInput');
+    var err = $('pmError');
+    var raw = input ? input.value : '';
+
+    if (!P) {
+      err.textContent = '잠금 해제를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.';
+      err.hidden = false;
+      return;
+    }
+    if (!P.normalizeCode(raw)) {
+      err.textContent = '코드를 입력해 주세요.';
+      err.hidden = false;
+      return;
+    }
+    if (!P.checkCode(raw)) {
+      err.textContent = '코드가 맞지 않습니다. DM으로 받은 코드를 그대로 붙여 넣어 주세요.';
+      err.hidden = false;
+      input.value = '';
+      try { input.focus({ preventScroll: true }); } catch (e) {}
+      return;
+    }
+
+    P.unlock();
+    if (state.saju) renderPremium(state.saju);
+    closePremiumModal();
+    toast('잠금을 해제했습니다 — 2027 심층 리포트가 열렸습니다');
+    var card = $('premiumCard');
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderPremium(saju) {
+    var card = $('premiumCard');
+    if (!card || !P || !saju) return;
+    var unlocked = P.isUnlocked();
+
+    if (!unlocked) {
+      card.hidden = false;
+      card.className = 'card premium';
+      card.innerHTML = premiumLockedHTML();
+      var open = $('pmOpen');
+      if (open) open.addEventListener('click', openPremiumModal);
+      return;
+    }
+
+    var data = null;
+    try { data = P.build(saju); } catch (e) { data = null; }
+    if (!data) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    card.className = 'card premium is-unlocked';
+    card.innerHTML = premiumReportHTML(data);
+  }
+
+  function premiumLockedHTML() {
+    var items = [
+      ['歲', '2027년 1~12월 월별 흐름', '절기 기준 12개월 · 달마다 흐름 점수와 선택'],
+      ['財', '재물운 · 소비·투자 전략', '돈이 들어오는 통로와 새는 곳, 지킬 규칙 5가지'],
+      ['緣', '연애·인연운', '배우자궁이 말하는 인연 · 잘 맞는 기운 · 인연이 오는 달'],
+      ['運', '맞춤 개운법', '색 · 방위 · 숫자 · 습관까지 이 사주 전용']
+    ].map(function (it) {
+      return '<li><span class="pm-li-h" aria-hidden="true">' + it[0] + '</span>' +
+        '<div><span>' + it[1] + '</span><em>' + it[2] + '</em></div></li>';
+    }).join('');
+
+    return '<div class="pm-head">' +
+        '<span class="pm-seal" aria-hidden="true">密</span>' +
+        '<div class="pm-headtext">' +
+          '<p class="pm-kicker">PREMIUM · 2027</p>' +
+          '<h2 class="pm-title" id="pmTitle">🔒 2027 월별·재물·연애 심층 리포트</h2>' +
+          '<p class="pm-sub">정미년(丁未) 한 해를 12개월로 나눠 읽고, 돈과 인연, 개운법까지 더합니다.</p>' +
+        '</div>' +
+        '<span class="pm-price">₩2,000</span>' +
+      '</div>' +
+      '<ul class="pm-list">' + items + '</ul>' +
+      '<button type="button" class="pm-cta" id="pmOpen">' +
+        '<span>잠금 해제하기 · ₩2,000</span>' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</button>' +
+      '<p class="pm-note">토스 2,000원 송금 → 재미공 인스타 DM → 코드 입력, 세 단계면 열립니다</p>';
+  }
+
+  function starsText(n) {
+    var s = '';
+    for (var i = 0; i < 5; i++) s += (i < n ? '★' : '☆');
+    return '<span class="pm-bigstars" aria-hidden="true">' + s + '</span>';
+  }
+
+  function pmStars(n) {
+    var on = '', off = '';
+    for (var i = 0; i < 5; i++) {
+      if (i < n) on += '★';
+      else off += '★';
+    }
+    return '<span class="pm-stars" aria-label="5점 만점에 ' + n + '점">' + on + (off ? '<i>' + off + '</i>' : '') + '</span>';
+  }
+
+  function premiumReportHTML(d) {
+    var name = d.name ? esc(d.name) + ' 님' : '이 사주';
+
+    var nav = '<nav class="pm-secnav" aria-label="심층 리포트 목차">' +
+      '<a href="#pm-overview">총평</a><a href="#pm-months">월별 흐름</a>' +
+      '<a href="#pm-wealth">재물</a><a href="#pm-love">인연</a><a href="#pm-luck">개운법</a></nav>';
+
+    var overview = '<section class="pm-sec" id="pm-overview">' +
+      '<p class="pm-sec-kicker">' + d.overview.kicker + '</p>' +
+      '<h3 class="pm-sec-title">' + d.overview.title + '</h3>' +
+      '<div class="pm-scorebar"><b>' + starsText(d.stars) + '</b><span>' + d.grade + ' · 12개월 평균 <b>' + d.avg + '점</b><br>' +
+        (d.name ? name + ' · ' : '') + '2027년 세는나이 ' + d.age2027 + '세</span></div>' +
+      d.overview.paras.map(function (p) { return '<p class="pm-p">' + p + '</p>'; }).join('') +
+      '<div class="pm-chips"><span class="pm-chip gold">일간 ' + d.dayMaster.hanja + '(' + d.dayMaster.ko + ')</span>' +
+        '<span class="pm-chip">' + d.grade + '</span><span class="pm-chip">12개월 평균 ' + d.avg + '</span>' +
+        (d.hasHour ? '' : '<span class="pm-chip">시간 모름 · 삼주 기준</span>') + '</div>' +
+      '</section>';
+
+    var months = '<section class="pm-sec" id="pm-months">' +
+      '<p class="pm-sec-kicker">月別 · 2027</p>' +
+      '<h3 class="pm-sec-title">2027년 월별 흐름 — 12개월</h3>' +
+      '<p class="pm-p">' + d.monthsNote + '</p>' +
+      d.months.map(function (m) {
+        var cls = 'pm-month' + (m.stars >= 4 ? ' is-hot' : m.stars <= 1 ? ' is-low' : '');
+        return '<article class="' + cls + '">' +
+          '<div class="pm-m-head">' +
+            '<span class="pm-m-no">' + m.m + '월</span>' +
+            '<span class="pm-m-gz">' + m.gz + '</span>' +
+            '<span class="pm-m-sip">' + m.ganSipsin + '/' + m.zhiSipsin + ' · ' + m.unseong + '</span>' +
+            pmStars(m.stars) +
+          '</div>' +
+          '<p class="pm-m-title">' + m.title + '</p>' +
+          '<p class="pm-m-period">' + m.period + '</p>' +
+          '<p class="pm-m-line">' + m.line + '</p>' +
+          '<div class="pm-m-body">' + m.paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>' +
+          '<div class="pm-m-tags"><span>선택 · ' + m.todo + '</span><span>미룸 · ' + m.avoid + '</span></div>' +
+        '</article>';
+      }).join('') +
+      '</section>';
+
+    var wealth = '<section class="pm-sec" id="pm-wealth">' +
+      '<p class="pm-sec-kicker">' + d.wealth.kicker + '</p>' +
+      '<h3 class="pm-sec-title">' + d.wealth.title + '</h3>' +
+      d.wealth.paras.map(function (p) { return '<p class="pm-p">' + p + '</p>'; }).join('') +
+      '<div class="pm-callout good"><h4>2027년 재물 규칙 5가지</h4><ul>' +
+        d.wealth.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') +
+      '</ul></div></section>';
+
+    var love = '<section class="pm-sec" id="pm-love">' +
+      '<p class="pm-sec-kicker">' + d.love.kicker + '</p>' +
+      '<h3 class="pm-sec-title">' + d.love.title + '</h3>' +
+      d.love.paras.map(function (p) { return '<p class="pm-p">' + p + '</p>'; }).join('') +
+      '<div class="pm-callout"><h4>인연을 다루는 법</h4><ul>' +
+        d.love.actions.map(function (a) { return '<li>' + a + '</li>'; }).join('') +
+      '</ul></div></section>';
+
+    var luck = '<section class="pm-sec" id="pm-luck">' +
+      '<p class="pm-sec-kicker">' + d.luck.kicker + '</p>' +
+      '<h3 class="pm-sec-title">' + d.luck.title + '</h3>' +
+      d.luck.paras.map(function (p) { return '<p class="pm-p">' + p + '</p>'; }).join('') +
+      '<ul class="pm-kv">' +
+        d.luck.items.map(function (it) { return '<li><b>' + it.k + '</b><span>' + it.v + '</span></li>'; }).join('') +
+      '</ul></section>';
+
+    var head = '<div class="pm-head">' +
+        '<span class="pm-seal is-open" aria-hidden="true">開</span>' +
+        '<div class="pm-headtext">' +
+          '<p class="pm-kicker">PREMIUM · 2027 · UNLOCKED</p>' +
+          '<h2 class="pm-title" id="pmTitle">2027 월별·재물·연애 심층 리포트</h2>' +
+          '<p class="pm-sub">잠금이 해제되었습니다. 이 기기에서는 계속 열려 있습니다.</p>' +
+        '</div>' +
+        '<span class="pm-price">열림</span>' +
+      '</div>';
+
+    var foot = '<div class="pm-lockfoot"><span>명리학의 상징 체계에 근거한 해석입니다. 투자·의료·법률 결정의 근거로 삼지 마세요.</span></div>';
+
+    return head + '<div class="pm-body">' + nav + overview + months + wealth + love + luck + foot + '</div>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
 
   /* ---------------- 공유 카드 ---------------- */
   var masterImg = new Image();
