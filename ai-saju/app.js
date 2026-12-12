@@ -662,17 +662,35 @@
     ctx.font = '400 26px ' + serif;
     ctx.fillText(s.dayMaster.hanja + '(' + s.dayMaster.ko + ') 일간 · ' + s.strength.label + ' · 용신 ' + s.yongsin.primary, W / 2, sumY);
 
-    var headY = sumY + 58;
+    var headY = sumY + 56;
     ctx.fillStyle = '#E1D9C8';
-    ctx.font = '400 27px ' + serif;
-    var headLines = wrapLines(ctx, (reading ? reading.headline : DAY_MASTER_TEXT(s)), W - 240);
-    headLines.slice(0, 3).forEach(function (l, i) { ctx.fillText(l, W / 2, headY + i * 40); });
+    ctx.font = '400 26px ' + serif;
+    var headLines = wrapLines(ctx, (reading ? reading.headline : DAY_MASTER_TEXT(s)), W - 220).slice(0, 2);
+    var kwY = headY + headLines.length * 38 + 34;
+    headLines.forEach(function (l, i) { ctx.fillText(l, W / 2, headY + i * 38); });
 
     if (reading && reading.keywords && reading.keywords.length) {
-      var kwY = headY + headLines.slice(0, 3).length * 40 + 34;
       ctx.font = '400 20px ' + sans;
       ctx.fillStyle = 'rgba(217,192,138,0.8)';
       ctx.fillText(reading.keywords.join('   ·   '), W / 2, kwY);
+    }
+
+    // ---- 현재 흐름 ----
+    var cy = s.age.nowYear || 2026;
+    var curDw = null;
+    if (s.daewoon && s.daewoon.list) {
+      s.daewoon.list.forEach(function (d) {
+        if (!d.isBefore && cy >= d.startYear && cy <= d.endYear) curDw = d;
+      });
+    }
+    var flow = [];
+    if (curDw) flow.push('지금 대운 ' + curDw.ganZhi + ' (' + curDw.startAge + '–' + curDw.endAge + '세)');
+    if (s.seun && s.seun[2026]) flow.push('2026 ' + s.seun[2026].ganZhi + '년 ' + s.seun[2026].ganSipsin);
+    if (s.seun && s.seun[2027]) flow.push('2027 ' + s.seun[2027].ganZhi + '년 ' + s.seun[2027].ganSipsin);
+    if (flow.length) {
+      ctx.fillStyle = 'rgba(217,192,138,0.62)';
+      ctx.font = '400 21px ' + sans;
+      ctx.fillText(flow.join('   ·   '), W / 2, Math.max(kwY + 52, 1300));
     }
 
     // ---- 푸터 ----

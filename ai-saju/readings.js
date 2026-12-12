@@ -280,8 +280,8 @@
     ctx.dwNowText = dw ? (dw.isBefore ? '대운이 열리기 전 구간' : dw.ganZhi + ' 대운(' + dw.startAge + '–' + dw.endAge + '세, ' + dw.startYear + '–' + dw.endYear + ')') : '대운 정보 없음';
     var dwSip = (dw && !dw.isBefore && dw.ganZhi) ? E.sipsin(saju.dayMaster.gan, dw.ganZhi[0]) : null;
     ctx.dwNowAdvice = dwSip
-      ? '대운의 천간 ' + dw.ganZhi[0] + '(' + dw.ganZhi[1] + ')이 일간 기준 ' + dwSip + '의 자리입니다. 이 10년은 ' +
-        (DW_ADVICE[dwSip] || '자기 결을 다듬는') + ' 흐름이라, 그 결에 힘을 실어 주는 선택이 남는 것이 많습니다.'
+      ? '기운으로 보면 천간 ' + dw.ganZhi[0] + '이 일간 기준 ' + dwSip + '의 자리에 있어, 이 10년은 ' +
+        (DW_ADVICE[dwSip] || '자기 결을 다듬는') + ' 흐름으로 흐릅니다. 그 결에 힘을 실어 주는 선택이 남는 것이 많습니다.'
       : '아직 첫 대운이 무르익기 전이라, 기반을 다지는 데 쓰면 좋습니다.';
 
     var s26 = saju.seun[2026];
@@ -392,9 +392,9 @@
     var extra = TOPIC_EXTRA[topic] || null;
     var extraSection = extra ? { key: 'topic', title: extra.title, kicker: '선택 주제 심화', paras: extra.build(ctx) } : null;
 
-    var headline = saju.dayMaster.hanja + '(' + saju.dayMaster.ko + ') 일간 · ' +
-      (saju.strength.label === '중화' ? '균형 잡힌' : saju.strength.score >= 62 ? '힘 있는' : '섬세한') + ' ' +
-      elLabel(saju.dayMaster.el) + '의 사람';
+    var headline = dm.image + ' — ' +
+      (saju.strength.label === '중화' ? '균형 있게' : saju.strength.score >= 62 ? '힘 있게 밀어붙이는' : '섬세하게 쌓아 올리는') +
+      ' ' + elLabel(saju.dayMaster.el) + '의 사람';
 
     var keywords = [
       DAY_MASTER[saju.dayMaster.gan].image.split(' ').slice(-1)[0],
