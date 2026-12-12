@@ -717,7 +717,7 @@ body{
 .pm-m-body p{margin:0 0 7px;font-family:var(--serif);font-size:12.2px;line-height:1.9;color:#CFC7B7;word-break:keep-all}
 .pm-m-body p:last-child{margin-bottom:0}
 .pm-m-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-.pm-m-tags span{font-size:9.5px;border-radius:5px;padding:2px 6px;border:1px dashed rgba(217,192,138,.26);color:rgba(217,192,138,.8)}
+.pm-m-tags span{font-size:10px;border-radius:5px;padding:2px 7px;border:1px dashed rgba(217,192,138,.34);color:rgba(222,201,155,.92);background:rgba(217,192,138,.05)}
 
 /* key-value list */
 .pm-kv{margin:6px 0 0;padding:0;list-style:none}
