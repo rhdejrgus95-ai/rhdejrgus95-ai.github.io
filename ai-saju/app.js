@@ -905,7 +905,7 @@
     var b = t.best, c = t.caution;
     var lines = [];
 
-    lines.push('<b>' + b.m + '월</b>이 2027년 중 가장 힘이 실리는 달이에요. ' + b.line + '이고, ' + b.sip + '.');
+    lines.push('<b>' + b.m + '월</b>에 2027년 가장 강한 흐름이 잡혀 있어요. ' + b.line + '이고, ' + b.sip + '.');
     lines.push(c.hasRel
       ? '반대로 <b>' + c.m + '월</b>은 ' + c.line + '이에요. 큰 결정은 다음 달로 미루고 정리·점검에 힘을 쓰면 좋아요.'
       : '반대로 <b>' + c.m + '월</b>은 ' + c.line + '이에요. 크게 벌이기보다 흐름을 지켜보면 좋아요.');
