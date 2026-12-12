@@ -1,5 +1,5 @@
 /* ============================================================
-   app.js — 萬歲曆 · AI 사주 리포트
+   app.js — 공사주 · 孔四柱 AI 사주 리포트
    ============================================================ */
 (function () {
   'use strict';
@@ -1043,11 +1043,14 @@
 
     // ---- 브랜드 ----
     ctx.fillStyle = '#B99B62';
-    ctx.font = '500 22px ' + sans;
-    ctx.fillText('萬 歲 曆', W / 2, brandY);
+    ctx.font = '500 26px ' + serif;
+    ctx.fillText('공 사 주', W / 2, brandY);
+    ctx.fillStyle = 'rgba(217,192,138,0.62)';
+    ctx.font = '400 17px ' + serif;
+    ctx.fillText('孔 四 柱', W / 2, brandY + 34);
     ctx.fillStyle = 'rgba(217,192,138,0.5)';
-    ctx.font = '400 16px ' + sans;
-    ctx.fillText('S A J U   R E P O R T', W / 2, brandY + 38);
+    ctx.font = '400 14px ' + sans;
+    ctx.fillText('S A J U   R E P O R T', W / 2, brandY + 62);
 
     // ---- 이름·날짜 ----
     ctx.fillStyle = '#F2E9D8';

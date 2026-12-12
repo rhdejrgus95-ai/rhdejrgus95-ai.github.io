@@ -1,5 +1,5 @@
 /* ============================================================
-   萬歲曆 · AI 사주 리포트 — style.css
+   공사주 · 孔四柱 — style.css
    dark ink · champagne gold · hanji
    ============================================================ */
 
@@ -80,6 +80,11 @@ body{
 .brand-text{
   font-family:var(--serif);font-size:15px;font-weight:600;color:var(--paper);
   letter-spacing:.06em;line-height:1.1;display:flex;flex-direction:column;gap:3px;
+}
+.brand-name{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.brand-name i{
+  font-style:normal;font-size:11.5px;font-weight:500;letter-spacing:.1em;
+  color:var(--gold-deep);opacity:.92;
 }
 .brand-text em{
   font-style:normal;font-family:var(--sans);font-size:8.5px;font-weight:500;
