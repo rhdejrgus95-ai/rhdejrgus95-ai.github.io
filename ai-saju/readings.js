@@ -158,7 +158,7 @@
           out.push('재성이 한 자리에 자리한 구조입니다. 큰 욕심보다 한 우물을 오래 파는 방식이 맞고, 그 우물이 마르지 않게 관리하는 것이 재물운의 핵심입니다.');
         }
         if (g >= 2) out.push('관성이 함께 강해 조직·직장·자격의 울타리 안에서 안정적으로 쌓는 방식도 잘 맞습니다. 다만 규칙이 많은 곳에 오래 있으면 답답해지므로, 자율성이 남아 있는 자리를 고르세요.');
-        out.push('올해 ' + c.age.nowYear + '년 기준 ' + c.age.korean + '세, 현재 흐름은 ' + c.dwNowText + ' ' + c.dwNowAdvice);
+        out.push('올해 ' + c.age.nowYear + '년 기준 ' + c.age.korean + '세, 현재 흐름은 ' + c.dwNowText + '입니다. ' + c.dwNowAdvice);
         return out;
       }
     },
@@ -192,6 +192,19 @@
         return out;
       }
     }
+  };
+
+  var ELEMENT_SHORT = {
+    목: '시작과 계획의 기운', 화: '드러냄과 열기의 기운', 토: '중심과 축적의 기운',
+    금: '정리와 결단의 기운', 수: '흐름과 쉼의 기운'
+  };
+
+  var DW_ADVICE = {
+    비견: '내 힘으로 판을 버티는', 겁재: '경쟁과 속도가 붙는',
+    식신: '만들고 내놓는 일이 결실이 되는', 상관: '표현이 강해지고 이름이 드러나는',
+    편재: '기회가 자주 지나가는', 정재: '현실의 결실이 차곡차곡 쌓이는',
+    편관: '압박과 책임이 함께 오는', 정관: '자리와 평판이 만들어지는',
+    편인: '생각이 깊어지고 정리하는', 정인: '도움과 배움이 들어오는'
   };
 
   function elLabel(el) {
@@ -265,8 +278,10 @@
     var dm = DAY_MASTER[saju.dayMaster.gan];
     var dw = nowDaewoon(saju);
     ctx.dwNowText = dw ? (dw.isBefore ? '대운이 열리기 전 구간' : dw.ganZhi + ' 대운(' + dw.startAge + '–' + dw.endAge + '세, ' + dw.startYear + '–' + dw.endYear + ')') : '대운 정보 없음';
-    ctx.dwNowAdvice = dw && !dw.isBefore
-      ? '이 대운의 간지 ' + dw.ganZhi + '가 내 일간 기준 어떤 십신인지에 따라 흐름의 결이 달라집니다. 지금은 그 결에 맞춰 힘을 쓰는 자리를 고르는 것이 좋습니다.'
+    var dwSip = (dw && !dw.isBefore && dw.ganZhi) ? E.sipsin(saju.dayMaster.gan, dw.ganZhi[0]) : null;
+    ctx.dwNowAdvice = dwSip
+      ? '대운의 천간 ' + dw.ganZhi[0] + '(' + dw.ganZhi[1] + ')이 일간 기준 ' + dwSip + '의 자리입니다. 이 10년은 ' +
+        (DW_ADVICE[dwSip] || '자기 결을 다듬는') + ' 흐름이라, 그 결에 힘을 실어 주는 선택이 남는 것이 많습니다.'
       : '아직 첫 대운이 무르익기 전이라, 기반을 다지는 데 쓰면 좋습니다.';
 
     var s26 = saju.seun[2026];
@@ -323,7 +338,6 @@
       '용신 ' + elLabel(saju.yongsin.primary) + ' — ' + saju.yongsin.reason + ' ' + yongsinAction(saju.yongsin.primary)
     );
     wealth.push('지금 어깨에 걸린 대운은 ' + ctx.dwNowText + '. ' + ctx.dwNowAdvice);
-
     // ---------- 3. 인연·연애 ----------
     var love = [];
     var spouse = saju.pillars.day;
@@ -345,7 +359,7 @@
     );
     love.push(dm.love);
     love.push(
-      '부족한 ' + elLabel(weakestEl) + ' — ' + ELEMENT_LACK[weakestEl].split('.')[0] + '. ' +
+      '부족한 ' + elLabel(weakestEl) + ' — ' + ELEMENT_SHORT[weakestEl] + '. ' +
       '이 기운을 가진 사람에게 끌리는 것은 자연스러운 일입니다. 다만 그 끌림이 곧 궁합은 아니니, 대화의 속도와 생활 시간대가 맞는지를 함께 보세요.'
     );
 

@@ -100,11 +100,11 @@ body{
 .mode-pill.small{font-size:9.5px;padding:4px 9px}
 
 /* ---------- hero ---------- */
-.hero{position:relative;padding:40px 0 28px;text-align:center;overflow:hidden}
+.hero{position:relative;padding:24px 0 28px;text-align:center;overflow:hidden}
 .hero-hanja{
-  position:absolute;top:6px;left:50%;transform:translateX(-50%);
-  font-family:var(--serif);font-size:92px;font-weight:700;letter-spacing:.12em;
-  color:rgba(217,192,138,.055);white-space:nowrap;pointer-events:none;user-select:none;
+  display:block;margin:0 0 14px;font-family:var(--serif);font-weight:500;
+  font-size:36px;line-height:1.25;letter-spacing:.4em;text-indent:.4em;
+  color:rgba(217,192,138,.24);user-select:none;
 }
 .hero-kicker{
   position:relative;margin:0 0 12px;
@@ -386,6 +386,8 @@ body{
 .dw-rail{
   display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 90%,transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 90%,transparent 100%);
 }
 .dw-rail::-webkit-scrollbar{display:none}
 .dw-item{
@@ -503,6 +505,25 @@ body{
   opacity:0;pointer-events:none;transition:.28s;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* image save sheet (iOS) */
+.sheet{
+  position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;padding:22px;
+  background:rgba(8,7,6,.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  animation:fade .2s ease-out both;
+}
+.sheet img{
+  max-width:100%;max-height:74vh;border:1px solid rgba(217,192,138,.35);
+  border-radius:10px;box-shadow:0 24px 60px -24px #000;
+}
+.sheet p{margin:0;font-size:11.5px;color:var(--gold-soft);letter-spacing:.02em;text-align:center;line-height:1.7}
+.sheet p small{display:block;color:var(--muted);font-size:10px;letter-spacing:.02em;margin-top:4px}
+.sheet .sheet-close{
+  height:42px;padding:0 26px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(217,192,138,.4);background:rgba(217,192,138,.1);
+  color:var(--gold-soft);font-family:var(--sans);font-size:12.5px;
+}
 
 [hidden]{display:none!important}
 

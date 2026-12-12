@@ -172,10 +172,44 @@
     $('saveBtn').addEventListener('click', function () {
       if (!state.saju) return;
       try {
-        drawShareCard(state.saju, state.reading);
-        toast('결과 카드를 저장했습니다');
+        var url = drawShareCard(state.saju, state.reading);
+        if (isIOS() || /[?&]preview=1/.test(location.search)) {
+          showSheet(url);
+        } else {
+          downloadDataUrl(url, 'saju-' + (state.saju.input.name || 'report') + '-2026.png');
+          toast('결과 카드를 저장했습니다');
+        }
       } catch (e) {
         toast('이미지 저장에 실패했습니다');
+      }
+    });
+  }
+
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function downloadDataUrl(url, filename) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function showSheet(url) {
+    var el = document.createElement('div');
+    el.className = 'sheet';
+    el.innerHTML =
+      '<img src="' + url + '" alt="사주 결과 카드">' +
+      '<p>이미지를 길게 눌러 ‘사진에 저장’을 선택하세요<small>카드를 눌러 저장하거나 화면을 캡처해도 됩니다</small></p>' +
+      '<button type="button" class="sheet-close">닫기</button>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (ev) {
+      if (ev.target.classList.contains('sheet-close') || ev.target === el) {
+        el.remove();
       }
     });
   }
@@ -632,17 +666,7 @@
     ctx.font = '500 22px ' + serif;
     ctx.fillText('命', W / 2, 1524);
 
-    cv.toBlob(function (blob) {
-      if (!blob) return;
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'saju-' + (s.input.name || 'report') + '-2026.png';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    }, 'image/png');
+    return cv.toDataURL('image/png');
   }
 
   function roundRect(ctx, x, y, w, h, r) {

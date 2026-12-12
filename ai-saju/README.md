@@ -22,6 +22,10 @@ vercel.json         Vercel 설정
 tests.html          만세력 정확도 테스트 (라이브에서 바로 확인 가능)
 assets/master.jpg        상단 세로 포트레이트 (사주 마스터)
 assets/master-avatar.jpg 결과 화면 해설자 원형 프로필
+assets/icon-192.png      PWA 아이콘 192
+assets/icon-512.png      PWA 아이콘 512
+assets/apple-touch-icon.png  iOS 홈 화면 아이콘 180
+manifest.webmanifest  홈 화면에 추가(PWA) 매니페스트
 ```
 
 ## 2. 만세력 계산 방식
@@ -68,8 +72,12 @@ npx vercel dev
 
 ### A. GitHub Pages (지금 상태 · 체험 모드)
 
-이 저장소의 `main` 브랜치 → Settings → Pages → Source: `Deploy from a branch` / `main` / `/ (root)`.
-`https://<계정>.github.io/ai-saju/` 로 바로 열립니다. API가 없으므로 상단에 **체험 모드** 배지가 뜨고, 엔진 기반 맞춤 풀이가 표시됩니다.
+이 앱은 GitHub Pages 사용자 사이트 저장소 **`rhdejrgus95-ai/rhdejrgus95-ai.github.io`** 의 **`ai-saju/` 폴더**로 배포되어 있습니다.
+
+- 주소: https://rhdejrgus95-ai.github.io/ai-saju/
+- 빌드: `main` 브랜치 push → GitHub Pages 자동 배포 (`Deploy from a branch` / `main` / `/ (root)`)
+- 별도 저장소로 분리하고 싶다면 이 폴더 내용을 새 저장소 루트로 올리고 Pages 를 켜면 됩니다(주소는 `https://<계정>.github.io/<저장소>/`).
+- API가 없으므로 상단에 **체험 모드** 배지가 뜨고, 엔진 기반 맞춤 풀이가 표시됩니다.
 
 ### B. Vercel + Gemini 무료 API 키 (실시간 AI 풀이)
 
@@ -105,10 +113,22 @@ var MASTER = {
 
 ## 6. 결과 저장 · 공유
 
-- **결과 카드 저장** — 1080×1620 PNG 를 캔버스로 직접 그려 저장 (사주팔자·오행 분포·요약 포함)
+- **결과 카드 저장** — 1080×1620 PNG 를 캔버스로 직접 그려 저장합니다(사주팔자·오행 분포·일간·키워드 포함).
+  iPhone·iPad 에서는 카드가 전체 화면으로 뜨면 **이미지를 길게 눌러 ‘사진에 저장’** 을 선택합니다.
+  데스크톱에서는 바로 파일로 내려받습니다.
 - **요약 복사** — 인연·재물·세운 요약 텍스트를 클립보드로
 
-## 7. 주의
+## 7. 홈 화면에 추가 (PWA)
+
+iPhone Safari 에서 열고 **공유 → 홈 화면에 추가** 를 누르면 앱처럼 실행됩니다(주소창 없는 전체 화면).
+
+- `manifest.webmanifest` — 이름·테마 컬러(`#0C0B09`)·standalone 표시·아이콘 정의
+- `assets/apple-touch-icon.png` (180×180) — iOS 홈 화면 아이콘
+- `assets/icon-192.png` / `assets/icon-512.png` — 매니페스트 아이콘
+
+아이콘은 `downloads/saju_master_hanbok.png` 의 얼굴을 정사각 크롭해 만들었습니다. 다른 아이콘으로 바꾸려면 같은 이름으로 덮으면 됩니다.
+
+## 8. 주의
 
 이 리포트는 명리학의 상징 체계를 바탕으로 한 해석이며 미래를 확정하는 예언이 아닙니다. 의료·법률·투자 결정의 근거로 쓰지 마세요.
 입력한 생년월일은 서버에 저장되지 않습니다(Vercel API는 계산 결과를 그대로 프롬프트에 넣고 응답만 반환합니다).
