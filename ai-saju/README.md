@@ -3,8 +3,8 @@
 생년월일시로 **사주팔자(四柱八字)** 를 세우고, 오행·십신·대운·세운을 읽어 한국어 리포트로 풀어 주는 모바일 우선 웹앱입니다.
 만세력 계산은 브라우저 안에서 끝나고, AI 풀이는 Vercel 서버리스 함수로 붙습니다. API 키가 없으면 **체험 모드**로 같은 화면을 그대로 체험할 수 있습니다.
 
-- 라이브(정적): https://rhdejrgus95-ai.github.io/ai-saju/
-- 만세력 검증 리포트: https://rhdejrgus95-ai.github.io/ai-saju/tests.html
+- 라이브(정적 · 체험 모드): https://rhdejrgus95-ai.github.io/ai-saju/
+- 만세력 검증 리포트: https://rhdejrgus95-ai.github.io/ai-saju/tests.html — 43개 항목 ALL PASS
 
 ---
 
@@ -91,8 +91,10 @@ npx vercel dev
 
 ### B. Vercel + Gemini 무료 API 키 (실시간 AI 풀이)
 
-1. **저장소를 Vercel에 연결** — https://vercel.com/new → GitHub → 이 저장소 Import → Framework Preset: **Other** → Deploy.
-   `api/saju.js` 가 자동으로 서버리스 함수(`/api/saju`)가 됩니다.
+1. **저장소를 Vercel에 연결** — https://vercel.com/new → GitHub → `rhdejrgus95-ai.github.io` Import.
+   **Root Directory 를 `ai-saju` 로 지정**하는 것이 핵심입니다(이 폴더가 앱 루트). Framework Preset: **Other** → Deploy.
+   그러면 `api/saju.js` 가 자동으로 서버리스 함수(`/api/saju`)가 되고, 주소는 `https://<프로젝트>.vercel.app` 입니다.
+   폴더를 따로 떼어 새 저장소로 만들었다면 Root Directory 는 비워 두면 됩니다.
 2. **키 넣고 재배포** — https://aistudio.google.com/apikey 에서 Gemini API 키를 무료로 발급 →
    Vercel 프로젝트 → Settings → Environment Variables →
    `GEMINI_API_KEY` = 발급받은 키 (Production/Preview 모두) → Save → Deployments → Redeploy.
