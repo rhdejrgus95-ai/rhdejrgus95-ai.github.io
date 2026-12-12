@@ -95,12 +95,14 @@
 
   function buildHourGrid() {
     var grid = $('hourGrid');
-    var html = '<button type="button" class="hour-chip wide is-on" data-hour="unknown">' +
-      '<span class="h-name">시간 모름</span><span class="h-hanja">時未知</span></button>';
+    var html = '<button type="button" class="hour-chip wide is-unknown is-on" data-hour="unknown" aria-label="시간 모름">' +
+      '<span class="h-name">시간 모름</span>' +
+      '<span class="h-sub">시주 없이 세 기둥으로 봅니다</span></button>';
     E.HOUR_BRANCH_OPTIONS.forEach(function (h) {
-      html += '<button type="button" class="hour-chip" data-hour="' + h.idx + '">' +
-        '<span class="h-name">' + h.label + '</span>' +
-        '<span class="h-hanja">' + h.hanja + '</span>' +
+      html += '<button type="button" class="hour-chip" data-hour="' + h.idx + '" ' +
+        'aria-label="' + h.easy + ' ' + h.label + '">' +
+        '<span class="h-time">' + h.easy + '</span>' +
+        '<span class="h-branch"><em>' + h.label + '</em><i>' + h.hanja + '</i></span>' +
         '</button>';
     });
     grid.innerHTML = html;
@@ -435,7 +437,7 @@
     } else {
       dateLine += ' · 양력';
     }
-    dateLine += s.input.hourKnown ? ' · ' + s.input.hourLabel + '(' + s.input.hourRange + ')' : ' · 시간 모름';
+    dateLine += s.input.hourKnown ? ' · ' + s.input.hourLabel + '(' + s.input.hourEasy + ')' : ' · 시간 모름';
     $('rhSub').textContent = dateLine;
 
     var badges = [

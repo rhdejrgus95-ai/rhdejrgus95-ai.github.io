@@ -36,19 +36,22 @@
   var EL_CONTROLS  = { 목: '토', 토: '수', 수: '화', 화: '금', 금: '목' };   // 상극
   var EL_PARENT    = { 화: '목', 토: '화', 금: '토', 수: '금', 목: '수' };   // 나를 생하는 오행
 
+  // 시주 경계는 lunar-javascript의 시지 판정(홀수 정시 시작)과 똑같이 맞춘다.
+  //   자시 23:00–00:59, 축시 01:00–02:59 … 해시 21:00–22:59
+  // easy  : 화면에 보여 주는 시계 시간 (range와 100% 같은 구간)
   var HOUR_BRANCH_OPTIONS = [
-    { idx: 0,  label: '자시', range: '23:30–01:29', hanja: '子', repHour: 0 },
-    { idx: 1,  label: '축시', range: '01:30–03:29', hanja: '丑', repHour: 2 },
-    { idx: 2,  label: '인시', range: '03:30–05:29', hanja: '寅', repHour: 4 },
-    { idx: 3,  label: '묘시', range: '05:30–07:29', hanja: '卯', repHour: 6 },
-    { idx: 4,  label: '진시', range: '07:30–09:29', hanja: '辰', repHour: 8 },
-    { idx: 5,  label: '사시', range: '09:30–11:29', hanja: '巳', repHour: 10 },
-    { idx: 6,  label: '오시', range: '11:30–13:29', hanja: '午', repHour: 12 },
-    { idx: 7,  label: '미시', range: '13:30–15:29', hanja: '未', repHour: 14 },
-    { idx: 8,  label: '신시', range: '15:30–17:29', hanja: '申', repHour: 16 },
-    { idx: 9,  label: '유시', range: '17:30–19:29', hanja: '酉', repHour: 18 },
-    { idx: 10, label: '술시', range: '19:30–21:29', hanja: '戌', repHour: 20 },
-    { idx: 11, label: '해시', range: '21:30–23:29', hanja: '亥', repHour: 22 }
+    { idx: 0,  label: '자시', range: '23:00–00:59', easy: '밤 11:00~0:59',  hanja: '子', repHour: 0 },
+    { idx: 1,  label: '축시', range: '01:00–02:59', easy: '새벽 1:00~2:59', hanja: '丑', repHour: 2 },
+    { idx: 2,  label: '인시', range: '03:00–04:59', easy: '새벽 3:00~4:59', hanja: '寅', repHour: 4 },
+    { idx: 3,  label: '묘시', range: '05:00–06:59', easy: '새벽 5:00~6:59', hanja: '卯', repHour: 6 },
+    { idx: 4,  label: '진시', range: '07:00–08:59', easy: '아침 7:00~8:59', hanja: '辰', repHour: 8 },
+    { idx: 5,  label: '사시', range: '09:00–10:59', easy: '오전 9:00~10:59', hanja: '巳', repHour: 10 },
+    { idx: 6,  label: '오시', range: '11:00–12:59', easy: '낮 11:00~12:59',  hanja: '午', repHour: 12 },
+    { idx: 7,  label: '미시', range: '13:00–14:59', easy: '오후 1:00~2:59',  hanja: '未', repHour: 14 },
+    { idx: 8,  label: '신시', range: '15:00–16:59', easy: '오후 3:00~4:59',  hanja: '申', repHour: 16 },
+    { idx: 9,  label: '유시', range: '17:00–18:59', easy: '저녁 5:00~6:59',  hanja: '酉', repHour: 18 },
+    { idx: 10, label: '술시', range: '19:00–20:59', easy: '저녁 7:00~8:59',  hanja: '戌', repHour: 20 },
+    { idx: 11, label: '해시', range: '21:00–22:59', easy: '밤 9:00~10:59',  hanja: '亥', repHour: 22 }
   ];
 
   function elOfStem(ch) { return STEM_EL[STEMS.indexOf(ch)]; }
@@ -368,7 +371,8 @@
         leap: !!input.leap,
         hourKnown: hourKnown,
         hourLabel: hourOpt ? hourOpt.label : '시간 모름',
-        hourRange: hourOpt ? hourOpt.range : ''
+        hourRange: hourOpt ? hourOpt.range : '',
+        hourEasy: hourOpt ? hourOpt.easy : ''
       },
       solar: { year: sy, month: sm, day: sd, weekday: ['일', '월', '화', '수', '목', '금', '토'][new Date(sy, sm - 1, sd).getDay()] },
       lunar: (function () {
@@ -402,7 +406,7 @@
       zodiac: zodiac,
       meta: {
         engine: 'lunar-javascript 1.6.13 (절기 기반)',
-        sect: '자시(23:30–01:29)는 당일 일진 기준',
+        sect: '자시(23:00–00:59)는 당일 일진 기준',
         note: hourKnown ? '' : '출생 시간을 모르므로 시주를 제외한 삼주(三柱)로 계산했습니다.'
       }
     };
