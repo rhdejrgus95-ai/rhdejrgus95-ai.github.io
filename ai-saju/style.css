@@ -662,6 +662,33 @@ body{
 .pm-list li:first-child{border-top:0}
 .pm-list .pm-li-h{flex:0 0 20px;height:20px;margin-top:1px;display:grid;place-items:center;font-family:var(--serif);font-size:10px;color:var(--gold);border:1px solid rgba(217,192,138,.3);border-radius:4px;background:rgba(217,192,138,.08)}
 .pm-list em{font-style:normal;color:var(--muted);font-size:10.5px;display:block;margin-top:2px}
+
+/* 잠금 카드 티저 — 실제 계산값으로 뽑은 궁금증 훅 */
+.pm-teaser{
+  position:relative;z-index:1;margin:13px 17px 0;padding:12px 13px 11px;border-radius:12px;
+  border:1px solid rgba(217,192,138,.3);
+  background:linear-gradient(158deg,rgba(217,192,138,.13),rgba(255,255,255,.022) 62%,rgba(217,192,138,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 30px -26px rgba(217,192,138,.8);
+}
+.pm-teaser-kicker{
+  margin:0 0 6px;font-size:8.5px;letter-spacing:.2em;color:var(--gold-deep);
+}
+.pm-teaser-list{list-style:none;margin:0;padding:0}
+.pm-teaser-list li{display:flex;gap:6px;padding:6px 0;border-top:1px dashed rgba(217,192,138,.16)}
+.pm-teaser-list li:first-child{border-top:0;padding-top:2px}
+.pm-teaser-list li:last-child{padding-bottom:2px}
+.pm-teaser-mark{flex:0 0 auto;font-size:8.5px;line-height:1.85;color:var(--gold)}
+.pm-teaser-list p{margin:0;font-size:11.5px;line-height:1.7;color:#DDD5C4;word-break:keep-all}
+.pm-teaser-list b{font-family:var(--serif);font-weight:600;font-size:12.5px;color:var(--gold-soft);letter-spacing:.01em}
+.pm-bars{display:flex;align-items:flex-end;gap:3px;height:38px;margin:11px 0 0;padding-top:1px}
+.pm-bar{flex:1 1 0;min-width:0;border-radius:2px 2px 1px 1px;background:rgba(217,192,138,.24)}
+.pm-bar.is-hi{background:linear-gradient(180deg,#F1E2B9,#B99B62);box-shadow:0 0 9px rgba(217,192,138,.55)}
+.pm-bar.is-lo{background:rgba(196,85,59,.5)}
+.pm-bars-x{display:flex;gap:3px;margin-top:3px}
+.pm-bars-x span{flex:1 1 0;min-width:0;text-align:center;font-size:7.5px;color:#5F5A50;letter-spacing:0}
+.pm-bars-x span.is-hi{color:var(--gold-soft)}
+.pm-bars-x span.is-lo{color:#C97F68}
+.pm-teaser-foot{margin:8px 0 0;font-size:9px;line-height:1.62;color:#7C7666;word-break:keep-all}
 .pm-cta{
   position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;
   width:calc(100% - 34px);margin:14px 17px 0;height:48px;border:0;border-radius:12px;cursor:pointer;

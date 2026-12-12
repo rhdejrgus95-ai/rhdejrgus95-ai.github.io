@@ -443,7 +443,9 @@
         line: scoreLabel(score) + '입니다.' + monthLineNote(notes, score),
         paras: paras,
         todo: dms.do,
-        avoid: dms.avoid
+        avoid: dms.avoid,
+        notes: notes,
+        rels: rels
       };
     });
   }
@@ -653,13 +655,8 @@
       '반대로 나와 같은 기운이 지나치게 겹치는 상대는 편하지만 서로의 부족한 곳을 채우지 못해 오래가기 어렵습니다.'
     );
 
-    // 인연이 들어오는 달
-    var loveMonths = months.filter(function (mo) {
-      var rr = relOf(mo.gz.charAt(1), spouse.zhi);
-      if (rr && (rr.kind === '육합' || rr.kind === '삼합')) return true;
-      var sp = mo.ganSipsin;
-      return sp === (isF ? '정관' : '정재') || sp === (isF ? '편관' : '편재');
-    }).map(function (mo) { return mo.m + '월'; });
+    // 인연이 들어오는 달 (잠금 카드 티저와 같은 함수를 쓴다)
+    var loveMonths = loveMonthList(saju, months).map(function (m) { return m + '월'; });
 
     if (loveMonths.length) {
       paras.push(
@@ -684,6 +681,142 @@
       actions: actions,
       spouseZhi: spouse.zhi,
       spouseHap: hapZhi + '(' + hapAnimal + ')'
+    };
+  }
+
+  /* ---------------- 인연이 들어오는 달 (티저·본문 공용) ---------------- */
+  function loveMonthList(saju, months) {
+    var isF = saju.input.gender === 'F';
+    var spouseZhi = saju.pillars.day.zhi;
+    return months.filter(function (mo) {
+      var rr = relOf(mo.gz.charAt(1), spouseZhi);
+      if (rr && rr.kind === '육합') return true;
+      var sp = mo.ganSipsin;
+      return sp === (isF ? '정관' : '정재') || sp === (isF ? '편관' : '편재');
+    }).map(function (mo) { return mo.m; });
+  }
+
+  /* ---------------- 잠금 카드 티저 ----------------
+     잠금 카드에 띄우는 궁금증 훅. 모든 문장은 buildMonths 가 만든
+     실제 계산값(용신·희신·십신·합·충·형·해·파·12운성)에서만 나온다.
+     계산에 없는 예언이나 겁주는 문장은 넣지 않는다. */
+  var SIPSIN_TEASER = {
+    비견: '내 힘으로 밀어붙이는 자리',
+    겁재: '경쟁과 속도가 붙는 자리',
+    식신: '만들어 내놓는 자리',
+    상관: '표현이 강해지는 자리',
+    편재: '기회가 자주 지나가는 재물 자리',
+    정재: '결실이 차곡차곡 쌓이는 재물 자리',
+    편관: '책임과 압박이 함께 오는 자리',
+    정관: '자리와 평판이 만들어지는 자리',
+    편인: '생각이 깊어지는 자리',
+    정인: '도움과 배움이 들어오는 자리'
+  };
+
+  function byWeight(a, b) { return b.w - a.w; }
+
+  function relWho(positions) {
+    var natal = positions.filter(function (p) { return p !== '대운'; });
+    var out = natal.length ? '원국 ' + natal.join('·') : '';
+    if (positions.indexOf('대운') > -1) out += (out ? '·' : '') + '대운';
+    return out;
+  }
+
+  /* 한 달의 점수 구성 요소를 문장 조각으로 풀어 둔다. */
+  function monthPhrases(mo, saju) {
+    var ys = saju.yongsin.primary;
+    var hee = saju.yongsin.secondary;
+    var strong = saju.elements.strongest[0];
+    var strongN = saju.elements.counts[strong];
+    var missing = saju.elements.missing || [];
+    var mz = mo.gz.charAt(1), mg = mo.gz.charAt(0);
+    var mzEl = elOfZhi(mz), mgEl = elOfGan(mg);
+    var plus = [], minus = [];
+
+    if (mzEl === ys) plus.push({ w: 7, t: '용신 ' + ys + '(' + EL_HANJA[ys] + ') 기운이 달의 중심에 들어오는 달' });
+    else if (mzEl === hee) plus.push({ w: 6, t: '희신 ' + hee + '(' + EL_HANJA[hee] + ') 기운이 받쳐 주는 달' });
+    if (mgEl === ys && mzEl !== ys) plus.push({ w: 3, t: '천간까지 용신 ' + ys + ' 기운이 앉는 달' });
+    if (missing.indexOf(mzEl) > -1) plus.push({ w: 5, t: '비어 있던 ' + mzEl + '(' + EL_HANJA[mzEl] + ') 기운이 채워지는 달' });
+
+    var hap = [], chung = [], hyeong = [], hae = [], pa = [];
+    var samhap = null, banhap = null;
+    (mo.rels || []).forEach(function (r) {
+      if (r.kind === '육합') hap.push(r.pos);
+      else if (r.kind === '삼합') samhap = r;
+      else if (r.kind === '반합') banhap = r;
+      else if (r.kind === '충') chung.push(r.pos);
+      else if (r.kind === '형') hyeong.push(r.pos);
+      else if (r.kind === '해') hae.push(r.pos);
+      else if (r.kind === '파') pa.push(r.pos);
+    });
+
+    if (hap.length) plus.push({ w: 7, t: relWho(hap) + '와 육합(六合)이 맞물리는 달' });
+    if (samhap) plus.push({ w: 8, t: '원국과 ' + samhap.text + '이 완성되는 달' });
+    else if (banhap) plus.push({ w: 5, t: '원국과 ' + banhap.text + '이 걸리는 달' });
+
+    if (chung.length) minus.push({ w: 9, t: relWho(chung) + '와 충(沖)이 ' + (chung.length > 1 ? '겹치는' : '걸리는') + ' 달' });
+    if (hyeong.length) minus.push({ w: 6, t: relWho(hyeong) + '와 형(刑)이 걸리는 달' });
+    if (hae.length) minus.push({ w: 5, t: relWho(hae) + '와 해(害)가 걸리는 달' });
+    if (pa.length) minus.push({ w: 4, t: relWho(pa) + '와 파(破)가 걸리는 달' });
+    if (mo.gz === '丁未') minus.push({ w: 5, t: '세운과 같은 글자가 겹치는 복음(伏吟)의 달' });
+    if (mzEl === strong && strongN >= 3) minus.push({ w: 4, t: '이미 두터운 ' + strong + ' 기운이 한 번 더 겹치는 달' });
+
+    return { plus: plus.sort(byWeight), minus: minus.sort(byWeight) };
+  }
+
+  function buildTeaser(saju) {
+    var months = buildMonths(saju);
+    var ys = saju.yongsin.primary;
+    var hee = saju.yongsin.secondary;
+    var style = EL_STYLE[ys] || EL_STYLE['토'];
+
+    var desc = months.slice().sort(function (a, b) { return b.score - a.score || a.m - b.m; });
+    var asc = months.slice().sort(function (a, b) { return a.score - b.score || a.m - b.m; });
+
+    /* 1) 가장 힘이 실리는 달 — 최고 점수 달 + 그 점수를 만든 실제 항목 */
+    var hi = desc[0];
+    var hiPh = monthPhrases(hi, saju).plus;
+    var hiWhy = hiPh.length ? hiPh[0].t : '이 사주에서 가장 높은 점수로 잡힌 달';
+    var hiSip = '천간 ' + hi.gz.charAt(0) + '(' + koGan(hi.gz.charAt(0)) + ') ' + hi.ganSipsin +
+      '(' + (SIPSIN_TEASER[hi.ganSipsin] || '이 달의 결') + ')이 앉아 있어요';
+
+    /* 2) 주의·전환점 달 — 가장 낮은 점수 달(충·형·해·파가 있으면 그중 최저) */
+    var lo = asc[0], loPh = [];
+    for (var i = 0; i < asc.length && i < 3; i++) {
+      var m = monthPhrases(asc[i], saju).minus;
+      if (m.length) { lo = asc[i]; loPh = m; break; }
+    }
+    if (!loPh.length) loPh = monthPhrases(lo, saju).minus;
+    var loWhy = loPh.length ? loPh[0].t : '이 해 흐름이 가장 약하게 잡힌 달';
+
+    /* 3) 인연이 반응하는 달 (본문 인연 챕터와 같은 계산) */
+    var loveMs = loveMonthList(saju, months);
+    var spouseRel = relOf('未', saju.pillars.day.zhi);
+    var loveNote = '';
+    if (loveMs.length && spouseRel && spouseRel.kind === '육합') {
+      loveNote = ' 2027년 未(미)가 배우자궁과 육합을 이루는 해라 더 또렷하게 잡혀요.';
+    } else if (loveMs.length && spouseRel && spouseRel.kind === '충') {
+      loveNote = ' 2027년 未(미)가 배우자궁과 충(沖)을 이루니 관계의 변화도 함께 봐야 해요.';
+    }
+
+    var bars = months.map(function (mo) {
+      var h = Math.round(10 + (mo.score - 30) / 65 * 26);
+      var cls = 'pm-bar' + (mo.m === hi.m ? ' is-hi' : mo.m === lo.m ? ' is-lo' : '');
+      return '<span class="' + cls + '" style="height:' + h + 'px"></span>';
+    }).join('');
+
+    var barLabels = months.map(function (mo) {
+      var key = mo.m === hi.m ? ' is-hi' : mo.m === lo.m ? ' is-lo' : '';
+      return '<span class="' + key.replace(/^ /, '') + '">' + mo.m + '</span>';
+    }).join('');
+
+    return {
+      best: { m: hi.m, line: hiWhy, sip: hiSip },
+      caution: { m: lo.m, line: loWhy, hasRel: !!loPh.length },
+      love: { months: loveMs, note: loveNote },
+      luck: { el: ys, hanja: EL_HANJA[ys], color: style.color, dir: style.dir },
+      bars: bars,
+      barLabels: barLabels
     };
   }
 
@@ -835,6 +968,7 @@
 
   global.SajuPremium = {
     build: build,
+    teaser: buildTeaser,
     checkCode: checkCode,
     normalizeCode: normalizeCode,
     isUnlocked: isUnlocked,

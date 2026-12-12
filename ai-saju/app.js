@@ -828,7 +828,7 @@
     if (!unlocked) {
       card.hidden = false;
       card.className = 'card premium';
-      card.innerHTML = premiumLockedHTML();
+      card.innerHTML = premiumLockedHTML(saju);
       var open = $('pmOpen');
       if (open) open.addEventListener('click', openPremiumModal);
       return;
@@ -865,7 +865,7 @@
     });
   }
 
-  function premiumLockedHTML() {
+  function premiumLockedHTML(saju) {
     var items = [
       ['歲', '2027년 1~12월 월별 흐름', '절기 기준 12개월 · 달마다 흐름 점수와 선택'],
       ['財', '재물운 · 소비·투자 전략', '돈이 들어오는 통로와 새는 곳, 지킬 규칙 5가지'],
@@ -886,11 +886,46 @@
         '<span class="pm-price">₩2,000</span>' +
       '</div>' +
       '<ul class="pm-list">' + items + '</ul>' +
+      pmTeaserHTML(saju) +
       '<button type="button" class="pm-cta" id="pmOpen">' +
         '<span>잠금 해제하기 · ₩2,000</span>' +
         '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</button>' +
       '<p class="pm-note">토스 2,000원 송금 → 재미공 인스타 DM → 코드 입력, 세 단계면 열립니다</p>';
+  }
+
+  /* 잠금 카드의 궁금증 티저 — premium.js 가 실제 만세력 계산으로 만든 값만 쓴다.
+     계산이 실패하면 카드에서 이 블록만 조용히 빠진다. */
+  function pmTeaserHTML(saju) {
+    if (!P || !P.teaser || !saju) return '';
+    var t = null;
+    try { t = P.teaser(saju); } catch (e) { t = null; }
+    if (!t || !t.best || !t.caution) return '';
+
+    var b = t.best, c = t.caution;
+    var lines = [];
+
+    lines.push('<b>' + b.m + '월</b>이 2027년 중 가장 힘이 실리는 달이에요. ' + b.line + '이고, ' + b.sip + '.');
+    lines.push(c.hasRel
+      ? '반대로 <b>' + c.m + '월</b>은 ' + c.line + '이에요. 큰 결정은 다음 달로 미루고 정리·점검에 힘을 쓰면 좋아요.'
+      : '반대로 <b>' + c.m + '월</b>은 ' + c.line + '이에요. 크게 벌이기보다 흐름을 지켜보면 좋아요.');
+    if (t.love && t.love.months && t.love.months.length) {
+      lines.push('인연의 반응이 오는 달은 <b>' + t.love.months.slice(0, 4).join('·') + '월</b>이에요.' + (t.love.note || ''));
+    } else if (t.luck) {
+      lines.push('개운의 열쇠는 용신 <b>' + t.luck.el + '(' + t.luck.hanja + ')</b> — ' + t.luck.color + ' 계열과 ' + t.luck.dir + ' 방위예요.');
+    }
+
+    return '<div class="pm-teaser">' +
+        '<p class="pm-teaser-kicker">이 사주로 미리 계산한 2027</p>' +
+        '<ul class="pm-teaser-list">' +
+          lines.map(function (l) {
+            return '<li><span class="pm-teaser-mark" aria-hidden="true">✦</span><p>' + l + '</p></li>';
+          }).join('') +
+        '</ul>' +
+        '<div class="pm-bars" aria-hidden="true">' + t.bars + '</div>' +
+        '<div class="pm-bars-x" aria-hidden="true">' + t.barLabels + '</div>' +
+        '<p class="pm-teaser-foot">막대는 1~12월 흐름을 이 사주로 계산한 상대값입니다. 달마다의 선택·미룰 것과 색·방위 개운법은 잠금을 풀면 열려요.</p>' +
+      '</div>';
   }
 
   function starsText(n) {
