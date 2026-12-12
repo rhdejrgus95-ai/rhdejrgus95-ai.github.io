@@ -722,6 +722,18 @@
     return out;
   }
 
+  /* 받침에 맞춘 ‘와/과’ — relWho 결과(…주·…운)에 붙인다 */
+  function wa(word) {
+    var c = word.charCodeAt(word.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 === 0 ? '와' : '과';
+    return '와';
+  }
+
+  function relSubject(positions) {
+    var who = relWho(positions);
+    return who + wa(who);
+  }
+
   /* 한 달의 점수 구성 요소를 문장 조각으로 풀어 둔다. */
   function monthPhrases(mo, saju) {
     var ys = saju.yongsin.primary;
@@ -750,14 +762,14 @@
       else if (r.kind === '파') pa.push(r.pos);
     });
 
-    if (hap.length) plus.push({ w: 7, t: relWho(hap) + '와 육합(六合)이 맞물리는 달' });
+    if (hap.length) plus.push({ w: 7, t: relSubject(hap) + ' 육합(六合)이 맞물리는 달' });
     if (samhap) plus.push({ w: 8, t: '원국과 ' + samhap.text + '이 완성되는 달' });
     else if (banhap) plus.push({ w: 5, t: '원국과 ' + banhap.text + '이 걸리는 달' });
 
-    if (chung.length) minus.push({ w: 9, t: relWho(chung) + '와 충(沖)이 ' + (chung.length > 1 ? '겹치는' : '걸리는') + ' 달' });
-    if (hyeong.length) minus.push({ w: 6, t: relWho(hyeong) + '와 형(刑)이 걸리는 달' });
-    if (hae.length) minus.push({ w: 5, t: relWho(hae) + '와 해(害)가 걸리는 달' });
-    if (pa.length) minus.push({ w: 4, t: relWho(pa) + '와 파(破)가 걸리는 달' });
+    if (chung.length) minus.push({ w: 9, t: relSubject(chung) + ' 충(沖)이 ' + (chung.length > 1 ? '겹치는' : '걸리는') + ' 달' });
+    if (hyeong.length) minus.push({ w: 6, t: relSubject(hyeong) + ' 형(刑)이 걸리는 달' });
+    if (hae.length) minus.push({ w: 5, t: relSubject(hae) + ' 해(害)가 걸리는 달' });
+    if (pa.length) minus.push({ w: 4, t: relSubject(pa) + ' 파(破)가 걸리는 달' });
     if (mo.gz === '丁未') minus.push({ w: 5, t: '세운과 같은 글자가 겹치는 복음(伏吟)의 달' });
     if (mzEl === strong && strongN >= 3) minus.push({ w: 4, t: '이미 두터운 ' + strong + ' 기운이 한 번 더 겹치는 달' });
 

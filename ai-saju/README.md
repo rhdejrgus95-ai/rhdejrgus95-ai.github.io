@@ -15,6 +15,7 @@ index.html          화면 (입력 폼 + 리포트)
 style.css           다크 · 샴페인 골드 · 한지 톤 디자인
 saju-engine.js      만세력 계산 엔진 (절기 기반 월주, 일진, 오자둔원 시주, 십신, 12운성, 공망, 대운)
 readings.js         만세력 엔진 기반 풀이 생성기 (일간·오행·십신·대운·세운 조합)
+premium.js          2027 심층 리포트 (₩2,000) — 잠금 카드 티저, 월별·재물·인연·개운 생성, 잠금 해제 코드 검증
 app.js              폼 제어 · 리포트 렌더 · AI 호출 · 결과 카드 이미지 저장
 vendor/lunar.js     lunar-javascript 1.6.13 (MIT) — 절기/일진 계산
 vendor/korean-lunar.js  한국천문연구원(KASI) 음양력 표 1900–2050 (음력↔양력)
