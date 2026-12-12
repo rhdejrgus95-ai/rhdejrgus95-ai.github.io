@@ -347,7 +347,7 @@
         hourLabel: hourOpt ? hourOpt.label : '시간 모름',
         hourRange: hourOpt ? hourOpt.range : ''
       },
-      solar: { year: sy, month: sm, day: sd, weekday: ['일', '월', '화', '수', '목', '금', '토'][solarFixed.getWeek().getIndex() % 7] },
+      solar: { year: sy, month: sm, day: sd, weekday: ['일', '월', '화', '수', '목', '금', '토'][new Date(sy, sm - 1, sd).getDay()] },
       lunar: {
         year: lunarFixed.getYear(), month: Math.abs(lunarFixed.getMonth()),
         day: lunarFixed.getDay(), isLeap: lunarFixed.getMonth() < 0,
