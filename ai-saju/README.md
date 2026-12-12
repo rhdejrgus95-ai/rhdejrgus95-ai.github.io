@@ -1,9 +1,9 @@
 # 萬歲曆 · AI 사주 리포트
 
 생년월일시로 **사주팔자(四柱八字)** 를 세우고, 오행·십신·대운·세운을 읽어 한국어 리포트로 풀어 주는 모바일 우선 웹앱입니다.
-만세력 계산은 브라우저 안에서 끝나고, AI 풀이는 Vercel 서버리스 함수로 붙습니다. API 키가 없으면 **체험 모드**로 같은 화면을 그대로 체험할 수 있습니다.
+만세력 계산은 브라우저 안에서 끝나고, AI 풀이는 Vercel 서버리스 함수로 붙습니다. API 키가 없어도 만세력 엔진이 계산값을 직접 조합한 정밀 풀이가 표시됩니다.
 
-- 라이브(정적 · 체험 모드): https://rhdejrgus95-ai.github.io/ai-saju/
+- 라이브: https://rhdejrgus95-ai.github.io/ai-saju/
 - 만세력 검증 리포트: https://rhdejrgus95-ai.github.io/ai-saju/tests.html — 43개 항목 ALL PASS
 
 ---
@@ -14,7 +14,7 @@
 index.html          화면 (입력 폼 + 리포트)
 style.css           다크 · 샴페인 골드 · 한지 톤 디자인
 saju-engine.js      만세력 계산 엔진 (절기 기반 월주, 일진, 오자둔원 시주, 십신, 12운성, 공망, 대운)
-readings.js         체험 모드 풀이 생성기 (일간·오행·십신·대운·세운 조합)
+readings.js         만세력 엔진 기반 풀이 생성기 (일간·오행·십신·대운·세운 조합)
 app.js              폼 제어 · 리포트 렌더 · AI 호출 · 결과 카드 이미지 저장
 vendor/lunar.js     lunar-javascript 1.6.13 (MIT) — 절기/일진 계산
 vendor/korean-lunar.js  한국천문연구원(KASI) 음양력 표 1900–2050 (음력↔양력)
@@ -80,14 +80,14 @@ npx vercel dev
 
 ## 4. 배포
 
-### A. GitHub Pages (지금 상태 · 체험 모드)
+### A. GitHub Pages (지금 상태 · 만세력 정밀 분석)
 
 이 앱은 GitHub Pages 사용자 사이트 저장소 **`rhdejrgus95-ai/rhdejrgus95-ai.github.io`** 의 **`ai-saju/` 폴더**로 배포되어 있습니다.
 
 - 주소: https://rhdejrgus95-ai.github.io/ai-saju/
 - 빌드: `main` 브랜치 push → GitHub Pages 자동 배포 (`Deploy from a branch` / `main` / `/ (root)`)
 - 별도 저장소로 분리하고 싶다면 이 폴더 내용을 새 저장소 루트로 올리고 Pages 를 켜면 됩니다(주소는 `https://<계정>.github.io/<저장소>/`).
-- API가 없으므로 상단에 **체험 모드** 배지가 뜨고, 엔진 기반 맞춤 풀이가 표시됩니다.
+- API가 없으므로 상단 배지에 **만세력 정밀 분석**이 뜨고, 엔진 기반 맞춤 풀이가 표시됩니다.
 
 ### B. Vercel + Gemini 무료 API 키 (실시간 AI 풀이)
 
@@ -99,7 +99,7 @@ npx vercel dev
    Vercel 프로젝트 → Settings → Environment Variables →
    `GEMINI_API_KEY` = 발급받은 키 (Production/Preview 모두) → Save → Deployments → Redeploy.
 
-끝입니다. 같은 화면에서 상단 배지가 **AI 연결됨** 으로 바뀌고 풀이가 실시간 생성본으로 교체됩니다.
+끝입니다. 같은 화면에서 상단 배지가 **AI 정밀 분석** 으로 바뀌고 풀이가 실시간 생성본으로 교체됩니다.
 OpenAI를 쓰려면 `OPENAI_API_KEY` 를 넣으면 됩니다(키가 둘 다 있으면 Gemini 우선, 실패 시 OpenAI로 폴백).
 모델은 `AI_MODEL_GEMINI` / `AI_MODEL_OPENAI` 로 바꿀 수 있습니다(기본 `gemini-2.5-flash`, `gpt-4o-mini`).
 

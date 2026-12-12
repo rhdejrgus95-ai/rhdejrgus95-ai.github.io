@@ -217,7 +217,7 @@ module.exports = async function handler(req, res) {
   if (!hasGemini && !hasOpenAI) {
     return res.status(503).json({
       error: 'no_api_key',
-      message: 'GEMINI_API_KEY 또는 OPENAI_API_KEY 환경변수가 설정되지 않았습니다. 프론트엔드는 체험 모드로 동작합니다.'
+      message: 'GEMINI_API_KEY 또는 OPENAI_API_KEY 환경변수가 설정되지 않았습니다. 프론트엔드는 만세력 엔진 기반 풀이로 동작합니다.'
     });
   }
 

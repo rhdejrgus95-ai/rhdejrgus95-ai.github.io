@@ -414,7 +414,7 @@
     var local = R.build(saju, topic);
     state.reading = local;
     renderReading(local, 'local');
-    // 실시간 AI 시도 (정적 호스팅에서는 자동으로 체험 모드 유지)
+    // 실시간 AI 시도 (정적 호스팅에서는 만세력 엔진 풀이 유지)
     tryAI(saju, topic);
   }
 
@@ -461,14 +461,14 @@
     var top = $('modePill');
     if (mode === 'live') {
       pill.dataset.mode = 'live';
-      pill.innerHTML = '<i></i>실시간 AI 풀이';
+      pill.innerHTML = '<i></i>AI 정밀 분석';
       top.dataset.mode = 'live';
-      top.innerHTML = '<i></i>AI 연결됨';
+      top.innerHTML = '<i></i>AI 정밀 분석';
     } else {
       pill.dataset.mode = 'local';
-      pill.innerHTML = '<i></i>체험 모드';
+      pill.innerHTML = '<i></i>만세력 정밀 분석';
       top.dataset.mode = 'local';
-      top.innerHTML = '<i></i>체험 모드';
+      top.innerHTML = '<i></i>만세력 정밀 분석';
     }
   }
 
@@ -526,7 +526,7 @@
       toast('실시간 AI 풀이로 업데이트했습니다');
     }).catch(function () {
       clearTimeout(timer);
-      // 조용히 체험 모드 유지
+      // 조용히 만세력 엔진 풀이 유지
       if (token === tryAI.token) setMode('local');
     });
   }
