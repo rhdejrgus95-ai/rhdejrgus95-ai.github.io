@@ -325,8 +325,8 @@
     box.className = 'pillars' + (keys.length === 3 ? ' three' : '');
     box.innerHTML = html;
     $('pillarSide').textContent = keys.length === 3 ? '三柱' : '四柱';
-    var note = '천간·지지 순으로 읽습니다. 지지의 점 두 개는 천간과 지지의 오행입니다.';
-    if (s.gongmang) note += ' · 공망 ' + s.gongmang.join('·');
+    var note = '천간·지지 순으로 읽습니다.';
+    if (s.gongmang) note += ' 공망 ' + s.gongmang.join('·');
     if (!s.input.hourKnown) note = '출생 시간을 몰라 시주를 비웠습니다. 세 기둥으로 세운 사주입니다.';
     $('pillarNote').textContent = note;
   }
