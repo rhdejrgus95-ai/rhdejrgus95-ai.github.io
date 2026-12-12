@@ -344,12 +344,12 @@
       var rels = [];
 
       // 1) 달의 지지 오행과 용신
-      if (mElZhi === ys) { score += 12; notes.push('용신 ' + ys + ' 기운이 달의 중심에 들어옵니다'); }
-      else if (mElZhi === hee) { score += 7; notes.push('희신 ' + hee + ' 기운이 받쳐 줍니다'); }
+      if (mElZhi === ys) { score += 12; notes.push({ t: '용신 ' + ys + ' 기운이 달의 중심에 들어옵니다', s: 1 }); }
+      else if (mElZhi === hee) { score += 7; notes.push({ t: '희신 ' + hee + ' 기운이 받쳐 줍니다', s: 1 }); }
       if (mElGan === ys) score += 4;
       else if (mElGan === hee) score += 2;
-      if (mElZhi === strongest && saju.elements.counts[strongest] >= 3) { score -= 6; notes.push('이미 두터운 ' + strongest + ' 기운이 한 번 더 겹칩니다'); }
-      if (missing.indexOf(mElZhi) > -1) { score += 6; notes.push('비어 있던 ' + mElZhi + ' 기운이 채워집니다'); }
+      if (mElZhi === strongest && saju.elements.counts[strongest] >= 3) { score -= 6; notes.push({ t: '이미 두터운 ' + strongest + ' 기운이 한 번 더 겹칩니다', s: -1 }); }
+      if (missing.indexOf(mElZhi) > -1) { score += 6; notes.push({ t: '비어 있던 ' + mElZhi + ' 기운이 채워집니다', s: 1 }); }
 
       // 2) 천간 십신
       if (['정재', '정관', '식신', '정인'].indexOf(sipGan) > -1) score += 4;
@@ -363,8 +363,8 @@
         rels.push({ pos: n.label, text: r.text, kind: r.kind, score: r.score });
       });
       var sh = samhapOf(mZhi, nz.map(function (n) { return n.zhi; }));
-      if (sh && sh.full) { score += 9; rels.push({ pos: '원국', text: sh.name + ' 삼합', kind: '삼합', score: 9 }); }
-      else if (sh) { score += 4; rels.push({ pos: '원국', text: sh.name + ' 반합', kind: '반합', score: 4 }); }
+      if (sh && sh.full) { score += 9; rels.push({ pos: '원국', text: sh.name + ' 삼합', kind: '삼합', score: 9, whole: true }); }
+      else if (sh) { score += 4; rels.push({ pos: '원국', text: sh.name + ' 반합', kind: '반합', score: 4, whole: true }); }
 
       // 4) 대운과의 관계
       if (dwGz) {
@@ -380,7 +380,7 @@
       else if (['쇠', '병', '사', '묘', '절'].indexOf(unseong) > -1) score -= 2;
 
       // 6) 세운과 같은 달(복음)
-      if (mgz === '丁未') { score -= 3; notes.unshift('세운 丁未와 같은 글자가 겹치는 복음(伏吟)의 달입니다'); }
+      if (mgz === '丁未') { score -= 3; notes.unshift({ t: '세운 丁未와 같은 글자가 겹치는 복음(伏吟)의 달입니다', s: -1 }); }
 
       score = Math.max(30, Math.min(95, Math.round(score)));
 
@@ -396,7 +396,7 @@
 
       var relText = '';
       if (rels.length) {
-        var parts = rels.map(function (r) { return r.pos + ' 지지 ' + r.text; });
+        var parts = rels.map(function (r) { return r.pos + (r.whole ? ' ' : ' 지지 ') + r.text; });
         var good = rels.filter(function (r) { return r.score > 0; });
         var bad = rels.filter(function (r) { return r.score < 0; });
         relText = '내 원국과 맞물리는 지점은 ' + parts.join(', ') + '입니다. ';
@@ -432,12 +432,23 @@
         stars: stars(score),
         label: scoreLabel(score),
         title: mk.m + '월 · ' + dms.theme,
-        line: scoreLabel(score) + '입니다.' + (notes.length ? ' ' + notes[0] + '.' : ''),
+        line: scoreLabel(score) + '입니다.' + monthLineNote(notes, score),
         paras: paras,
         todo: dms.do,
         avoid: dms.avoid
       };
     });
+  }
+
+  function monthLineNote(notes, score) {
+    if (!notes || !notes.length) return '';
+    var want = score >= 62 ? 1 : -1;
+    var pick = null;
+    for (var i = 0; i < notes.length; i++) {
+      if (notes[i].s === want) { pick = notes[i]; break; }
+    }
+    if (!pick && score < 62) pick = { t: '원국과 맞물리는 자리가 많아, 결정을 서두르지 않는 편이 좋습니다' };
+    return pick ? ' ' + pick.t + '.' : '';
   }
 
   function unseongText(u) {
