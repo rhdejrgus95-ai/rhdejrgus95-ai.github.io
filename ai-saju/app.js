@@ -533,88 +533,109 @@
   tryAI.token = 0;
 
   /* ---------------- 공유 카드 ---------------- */
+  var masterImg = new Image();
+  masterImg.src = './assets/master-avatar.jpg';
+
   function drawShareCard(s, reading) {
     var cv = $('shareCanvas');
     var W = cv.width, H = cv.height;
     var ctx = cv.getContext('2d');
+    var serif = "'Noto Serif KR','Nanum Myeongjo',serif";
+    var sans = "'Noto Sans KR',sans-serif";
 
-    // 배경
+    // ---- 배경 ----
     ctx.fillStyle = '#0C0B09';
     ctx.fillRect(0, 0, W, H);
-    var g = ctx.createRadialGradient(W / 2, H * 0.06, 40, W / 2, H * 0.06, H * 0.7);
-    g.addColorStop(0, 'rgba(217,192,138,0.18)');
+    var g = ctx.createRadialGradient(W / 2, H * 0.04, 40, W / 2, H * 0.04, H * 0.7);
+    g.addColorStop(0, 'rgba(217,192,138,0.16)');
     g.addColorStop(1, 'rgba(217,192,138,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    // 테두리
     ctx.strokeStyle = 'rgba(217,192,138,0.28)';
     ctx.lineWidth = 2;
     ctx.strokeRect(46, 46, W - 92, H - 92);
-    ctx.strokeStyle = 'rgba(217,192,138,0.12)';
+    ctx.strokeStyle = 'rgba(217,192,138,0.10)';
     ctx.lineWidth = 1;
-    ctx.strokeRect(60, 60, W - 120, H - 120);
+    ctx.strokeRect(62, 62, W - 124, H - 124);
 
-    var serif = "'Noto Serif KR','Nanum Myeongjo',serif";
-    var sans = "'Noto Sans KR',sans-serif";
+    // ---- 마스터 프로필 ----
+    var cxY = 168, r = 66;
+    if (masterImg.complete && masterImg.naturalWidth) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(W / 2, cxY, r, 0, Math.PI * 2);
+      ctx.clip();
+      var sw = masterImg.naturalWidth, sh = masterImg.naturalHeight;
+      var side = Math.min(sw, sh);
+      ctx.drawImage(masterImg, (sw - side) / 2, (sh - side) / 2, side, side, W / 2 - r, cxY - r, r * 2, r * 2);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(217,192,138,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(W / 2, cxY, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     ctx.textAlign = 'center';
+    var brandY = masterImg.complete && masterImg.naturalWidth ? 292 : 200;
 
-    // 상단
+    // ---- 브랜드 ----
     ctx.fillStyle = '#B99B62';
     ctx.font = '500 22px ' + sans;
-    ctx.letterSpacing = '8px';
-    ctx.fillText('萬 歲 曆', W / 2, 138);
-    ctx.letterSpacing = '0px';
-    ctx.fillStyle = 'rgba(217,192,138,0.55)';
-    ctx.font = '400 17px ' + sans;
-    ctx.fillText('S A J U   R E P O R T', W / 2, 178);
+    ctx.fillText('萬 歲 曆', W / 2, brandY);
+    ctx.fillStyle = 'rgba(217,192,138,0.5)';
+    ctx.font = '400 16px ' + sans;
+    ctx.fillText('S A J U   R E P O R T', W / 2, brandY + 38);
 
-    // 이름
+    // ---- 이름·날짜 ----
     ctx.fillStyle = '#F2E9D8';
-    ctx.font = '500 52px ' + serif;
-    ctx.fillText((s.input.name || '익명') + ' 님의 사주', W / 2, 272);
+    ctx.font = '500 50px ' + serif;
+    ctx.fillText((s.input.name || '익명') + ' 님의 사주', W / 2, brandY + 126);
 
     ctx.fillStyle = '#8E8778';
-    ctx.font = '400 24px ' + sans;
+    ctx.font = '400 23px ' + sans;
     ctx.fillText(
       s.solar.year + '.' + p2(s.solar.month) + '.' + p2(s.solar.day) +
       (s.input.calendar === 'lunar' ? '  ·  음력 ' + (s.lunar.isLeap ? '윤' : '') + s.lunar.month + '.' + s.lunar.day : '') +
       '  ·  ' + (s.input.hourKnown ? s.input.hourLabel : '시간 모름'),
-      W / 2, 320);
+      W / 2, brandY + 172);
 
-    // 구분선
     ctx.strokeStyle = 'rgba(217,192,138,0.22)';
-    ctx.beginPath(); ctx.moveTo(W / 2 - 60, 366); ctx.lineTo(W / 2 + 60, 366); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 56, brandY + 212);
+    ctx.lineTo(W / 2 + 56, brandY + 212);
+    ctx.stroke();
 
-    // 사주 4주
+    // ---- 사주 4주 ----
     var order = ['year', 'month', 'day', 'hour'].filter(function (k) { return s.pillars[k]; });
     var colW = 200, startX = W / 2 - (colW * order.length) / 2 + colW / 2;
     var labels = { year: '年', month: '月', day: '日', hour: '時' };
+    var topY = brandY + 262;
     order.forEach(function (k, i) {
       var p = s.pillars[k];
       var x = startX + colW * i;
       ctx.fillStyle = 'rgba(217,192,138,0.6)';
       ctx.font = '400 20px ' + serif;
-      ctx.fillText(labels[k], x, 432);
+      ctx.fillText(labels[k], x, topY);
       ctx.fillStyle = '#8E8778';
       ctx.font = '400 17px ' + sans;
-      ctx.fillText(k === 'day' ? '일간' : p.ganSipsin, x, 462);
+      ctx.fillText(k === 'day' ? '일간' : p.ganSipsin, x, topY + 30);
       ctx.fillStyle = k === 'day' ? '#F7EEDC' : '#E4DCCB';
-      ctx.font = '500 92px ' + serif;
-      ctx.fillText(p.gan, x, 552);
-      ctx.fillText(p.zhi, x, 646);
+      ctx.font = '500 90px ' + serif;
+      ctx.fillText(p.gan, x, topY + 122);
+      ctx.fillText(p.zhi, x, topY + 216);
       ctx.fillStyle = '#7C7666';
       ctx.font = '400 20px ' + sans;
-      ctx.fillText(p.ganKo + ' ' + p.zhiKo, x, 684);
-      // 오행 점
+      ctx.fillText(p.ganKo + ' ' + p.zhiKo, x, topY + 254);
       ctx.fillStyle = E.EL_COLOR[p.ganEl];
-      ctx.beginPath(); ctx.arc(x - 9, 708, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - 9, topY + 278, 5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = E.EL_COLOR[p.zhiEl];
-      ctx.beginPath(); ctx.arc(x + 9, 708, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 9, topY + 278, 5, 0, Math.PI * 2); ctx.fill();
     });
 
-    // 오행 바
-    var barY = 792;
+    // ---- 오행 분포 ----
+    var barY = topY + 330;
     ctx.textAlign = 'left';
     E.EL_ORDER.forEach(function (el, i) {
       var y = barY + i * 46;
@@ -630,43 +651,64 @@
       ctx.fillStyle = '#8E8778';
       ctx.font = '400 20px ' + sans;
       ctx.textAlign = 'right';
-      ctx.fillText(s.elements.counts[el] + ' · ' + s.elements.pct[el] + '%', 940, y + 8);
+      ctx.fillText(s.elements.counts[el] + ' · ' + s.elements.pct[el] + '%', 942, y + 8);
       ctx.textAlign = 'left';
     });
 
-    // 요약 문장
+    // ---- 요약 ----
     ctx.textAlign = 'center';
-    var dm = R.DAY_MASTER[s.dayMaster.gan];
-    ctx.fillStyle = 'rgba(217,192,138,0.9)';
+    var sumY = barY + 5 * 46 + 32;
+    ctx.fillStyle = 'rgba(217,192,138,0.92)';
     ctx.font = '400 26px ' + serif;
-    ctx.fillText(s.dayMaster.hanja + '(' + s.dayMaster.ko + ') 일간 · ' + s.strength.label + ' · 용신 ' + s.yongsin.primary, W / 2, 1064);
+    ctx.fillText(s.dayMaster.hanja + '(' + s.dayMaster.ko + ') 일간 · ' + s.strength.label + ' · 용신 ' + s.yongsin.primary, W / 2, sumY);
 
+    var headY = sumY + 58;
     ctx.fillStyle = '#E1D9C8';
     ctx.font = '400 27px ' + serif;
-    wrapText(ctx, (reading ? reading.headline : dm.image), W / 2, 1112, W - 240, 42);
+    var headLines = wrapLines(ctx, (reading ? reading.headline : DAY_MASTER_TEXT(s)), W - 240);
+    headLines.slice(0, 3).forEach(function (l, i) { ctx.fillText(l, W / 2, headY + i * 40); });
 
-    // 키워드
-    if (reading && reading.keywords) {
+    if (reading && reading.keywords && reading.keywords.length) {
+      var kwY = headY + headLines.slice(0, 3).length * 40 + 34;
       ctx.font = '400 20px ' + sans;
       ctx.fillStyle = 'rgba(217,192,138,0.8)';
-      ctx.fillText(reading.keywords.join('   ·   '), W / 2, 1226);
+      ctx.fillText(reading.keywords.join('   ·   '), W / 2, kwY);
     }
 
-    // 하단
+    // ---- 푸터 ----
     ctx.strokeStyle = 'rgba(217,192,138,0.18)';
-    ctx.beginPath(); ctx.moveTo(120, 1370); ctx.lineTo(W - 120, 1370); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(120, 1424);
+    ctx.lineTo(W - 120, 1424);
+    ctx.stroke();
     ctx.fillStyle = '#6B6659';
     ctx.font = '400 19px ' + sans;
-    ctx.fillText('절기 만세력 엔진으로 세운 사주 · AI 사주 리포트', W / 2, 1416);
-    ctx.fillStyle = 'rgba(217,192,138,0.55)';
-    ctx.font = '400 19px ' + sans;
-    ctx.fillText('만세력 계산과 해석은 명리학의 상징 체계에 근거합니다', W / 2, 1454);
-
+    ctx.fillText('절기 만세력 엔진으로 세운 사주 · AI 사주 리포트', W / 2, 1470);
     ctx.fillStyle = 'rgba(217,192,138,0.5)';
+    ctx.font = '400 18px ' + sans;
+    ctx.fillText('명리학의 상징 체계에 근거한 해석이며 미래를 확정하지 않습니다', W / 2, 1506);
+    ctx.fillStyle = 'rgba(217,192,138,0.45)';
     ctx.font = '500 22px ' + serif;
-    ctx.fillText('命', W / 2, 1524);
+    ctx.fillText('命', W / 2, 1556);
 
     return cv.toDataURL('image/png');
+  }
+
+  function DAY_MASTER_TEXT(s) {
+    var d = R.DAY_MASTER[s.dayMaster.gan];
+    return d ? d.image : '';
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    var chars = String(text).split('');
+    var line = '', lines = [];
+    for (var i = 0; i < chars.length; i++) {
+      var test = line + chars[i];
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = chars[i]; }
+      else { line = test; }
+    }
+    if (line) lines.push(line);
+    return lines;
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -679,18 +721,7 @@
     ctx.closePath();
   }
 
-  function wrapText(ctx, text, x, y, maxW, lh) {
-    var chars = String(text).split('');
-    var line = '', lines = [];
-    for (var i = 0; i < chars.length; i++) {
-      var test = line + chars[i];
-      if (ctx.measureText(test).width > maxW && line) {
-        lines.push(line); line = chars[i];
-      } else { line = test; }
-    }
-    lines.push(line);
-    lines.slice(0, 3).forEach(function (l, i) { ctx.fillText(l, x, y + i * lh); });
-  }
+
 
   /* ---------------- utils ---------------- */
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
