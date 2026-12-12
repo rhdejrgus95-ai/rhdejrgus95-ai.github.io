@@ -275,6 +275,88 @@
     return null;
   }
 
+  /* ---------- 한눈에 보기 (핵심 요약) ---------- */
+  var SIPSIN_SHORT = {
+    비겁: '내 힘으로 밀고 나가는 자립이 강점',
+    식상: '만들어 내놓는 표현력이 강점',
+    재성: '현실의 결실을 다루는 감각이 강점',
+    관성: '맡은 일을 끝까지 해내는 책임이 강점',
+    인성: '배우고 채우는 힘이 강점'
+  };
+
+  var SEUN_SHORT = {
+    비견: '내 힘으로 밀어붙이기 좋은 해',
+    겁재: '경쟁이 붙으니 지출 구멍부터 막을 해',
+    식신: '새것을 만들어 내놓기 좋은 해',
+    상관: '말보다 실력으로 증명해야 하는 해',
+    편재: '기회가 지나가니 회수 빠른 자리를 고를 해',
+    정재: '저축과 계약으로 결실을 다질 해',
+    편관: '압박이 오니 우선순위부터 정할 해',
+    정관: '자리와 평판을 확정하기 좋은 해',
+    편인: '벌이기보다 정리하고 배울 해',
+    정인: '도움과 후원이 들어오는 해'
+  };
+
+  var YONGSIN_SHORT = {
+    목: '새로 배우고 시작하는 일, 아침 산책',
+    화: '사람을 만나고 햇빛을 오래 쬐는 시간',
+    토: '생활 리듬을 정하고 기록을 남기기',
+    금: '미뤄 둔 결정을 오늘 끝내기',
+    수: '쉬는 시간을 먼저 확보하고 물가를 걷기'
+  };
+
+  function koGanZhi(gz) {
+    if (!gz || gz.length < 2) return '';
+    var gi = E.STEMS.indexOf(gz.charAt(0));
+    var zi = E.BRANCHES.indexOf(gz.charAt(1));
+    return (gi > -1 ? E.STEM_KO[gi] : gz.charAt(0)) + (zi > -1 ? E.BRANCH_KO[zi] : gz.charAt(1));
+  }
+
+  function buildHighlights(saju) {
+    var dm = DAY_MASTER[saju.dayMaster.gan];
+    var top = strongestSipsin(saju.sipsin.counts);
+    var s26 = saju.seun[2026];
+    var strongEl = saju.elements.strongest[0];
+    var strongN = saju.elements.counts[strongEl];
+    var missing = saju.elements.missing || [];
+
+    var caution = '';
+    if (strongN >= 4) {
+      caution = strongEl + ' 기운이 ' + strongN + '개로 과한 편 — 열이 오르면 쉬어 가기';
+    } else if (missing.length) {
+      caution = '비어 있는 ' + missing.join('·') + ' 기운은 의식적으로 채우기';
+    } else if (saju.strength.score >= 62) {
+      caution = '밀어붙이는 힘이 세니, 중간에 판을 정리하는 습관';
+    }
+
+    var items = [
+      {
+        key: 'trait', label: '타고난 기질', hanja: '命',
+        text: saju.dayMaster.ko + saju.dayMaster.el + '(' + saju.dayMaster.hanja + ') · ' + dm.image,
+        note: ''
+      },
+      {
+        key: 'strength', label: '강점', hanja: '才',
+        text: SIPSIN_TEXT[top.key].name + ' ' + top.n + '개 — ' + SIPSIN_SHORT[top.key],
+        note: ''
+      },
+      {
+        key: 'year', label: '2026 흐름', hanja: '歲',
+        text: s26
+          ? '2026년 ' + koGanZhi(s26.ganZhi) + ' · ' + s26.ganSipsin + ' — ' + (SEUN_SHORT[s26.ganSipsin] || '흐름을 읽으며 움직일 해')
+          : '2026년 흐름을 계산하지 못했습니다',
+        note: ''
+      },
+      {
+        key: 'fortune', label: '행운 포인트', hanja: '運',
+        text: '용신 ' + saju.yongsin.primary + '(' + EL_HANJA[saju.yongsin.primary] + ') — ' +
+          (YONGSIN_SHORT[saju.yongsin.primary] || '균형을 되찾는 일'),
+        note: caution
+      }
+    ];
+    return items;
+  }
+
   function buildReading(saju, topic) {
     topic = topic || 'overall';
     var ctx = {
@@ -424,6 +506,7 @@
       mode: 'local',
       headline: headline,
       keywords: keywords,
+      highlights: buildHighlights(saju),
       sections: sections,
       extra: extraSection,
       order: topic === 'overall' ? ['temper', 'wealth', 'love', 'year'] :
@@ -462,5 +545,5 @@
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
-  global.SajuReading = { build: buildReading, summary: summaryText, DAY_MASTER: DAY_MASTER };
+  global.SajuReading = { build: buildReading, summary: summaryText, highlights: buildHighlights, DAY_MASTER: DAY_MASTER };
 })(typeof window !== 'undefined' ? window : this);

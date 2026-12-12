@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20261212n">
+<link rel="stylesheet" href="./style.css?v=20261212s">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
@@ -35,6 +35,16 @@
     <span class="mode-pill" id="modePill" data-mode="local">
       <i></i>만세력 정밀 분석
     </span>
+    <button type="button" class="bgm-btn" id="bgmToggle" aria-pressed="false" aria-label="배경음악 켜기" title="배경음악 켜기">
+      <svg class="bgm-ic ic-on" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d="M4 9.4h3.3L12 5.4v13.2l-4.7-4H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M15.4 9.1a4.2 4.2 0 010 5.8M17.9 6.6a7.6 7.6 0 010 10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <svg class="bgm-ic ic-off" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d="M4 9.4h3.3L12 5.4v13.2l-4.7-4H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M16.2 9.6l4.6 4.6M20.8 9.6l-4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
   </header>
 
   <!-- ============ HERO ============ -->
@@ -155,6 +165,25 @@
       <div class="rh-badges" id="rhBadges"></div>
     </section>
 
+    <!-- 한눈에 보기 (핵심 요약) -->
+    <section class="card overview">
+      <div class="ov-head">
+        <div class="ov-head-text">
+          <p class="rh-kicker">AT A GLANCE</p>
+          <h2 class="ov-title">한눈에 보기</h2>
+        </div>
+        <div class="ov-pillars" id="ovPillars" aria-label="사주팔자 요약"></div>
+      </div>
+      <ul class="ov-list" id="ovList"></ul>
+      <button type="button" class="ov-more" id="detailToggle" aria-expanded="false" aria-controls="detailBody">
+        <span id="detailToggleLabel">자세한 풀이 보기</span>
+        <small>사주팔자 · 오행 · 대운 · 상세 해설</small>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9.4l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </section>
+
+    <div class="detail" id="detailBody" hidden>
+
     <!-- pillars -->
     <section class="card">
       <div class="card-title">
@@ -229,6 +258,8 @@
       <div id="topicExtra"></div>
     </section>
 
+    </div><!-- /detail -->
+
     <!-- actions -->
     <section class="actions">
       <button type="button" class="ghost" id="saveBtn">
@@ -275,10 +306,12 @@
 
 <canvas id="shareCanvas" width="1080" height="1620" hidden></canvas>
 
+<audio id="bgmAudio" src="./assets/saju-bgm.mp3" loop preload="none" playsinline></audio>
+
 <script src="./vendor/lunar.js?v=20261212n"></script>
 <script src="./vendor/korean-lunar.js?v=20261212n"></script>
 <script src="./saju-engine.js?v=20261212n"></script>
-<script src="./readings.js?v=20261212r"></script>
-<script src="./app.js?v=20261212r"></script>
+<script src="./readings.js?v=20261212s"></script>
+<script src="./app.js?v=20261212s"></script>
 </body>
 </html>

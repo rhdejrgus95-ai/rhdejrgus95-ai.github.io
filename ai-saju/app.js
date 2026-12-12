@@ -41,6 +41,7 @@
     bindTopics();
     bindForm();
     bindActions();
+    bindOverview();
     updateDays();
     $('leapWrap').hidden = true;
   }
@@ -185,6 +186,152 @@
     });
   }
 
+  /* ---------------- 배경음악 (BGM) ---------------- */
+  var BGM_VOLUME = 0.35;
+  var bgm = {
+    el: null, ctx: null, gain: null, webaudio: false, tried: false,
+    on: false, userOff: false, raf: 0, pauseTimer: 0
+  };
+
+  function initBgm() {
+    var el = $('bgmAudio');
+    if (!el) return;
+    bgm.el = el;
+    el.loop = true;
+    el.volume = 0;
+
+    // 1) 첫 진입 시 무음 자동재생 시도 — 차단되면 조용히 넘어간다
+    el.muted = true;
+    var p = el.play();
+    if (p && typeof p.catch === 'function') p.catch(function () {});
+
+    el.addEventListener('play', updateBgmButton);
+    el.addEventListener('pause', updateBgmButton);
+
+    // 2) 첫 터치·키 입력에서 볼륨 페이드인
+    var detach = function () {
+      document.removeEventListener('pointerdown', onGesture, true);
+      document.removeEventListener('touchstart', onGesture, true);
+      document.removeEventListener('keydown', onGesture, true);
+    };
+    var onGesture = function (ev) {
+      if (ev && ev.target && ev.target.closest && ev.target.closest('#bgmToggle')) return;
+      detach();
+      startBgm(false);
+    };
+    document.addEventListener('pointerdown', onGesture, true);
+    document.addEventListener('touchstart', onGesture, true);
+    document.addEventListener('keydown', onGesture, true);
+
+    // 3) 헤더 토글 버튼
+    var btn = $('bgmToggle');
+    if (btn) {
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (bgm.on && !bgm.el.paused) stopBgm(true);
+        else startBgm(true);
+      });
+    }
+    updateBgmButton();
+  }
+
+  function startBgm(fromUser) {
+    var el = bgm.el;
+    if (!el) return;
+    if (fromUser) bgm.userOff = false;
+    if (bgm.userOff) return;
+    if (bgm.on && !el.paused) { updateBgmButton(); return; }
+
+    clearTimeout(bgm.pauseTimer);
+    enableWebAudio();
+    el.muted = false;
+    if (bgm.webaudio && bgm.gain) {
+      var now = bgm.ctx.currentTime;
+      el.volume = 1;
+      bgm.gain.gain.cancelScheduledValues(now);
+      bgm.gain.gain.setValueAtTime(0, now);
+    } else {
+      el.volume = 0;
+    }
+
+    var p = el.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(function () {
+        // 자동재생이 막히면 다음 터치에서 한 번 더 시도
+        bgm.on = false;
+        updateBgmButton();
+      });
+    }
+    bgm.on = true;
+    fadeTo(BGM_VOLUME, 2600);
+    updateBgmButton();
+  }
+
+  function stopBgm(byUser) {
+    if (!bgm.el) return;
+    if (byUser) bgm.userOff = true;
+    bgm.on = false;
+    fadeTo(0, 420);
+    clearTimeout(bgm.pauseTimer);
+    bgm.pauseTimer = setTimeout(function () {
+      if (bgm.on) return;
+      try { bgm.el.pause(); } catch (e) {}
+    }, 460);
+    updateBgmButton();
+  }
+
+  function enableWebAudio() {
+    if (bgm.ctx || bgm.tried) return;
+    bgm.tried = true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      var ctx = new AC();
+      var src = ctx.createMediaElementSource(bgm.el);
+      var gain = ctx.createGain();
+      gain.gain.value = 0;
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      bgm.ctx = ctx;
+      bgm.gain = gain;
+      bgm.webaudio = true;
+    } catch (e) {
+      bgm.webaudio = false;
+    }
+  }
+
+  function fadeTo(target, ms) {
+    var el = bgm.el;
+    if (!el) return;
+    if (bgm.webaudio && bgm.gain && bgm.ctx) {
+      var g = bgm.gain.gain, now = bgm.ctx.currentTime;
+      var from = g.value;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(from, now);
+      g.linearRampToValueAtTime(target, now + ms / 1000);
+      return;
+    }
+    var startVal = el.volume;
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (bgm.raf) cancelAnimationFrame(bgm.raf);
+    var step = function (t) {
+      var k = Math.min(1, Math.max(0, (t - t0) / ms));
+      try { el.volume = Math.max(0, Math.min(1, startVal + (target - startVal) * k)); } catch (e) {}
+      if (k < 1) bgm.raf = requestAnimationFrame(step);
+    };
+    bgm.raf = requestAnimationFrame(step);
+  }
+
+  function updateBgmButton() {
+    var btn = $('bgmToggle');
+    if (!btn) return;
+    var on = !!bgm.on && !!bgm.el && !bgm.el.paused;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? '배경음악 끄기' : '배경음악 켜기');
+    btn.setAttribute('title', on ? '배경음악 끄기' : '배경음악 켜기');
+  }
+
   function isIOS() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -261,6 +408,8 @@
       setReading(saju, state.topic);
       showOverlay(false);
       $('result').hidden = false;
+      setDetailOpen(false);
+      startBgm(false);
       requestAnimationFrame(function () {
         $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
         animateBars();
@@ -296,9 +445,59 @@
     $('rhBadges').innerHTML = badges;
 
     renderPillars(s);
+    renderOverview(s);
     renderElements(s);
     renderDayMaster(s);
     renderDaewoon(s);
+  }
+
+  /* ---------------- 한눈에 보기 / 상세 접기 ---------------- */
+  function renderOverview(s) {
+    var items = (R.highlights ? R.highlights(s) : []);
+    $('ovList').innerHTML = items.map(function (it) {
+      return '<li class="ov-item">' +
+        '<span class="ov-hanja" aria-hidden="true">' + it.hanja + '</span>' +
+        '<div class="ov-body">' +
+          '<p class="ov-label">' + it.label + '</p>' +
+          '<p class="ov-text">' + it.text + '</p>' +
+          (it.note ? '<p class="ov-note">' + it.note + '</p>' : '') +
+        '</div>' +
+      '</li>';
+    }).join('');
+
+    var order = ['year', 'month', 'day', 'hour'];
+    var html = '';
+    order.forEach(function (k) {
+      var p = s.pillars[k];
+      if (!p) {
+        html += '<span class="ov-p unknown" aria-label="시주 없음"><b>·</b><i>·</i></span>';
+        return;
+      }
+      html += '<span class="ov-p' + (k === 'day' ? ' is-day' : '') + '" title="' +
+        p.ganKo + ' ' + p.zhiKo + '"><b>' + p.gan + '</b><i>' + p.zhi + '</i></span>';
+    });
+    $('ovPillars').innerHTML = html;
+  }
+
+  function bindOverview() {
+    var btn = $('detailToggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      setDetailOpen(btn.getAttribute('aria-expanded') !== 'true');
+    });
+  }
+
+  function setDetailOpen(open) {
+    var btn = $('detailToggle'), body = $('detailBody');
+    if (!btn || !body) return;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('detailToggleLabel').textContent = open ? '자세한 풀이 접기' : '자세한 풀이 보기';
+    body.hidden = !open;
+    if (open) {
+      animateBars();
+      var cur = $('dwRail') && $('dwRail').querySelector('.is-now');
+      if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
   }
 
   function renderPillars(s) {
@@ -748,6 +947,9 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
   }
+
+  // 배경음악은 폰트 준비를 기다리지 않고 바로 붙인다 (첫 제스처 감지용)
+  initBgm();
 
   // 폰트 준비 후 초기화 (캔버스 한글 렌더 대비)
   if (document.fonts && document.fonts.ready) {

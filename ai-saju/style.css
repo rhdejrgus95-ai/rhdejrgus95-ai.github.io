@@ -99,6 +99,27 @@ body{
 .mode-pill[data-mode="live"] i{background:var(--ok);box-shadow:0 0 8px rgba(159,191,143,.9)}
 .mode-pill.small{font-size:9.5px;padding:4px 9px}
 
+/* bgm toggle */
+.head-tools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.bgm-btn{
+  position:relative;width:30px;height:30px;flex:0 0 30px;border-radius:50%;padding:0;
+  display:grid;place-items:center;cursor:pointer;color:var(--gold);
+  border:1px solid var(--line-2);background:rgba(217,192,138,.06);
+  transition:border-color .2s,background .2s,color .2s,transform .16s;
+}
+.bgm-btn:active{transform:scale(.94)}
+.bgm-btn .bgm-ic{display:none;position:relative;z-index:2}
+.bgm-btn[aria-pressed="false"] .ic-off{display:block}
+.bgm-btn[aria-pressed="true"] .ic-on{display:block}
+.bgm-btn[aria-pressed="true"]{
+  border-color:rgba(217,192,138,.5);background:rgba(217,192,138,.14);color:var(--gold-soft);
+}
+.bgm-btn[aria-pressed="true"]::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid rgba(217,192,138,.34);animation:bgmPulse 3.2s ease-out infinite;
+}
+@keyframes bgmPulse{0%{transform:scale(.86);opacity:.8}70%{transform:scale(1.2);opacity:0}100%{opacity:0}}
+
 /* ---------- hero ---------- */
 .hero{position:relative;padding:24px 0 28px;text-align:center;overflow:hidden}
 .hero-hanja{
@@ -454,6 +475,58 @@ body{
   background:linear-gradient(170deg,rgba(217,192,138,.09),rgba(255,255,255,.02));
 }
 .art.extra h3::after{background:linear-gradient(90deg,rgba(217,192,138,.4),transparent)}
+
+/* ---------- 한눈에 보기 ---------- */
+.overview{
+  padding:18px 16px 15px;
+  background:linear-gradient(178deg,rgba(217,192,138,.11),rgba(255,255,255,.035) 44%,rgba(255,255,255,.02));
+  border-color:rgba(217,192,138,.26);
+}
+.ov-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ov-title{margin:3px 0 0;font-family:var(--serif);font-size:16.5px;font-weight:500;color:var(--paper);letter-spacing:.04em}
+.ov-pillars{display:flex;align-items:center;gap:5px}
+.ov-p{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:31px;padding:5px 4px;border-radius:7px;line-height:1.2;
+  font-family:var(--serif);color:var(--paper-2);
+  border:1px solid rgba(217,192,138,.16);background:rgba(0,0,0,.24);
+}
+.ov-p b{font-size:13.5px;font-weight:500}
+.ov-p i{font-style:normal;font-size:13.5px;color:rgba(217,192,138,.72)}
+.ov-p.is-day{border-color:rgba(217,192,138,.45);background:rgba(217,192,138,.1)}
+.ov-p.is-day b{color:#F7EEDC}
+.ov-p.unknown b,.ov-p.unknown i{color:rgba(217,192,138,.38)}
+.ov-list{list-style:none;margin:15px 0 0;padding:0}
+.ov-item{display:flex;gap:10px;padding:11px 0;border-top:1px solid rgba(217,192,138,.1)}
+.ov-item:first-child{border-top:0;padding-top:2px}
+.ov-hanja{
+  flex:0 0 21px;height:21px;margin-top:2px;display:grid;place-items:center;
+  font-family:var(--serif);font-size:11px;color:var(--gold);letter-spacing:0;
+  border:1px solid rgba(217,192,138,.28);border-radius:5px;background:rgba(217,192,138,.07);
+}
+.ov-body{flex:1;min-width:0}
+.ov-label{margin:0;font-size:9px;letter-spacing:.2em;color:var(--gold-deep)}
+.ov-text{margin:3px 0 0;font-size:13px;line-height:1.6;color:#E7DFCE;letter-spacing:-.004em;word-break:keep-all}
+.ov-note{margin:5px 0 0;font-size:10.5px;line-height:1.55;color:#8E8778}
+.ov-note::before{content:"주의 · ";color:rgba(196,85,59,.7)}
+.ov-more{
+  margin-top:13px;width:100%;display:flex;align-items:center;gap:8px;
+  padding:12px 13px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(217,192,138,.32);
+  background:linear-gradient(180deg,rgba(217,192,138,.16),rgba(217,192,138,.05));
+  color:var(--gold-soft);font-family:var(--sans);font-size:12.5px;font-weight:500;letter-spacing:.02em;
+  transition:background .2s,border-color .2s;
+}
+.ov-more:active{background:rgba(217,192,138,.2)}
+.ov-more small{margin-left:auto;font-size:9.5px;letter-spacing:0;color:rgba(217,192,138,.55);white-space:nowrap}
+.ov-more svg{flex:0 0 auto;transition:transform .3s ease}
+.ov-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.detail{animation:detailIn .28s ease-out both}
+@keyframes detailIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@media (max-width:370px){
+  .ov-more small{display:none}
+  .brand-text em{display:none}
+}
 
 .reading-body.loading .art p{
   color:transparent;border-radius:4px;
