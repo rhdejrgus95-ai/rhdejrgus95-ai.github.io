@@ -705,10 +705,6 @@
     ctx.fillStyle = 'rgba(217,192,138,0.5)';
     ctx.font = '400 18px ' + sans;
     ctx.fillText('명리학의 상징 체계에 근거한 해석이며 미래를 확정하지 않습니다', W / 2, 1506);
-    ctx.fillStyle = 'rgba(217,192,138,0.45)';
-    ctx.font = '500 22px ' + serif;
-    ctx.fillText('命', W / 2, 1526);
-
     return cv.toDataURL('image/png');
   }
 
