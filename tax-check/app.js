@@ -195,12 +195,18 @@
       setText('overseasAmount', '+' + F.won(o.saving));
       $('overseasAmount').className = 'diag-amount';
       setText('overseasLine', '실현이익 ' + F.man(o.gain) + ' · 손실 ' + F.man(o.offsettable) + ' 통산 → 과세 ' + F.man(o.taxableAfter));
-    } else if (o.gain > 0) {
+    } else if (o.gain > 0 && o.belowDeduction) {
       oBadge.textContent = '공제 내';
       oBadge.className = 'diag-badge safe';
       setText('overseasAmount', '세금 0원');
       $('overseasAmount').className = 'diag-amount dim';
       setText('overseasLine', '실현이익 ' + F.man(o.gain) + '은 250만원 기본공제 이하입니다.');
+    } else if (o.gain > 0) {
+      oBadge.textContent = '과세 발생';
+      oBadge.className = 'diag-badge caution';
+      setText('overseasAmount', '예상 세금 ' + F.won(o.taxNow));
+      $('overseasAmount').className = 'diag-amount dim';
+      setText('overseasLine', '과세표준 ' + F.man(o.taxableNow) + ' · 22% → ' + F.won(o.taxNow) + '. 손실 종목이 있으면 연내 매도로 줄일 수 있습니다.');
     } else {
       oBadge.textContent = '해당 없음';
       oBadge.className = 'diag-badge';
