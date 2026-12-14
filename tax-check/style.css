@@ -46,6 +46,7 @@ a{color:inherit}
 button{font-family:inherit}
 input{font-family:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
 
 .page-glow{
   position:fixed;inset:0;z-index:0;pointer-events:none;
