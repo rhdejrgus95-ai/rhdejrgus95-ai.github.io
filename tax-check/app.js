@@ -218,13 +218,13 @@
     } else if (f.status === 'caution') {
       fBadge.textContent = '주의';
       fBadge.className = 'diag-badge caution';
-      setText('finAmount', '2,000만까지 ' + F.man(f.toThreshold));
+      setText('finAmount', '종합과세까지 ' + F.man(f.toThreshold));
       $('finAmount').className = 'diag-amount dim';
       setText('finLine', '1,000만원 초과 — 건강보험료 반영 구간입니다.');
     } else {
       fBadge.textContent = '안전';
       fBadge.className = 'diag-badge safe';
-      setText('finAmount', '2,000만까지 ' + F.man(f.toThreshold));
+      setText('finAmount', '여유 ' + F.man(f.toThreshold));
       $('finAmount').className = 'diag-amount dim';
       setText('finLine', '15.4% 원천징수로 끝나고 건강보험료도 붙지 않습니다.');
     }
