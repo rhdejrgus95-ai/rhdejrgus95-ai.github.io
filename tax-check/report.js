@@ -229,10 +229,16 @@
       pensionBody = '<p>올해 연금계좌 한도(' + man(p.recognized) + ')를 이미 다 채웠거나, 남은 세금이 없어 추가 이득이 없습니다. 여기서 더 넣는 돈은 세액공제가 되지 않으니 <b>내년 1월 납입</b>으로 넘기세요. 1월에 넣으면 내년 공제가 됩니다.</p>';
     }
 
-    var scen = T.pensionScenario(r.salary, Math.min(p.recognized, T.P.PENSION_TOTAL_LIMIT));
-    var scenRows = scen.map(function (s) {
-      var added = s.paid - p.recognized;
-      return '<tr><td>' + (added > 0 ? '+' + manShort(added) : '현재') + '</td><td>' + manShort(s.recognized) + '</td><td class="gold">' + won(s.credit) + '</td></tr>';
+    var LIMIT = T.P.PENSION_TOTAL_LIMIT;
+    var scenSteps = [];
+    [3000000, 6000000, LIMIT].forEach(function (add) {
+      var reached = Math.min(p.recognized + add, LIMIT);
+      if (reached > p.recognized && scenSteps.indexOf(reached) === -1) scenSteps.push(reached);
+    });
+    if (!scenSteps.length) scenSteps.push(LIMIT);
+    var scenRows = scenSteps.map(function (reached) {
+      var added = reached - p.recognized;
+      return '<tr><td>' + (added > 0 ? '+' + man(added) : '현재') + '</td><td>' + man(reached) + '</td><td class="gold">' + won(reached * p.rate) + '</td></tr>';
     }).join('');
 
     /* -- 해외주식 블록 -- */
