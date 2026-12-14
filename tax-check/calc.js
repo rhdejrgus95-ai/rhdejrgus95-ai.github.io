@@ -145,6 +145,11 @@
     var usableBase = rateNational > 0 ? creditNationalUsable / rateNational : 0;
     var capped = creditNationalWanted > taxLeft + 1;
 
+    // 실제로 넣을 금액 기준 배분 (세액 여력까지 반영)
+    var effective = Math.min(remaining, usableBase);
+    var planSaving = Math.min(psRoom, effective);
+    var planIrp = Math.max(0, effective - planSaving);
+
     return {
       rate: rate,
       rateNational: rateNational,
@@ -158,6 +163,8 @@
       additionalCredit: creditUsable,
       usableBase: usableBase,
       additionalBase: Math.min(remaining, usableBase),
+      planSaving: planSaving,
+      planIrp: planIrp,
       capped: capped,
       overLimit: Math.max(0, ps + irp - recognized)
     };

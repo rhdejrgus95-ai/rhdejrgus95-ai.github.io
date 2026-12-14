@@ -156,6 +156,9 @@
     }
     return new Date(end.getFullYear(), 11, 24);
   }
+  function fmtShort(d) {
+    return (d.getMonth() + 1) + '/' + d.getDate() + '(' + '일월화수목금토'[d.getDay()] + ')';
+  }
   function fmtDate(d) {
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + '일월화수목금토'[d.getDay()] + ')';
   }
@@ -174,9 +177,12 @@
 
     /* -- 실행 순서 -- */
     if (p.additionalBase > 0) {
+      var mix = [];
+      if (p.planSaving > 0) mix.push('연금저축 <b>' + man(p.planSaving) + '</b>');
+      if (p.planIrp > 0) mix.push('IRP <b>' + man(p.planIrp) + '</b>');
       rows.push({
         n: order++,
-        task: '연금저축 <b>' + man(p.toSaving) + '</b>' + (p.toIrp > 0 ? ' + IRP <b>' + man(p.toIrp) + '</b>' : '') + ' 납입',
+        task: mix.join(' + ') + ' 납입',
         amount: won(p.additionalCredit),
         due: '12/30까지'
       });
@@ -186,7 +192,7 @@
         n: order++,
         task: '평가손실 <b>' + man(o.offsettable) + '</b> 매도 → 손익통산',
         amount: won(o.saving),
-        due: fmtDate(sellDate).replace(/\s/g, '')
+        due: fmtShort(sellDate)
       });
     }
     if (f.status === 'danger') {
@@ -217,16 +223,21 @@
         '<p>지금까지 인정된 납입액은 <em>' + man(p.recognized) + '</em>입니다. 남은 한도 <b>' + man(p.remaining) + '</b>을 채우면 세금이 <b>' + won(p.additionalCredit) + '</b> 줄어듭니다'
         + (p.capped ? ' (예상 결정세액 한도까지 반영한 금액)' : '') + '.</p>' +
         '<table class="rp-table"><thead><tr><th>순서</th><th>계좌</th><th>금액</th></tr></thead><tbody>' +
-        (p.toSaving > 0 ? '<tr><td>1</td><td><b>연금저축</b><br><span style="color:#8A909C">중도인출이 상대적으로 자유로움</span></td><td class="gold">' + man(p.toSaving) + '</td></tr>' : '') +
-        (p.toIrp > 0 ? '<tr><td>' + (p.toSaving > 0 ? 2 : 1) + '</td><td><b>IRP</b><br><span style="color:#8A909C">법정 사유에만 인출 가능 · 단독 900만까지 인정</span></td><td class="gold">' + man(p.toIrp) + '</td></tr>' : '') +
+        (p.planSaving > 0 ? '<tr><td>1</td><td><b>연금저축</b><br><span style="color:#8A909C">중도인출이 상대적으로 자유로움</span></td><td class="gold">' + man(p.planSaving) + '</td></tr>' : '') +
+        (p.planIrp > 0 ? '<tr><td>' + (p.planSaving > 0 ? 2 : 1) + '</td><td><b>IRP</b><br><span style="color:#8A909C">법정 사유에만 인출 가능 · 단독 900만까지 인정</span></td><td class="gold">' + man(p.planIrp) + '</td></tr>' : '') +
         '</tbody></table>' +
-        '<p>같은 900만원이라도 <b>연금저축 600만 + IRP 300만</b>으로 나눠야 900만원 전액이 공제 대상입니다. 연금저축에만 900만원을 넣으면 600만원까지만 인정돼 <b>' + won(3000000 * p.rate) + '</b>을 그냥 버리게 됩니다.</p>' +
+        '<p>' + (p.capped ? '한도를 끝까지 채운다면, 같은 900만원이라도 ' : '같은 900만원이라도 ') + '<b>연금저축 600만 + IRP 300만</b>으로 나눠야 900만원 전액이 공제 대상입니다. 연금저축에만 900만원을 넣으면 600만원까지만 인정돼 <b>' + won(3000000 * p.rate) + '</b>을 그냥 버리게 됩니다.</p>' +
+        (p.capped ? '<p class="rp-note">위 금액은 <b>내 세액 여력(' + man(p.additionalBase) + ')</b>까지만 반영했습니다. 한도 900만원을 다 채워도 이만큼만 돌려받으니, ' + man(p.remaining) + '을 다 넣으라는 뜻이 아닙니다.</p>' : '') +
         (p.capped
           ? '<p class="rp-note">주의: 내 예상 결정세액이 ' + won(p.taxLeft) + ' 수준이라, 한도를 다 채워도 세액공제를 전부 받아내지 못합니다. 이번에 넣을 금액은 <b>' + man(p.additionalBase) + '</b>까지만 효과가 있고, 그 이상은 내년으로 넘기거나 다른 공제와 비교해 결정하세요. 홈택스 <b>연말정산 미리보기</b>에서 예상 결정세액을 먼저 확인하는 게 정확합니다.</p>'
           : '') +
         '<p class="rp-note">세액공제 받은 납입액을 5년 안에 연금 외로 인출하면 <b>16.5% 기타소득세</b>로 토해냅니다. 12월 31일 납입도 인정되지만 금융사 마감이 오후에 걸리므로 <b>12월 30일까지</b> 넣는 것이 안전합니다. DC형 회사 부담금·퇴직금 이체분은 공제 대상이 아닙니다.</p>';
+    } else if (p.remaining === 0) {
+      pensionBody = '<p>올해 연금계좌 한도(<b>' + man(p.recognized) + '</b>)를 모두 채웠습니다. 여기서 더 넣는 돈은 세액공제가 되지 않으니 <b>내년 1월 납입</b>으로 넘기세요. 1월에 넣으면 2027년 공제가 됩니다.</p>' +
+        '<p class="rp-note">한도를 채운 900만원은 5년 안에 연금 외로 꺼내면 16.5% 기타소득세로 돌아옵니다. 연금소득은 나중에 낮은 세율로 받는 구조이니, 지금의 공제와 노후 수령 계획을 같이 보세요.</p>';
     } else {
-      pensionBody = '<p>올해 연금계좌 한도(' + man(p.recognized) + ')를 이미 다 채웠거나, 남은 세금이 없어 추가 이득이 없습니다. 여기서 더 넣는 돈은 세액공제가 되지 않으니 <b>내년 1월 납입</b>으로 넘기세요. 1월에 넣으면 내년 공제가 됩니다.</p>';
+      pensionBody = '<p>낼 세금이 거의 없어(예상 결정세액 <b>' + won(p.taxLeft) + '</b>) 연금계좌에 넣어도 돌려받을 세금이 남아 있지 않습니다. 남은 한도 ' + man(p.remaining) + '을 채워도 실익이 없습니다.</p>' +
+        '<p class="rp-note">세액공제는 <b>이미 계산된 세금 안에서만</b> 빠집니다. 저소득이거나 공제가 많은 해에는 한도를 채우는 게 오히려 돈을 묶는 일이 됩니다. 홈택스 <b>연말정산 미리보기</b>에서 예상 결정세액을 먼저 확인하고, 남는 금액은 비상금이나 ISA에 두는 편이 낫습니다. 세액공제를 못 받은 납입금은 금융사에 <b>납입연도 전환</b>을 신청하면 다음 연도 공제로 쓸 수 있습니다.</p>';
     }
 
     var LIMIT = T.P.PENSION_TOTAL_LIMIT;

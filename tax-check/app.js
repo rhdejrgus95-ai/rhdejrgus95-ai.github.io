@@ -184,7 +184,9 @@
       pBadge.className = 'diag-badge caution';
       setText('pensionAmount', '+' + F.won(p.additionalCredit));
       $('pensionAmount').className = 'diag-amount';
-      setText('pensionLine', '남은 한도 ' + F.man(p.remaining) + ' = 연금저축 ' + F.man(p.toSaving) + (p.toIrp > 0 ? ' + IRP ' + F.man(p.toIrp) : ''));
+      setText('pensionLine', p.capped
+        ? '남은 한도 ' + F.man(p.remaining) + ' · 내 세액 여력은 ' + F.man(p.additionalBase)
+        : '남은 한도 ' + F.man(p.remaining) + ' = 연금저축 ' + F.man(p.planSaving) + (p.planIrp > 0 ? ' + IRP ' + F.man(p.planIrp) : ''));
     }
 
     /* --- 카드 2: 해외주식 --- */
