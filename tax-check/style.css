@@ -63,11 +63,10 @@ input{font-family:inherit}
   padding:18px 20px 0;
 }
 @media (min-width:720px){
-  html[data-wide] .app{max-width:560px;padding:30px 24px 0}
-  html[data-wide] .inputs{grid-template-columns:1fr 1fr;display:grid;gap:12px}
-  html[data-wide] .inputs .field{grid-column:span 2}
-  html[data-wide] .inputs .field:first-child{grid-column:span 1}
-  html[data-wide] .inputs .field:nth-child(2){grid-column:span 1}
+  html[data-wide] .app{max-width:560px;padding:34px 24px 0}
+  html[data-wide] .hero{padding:34px 0 26px}
+  html[data-wide] .hero h1{font-size:34px}
+  html[data-wide] .score{font-size:46px}
 }
 
 /* ---------- header ---------- */
@@ -387,7 +386,6 @@ input{font-family:inherit}
 /* ---------- sticky cta ---------- */
 .sticky-cta{
   position:fixed;left:0;right:0;bottom:0;z-index:40;
-  display:flex;align-items:center;gap:12px;
   padding:11px 16px calc(11px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,rgba(10,13,20,.72),rgba(10,13,20,.98) 42%);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -395,6 +393,7 @@ input{font-family:inherit}
   animation:slideUp .3s ease both;
 }
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.sc-inner{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;margin:0 auto}
 .sc-left{flex:1;min-width:0}
 .sc-left span{display:block;font-size:10px;color:var(--muted)}
 .sc-left b{font-size:16px;font-weight:850;color:var(--gold-hi);letter-spacing:-.03em;font-variant-numeric:tabular-nums}

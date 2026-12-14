@@ -12,6 +12,8 @@
   var MAN = 10000;
 
   var F = R.fmt;
+  var fmtInt = function (n) { return Number(n || 0).toLocaleString('ko-KR'); };
+  var parseDigits = function (v) { return Number(String(v).replace(/[^0-9]/g, '')) || 0; };
 
   /* ---------------- 상태 ---------------- */
   var state = {
@@ -45,7 +47,7 @@
       var manValue = state[p.key] / MAN;
       var rng = $(p.range), val = $(p.value);
       if (rng && num(rng.value) !== manValue) rng.value = manValue;
-      if (val && document.activeElement !== val) val.value = manValue;
+      if (val && document.activeElement !== val) val.value = fmtInt(manValue);
     });
     // 연봉 칩 활성 표시
     var chips = $('salaryChips').querySelectorAll('button');
@@ -67,22 +69,22 @@
 
       rng.addEventListener('input', function () {
         setState(p.key, num(rng.value));
-        val.value = state[p.key] / MAN;
+        val.value = fmtInt(state[p.key] / MAN);
         render();
       });
       val.addEventListener('input', function () {
-        var v = num(val.value);
         if (val.value === '') return;
+        var v = parseDigits(val.value);
         v = Math.min(p.max, Math.max(p.min, v));
         setState(p.key, v);
         rng.value = state[p.key] / MAN;
         render();
       });
       val.addEventListener('blur', function () {
-        var v = num(val.value);
+        var v = parseDigits(val.value);
         v = Math.min(p.max, Math.max(p.min, v));
         setState(p.key, v);
-        val.value = state[p.key] / MAN;
+        val.value = fmtInt(state[p.key] / MAN);
         rng.value = state[p.key] / MAN;
         render();
       });
@@ -105,7 +107,7 @@
       if (state.hasLoss && state.loss === 0) {
         state.loss = 300 * MAN; // 기본 제안값 — 바로 조절 가능
         $('lossRange').value = 300;
-        $('lossValue').value = 300;
+        $('lossValue').value = fmtInt(300);
       }
       syncInputsFromState();
       render();

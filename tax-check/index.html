@@ -10,7 +10,7 @@
 <meta property="og:title" content="머니픽 · 2026 연말 10초 절세·환급 진단기">
 <meta property="og:description" content="12월 31일 전까지 추가로 챙길 수 있는 절세액을 10초 만에 확인하세요.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="./style.css?v=20261214b">
+<link rel="stylesheet" href="./style.css?v=20261214c">
 </head>
 <body>
 <div class="page-glow" aria-hidden="true"></div>
@@ -57,7 +57,7 @@
         <div class="slider-row">
           <input class="rng" type="range" id="salaryRange" min="2000" max="20000" step="100" value="5000" aria-label="세전 연봉">
           <div class="value-box">
-            <input class="value-input" id="salaryValue" type="number" inputmode="numeric" min="2000" max="20000" step="100" value="5000" aria-label="세전 연봉 만원 단위"><span>만원</span>
+            <input class="value-input" id="salaryValue" type="text" inputmode="numeric" autocomplete="off" min="2000" max="20000" step="100" value="5000" aria-label="세전 연봉 만원 단위"><span>만원</span>
           </div>
         </div>
         <p class="field-hint" id="rateHint">총급여 5,500만 이하 → 세액공제율 <b>16.5%</b></p>
@@ -71,12 +71,12 @@
         <div class="mini-row">
           <label class="mini-label" for="psRange">연금저축</label>
           <input class="rng" type="range" id="psRange" min="0" max="900" step="10" value="0" aria-label="연금저축 납입액">
-          <div class="value-box sm"><input class="value-input" id="psValue" type="number" inputmode="numeric" min="0" max="900" step="10" value="0" aria-label="연금저축 납입액 만원"><span>만원</span></div>
+          <div class="value-box sm"><input class="value-input" id="psValue" type="text" inputmode="numeric" autocomplete="off" min="0" max="900" step="10" value="0" aria-label="연금저축 납입액 만원"><span>만원</span></div>
         </div>
         <div class="mini-row">
           <label class="mini-label" for="irpRange">IRP</label>
           <input class="rng" type="range" id="irpRange" min="0" max="900" step="10" value="0" aria-label="IRP 납입액">
-          <div class="value-box sm"><input class="value-input" id="irpValue" type="number" inputmode="numeric" min="0" max="900" step="10" value="0" aria-label="IRP 납입액 만원"><span>만원</span></div>
+          <div class="value-box sm"><input class="value-input" id="irpValue" type="text" inputmode="numeric" autocomplete="off" min="0" max="900" step="10" value="0" aria-label="IRP 납입액 만원"><span>만원</span></div>
         </div>
         <p class="field-hint" id="pensionHint">연금저축 600만 + IRP 300만 = <b>900만원</b>까지 세액공제</p>
       </div>
@@ -88,7 +88,7 @@
         </div>
         <div class="slider-row">
           <input class="rng" type="range" id="gainRange" min="0" max="10000" step="50" value="0" aria-label="해외주식 실현수익">
-          <div class="value-box"><input class="value-input" id="gainValue" type="number" inputmode="numeric" min="0" max="100000" step="50" value="0" aria-label="해외주식 실현수익 만원"><span>만원</span></div>
+          <div class="value-box"><input class="value-input" id="gainValue" type="text" inputmode="numeric" autocomplete="off" min="0" max="100000" step="50" value="0" aria-label="해외주식 실현수익 만원"><span>만원</span></div>
         </div>
         <div class="toggle-row">
           <span class="toggle-label">지금 <b>평가손실</b> 상태인 종목이 있나요?</span>
@@ -100,7 +100,7 @@
         <div class="loss-block" id="lossBlock" hidden>
           <div class="slider-row">
             <input class="rng" type="range" id="lossRange" min="0" max="5000" step="50" value="0" aria-label="연내 매도 가능한 평가손실 금액">
-            <div class="value-box"><input class="value-input" id="lossValue" type="number" inputmode="numeric" min="0" max="100000" step="50" value="0" aria-label="평가손실 금액 만원"><span>만원</span></div>
+            <div class="value-box"><input class="value-input" id="lossValue" type="text" inputmode="numeric" autocomplete="off" min="0" max="100000" step="50" value="0" aria-label="평가손실 금액 만원"><span>만원</span></div>
           </div>
           <p class="field-hint">12월 31일까지 <b>결제</b>되는 매도만 올해 손익에 들어갑니다.</p>
         </div>
@@ -113,7 +113,7 @@
         </div>
         <div class="slider-row">
           <input class="rng" type="range" id="finRange" min="0" max="10000" step="100" value="0" aria-label="금융·배당소득 합계">
-          <div class="value-box"><input class="value-input" id="finValue" type="number" inputmode="numeric" min="0" max="100000" step="100" value="0" aria-label="금융소득 만원"><span>만원</span></div>
+          <div class="value-box"><input class="value-input" id="finValue" type="text" inputmode="numeric" autocomplete="off" min="0" max="100000" step="100" value="0" aria-label="금융소득 만원"><span>만원</span></div>
         </div>
         <p class="field-hint">이자 + 배당 합계. <b>2,000만원</b>을 넘으면 종합과세입니다.</p>
       </div>
@@ -199,11 +199,13 @@
 
 <!-- sticky cta -->
 <div class="sticky-cta" id="stickyCta" hidden>
-  <div class="sc-left">
-    <span>추가 절세액</span>
-    <b id="stickyAmount">+0원</b>
+  <div class="sc-inner">
+    <div class="sc-left">
+      <span>추가 절세액</span>
+      <b id="stickyAmount">+0원</b>
+    </div>
+    <button type="button" class="btn btn-gold" id="openPay">내 로드맵 ₩3,900</button>
   </div>
-  <button type="button" class="btn btn-gold" id="openPay">내 로드맵 ₩3,900</button>
 </div>
 
 <!-- 결제 · 잠금 해제 모달 -->
@@ -266,8 +268,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./calc.js?v=20261214b"></script>
-<script src="./report.js?v=20261214b"></script>
-<script src="./app.js?v=20261214b"></script>
+<script src="./calc.js?v=20261214c"></script>
+<script src="./report.js?v=20261214c"></script>
+<script src="./app.js?v=20261214c"></script>
 </body>
 </html>
