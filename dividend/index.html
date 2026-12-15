@@ -922,7 +922,12 @@
     document.getElementById("hlist").addEventListener("change", function(e){
       var row = e.target.closest(".hold");
       if (!row) return;
-      if (e.target.getAttribute("data-f") !== "preset") return;
+      if (!e.target.getAttribute("data-f")) return;
+      if (e.target.getAttribute("data-f") !== "preset") {
+        /* 값 입력을 마치면 티저·리포트도 같은 숫자로 다시 그린다 */
+        if (window.DivApp) window.DivApp.update(calc(), S);
+        return;
+      }
       var i = Number(row.getAttribute("data-i"));
       if (!S.holdings[i]) return;
       var p = P.find(e.target.value);
@@ -965,7 +970,8 @@
       if (!row) return;
       var i = Number(row.getAttribute("data-i"));
       var f = e.target.getAttribute("data-f");
-      if (!f) return;
+      if (f !== "name" && f !== "qty" && f !== "dps" && f !== "fx") return;
+      if (!S.holdings[i]) return;
       var dec = (f === "dps");
 
       if (f === "name") {
