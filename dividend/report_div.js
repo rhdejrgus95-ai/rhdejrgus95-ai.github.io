@@ -196,9 +196,15 @@
         ? '2,000만원을 <b>' + W(m.basis) + '</b> 넘기면 5월에 <b>' + W(m.extraTax) + '</b>이 추가됩니다.'
         : '지금 구조에서는 5월 추가 세금이 없습니다.');
     }
-    lines.push(m.insMonth > 0
-      ? '건강보험료는 월 <b>' + W(m.insMonth) + '</b>(연 <b>' + W(m.insYear) + '</b>) 더 붙는 구간입니다.'
-      : '건강보험료 추가 부담은 없는 구간입니다.');
+    if (m.simulated) {
+      lines.push(m.insMonth > 0
+        ? '지금은 추가 부담이 없지만, 2,000만원을 넘기면 건강보험료도 월 <b>' + W(m.insMonth) + '</b>(연 <b>' + W(m.insYear) + '</b>) 붙습니다.'
+        : '건강보험료 추가 부담은 없는 구간입니다.');
+    } else {
+      lines.push(m.insMonth > 0
+        ? '건강보험료는 월 <b>' + W(m.insMonth) + '</b>(연 <b>' + W(m.insYear) + '</b>) 더 붙는 구간입니다.'
+        : '건강보험료 추가 부담은 없는 구간입니다.');
+    }
     return '<ol class="drp-three">' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ol>';
   }
 
