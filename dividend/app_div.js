@@ -1,0 +1,220 @@
+/* ============================================================
+   app_div.js — 잠금 티저 · 결제 모달 · 잠금 해제 · 리포트 렌더 연결
+   의존: calc_div.js (DivCalc), report_div.js (DivReport)
+   페이지(index.html)의 인라인 스크립트가 DivApp.bind(...) → renderAll에서 DivApp.update(c,S)
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var C = window.DivCalc;
+  var R = window.DivReport;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var api = null;          // { getState, save, renderAll }
+  var lastC = null;
+  var lastS = null;
+
+  /* ---------------- 티저 ---------------- */
+  function paintTeaser(c, dirty) {
+    var box = $('teaser');
+    if (!box) return;
+    var t = C.teaser(c, lastS);
+    if (R.isUnlocked() || !t.show) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    var badge = $('teaserBadge');
+    if (badge) {
+      badge.textContent = t.badge;
+      badge.className = 'teaser-badge ' + t.badgeClass;
+    }
+    var hl = $('teaserHeadline');
+    if (hl) hl.innerHTML = t.headline;
+    var sub = $('teaserSub');
+    if (sub) sub.innerHTML = t.sub;
+    var list = $('teaserList');
+    if (list) {
+      list.innerHTML = t.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
+    }
+    if (dirty) updateSticky();
+  }
+
+  /* ---------------- 리포트 ---------------- */
+  function paintReport(c, S) {
+    var box = $('reportDiv');
+    if (!box) return;
+    box.innerHTML = R.render(S, c);
+    box.hidden = false;
+    var t = $('teaser');
+    if (t) t.hidden = true;
+    var sticky = $('stickyCtaDiv');
+    if (sticky) sticky.hidden = true;
+
+    var again = $('lockAgainDiv');
+    if (again) {
+      again.addEventListener('click', function () {
+        R.lock();
+        box.hidden = true;
+        box.innerHTML = '';
+        toast('잠금 상태로 돌아갔습니다');
+        if (lastC && lastS) paintTeaser(lastC, true);
+        updateSticky();
+      });
+    }
+    bindCycles(box);
+  }
+
+  function bindCycles(box) {
+    var sels = box.querySelectorAll('.drp-cycle');
+    for (var i = 0; i < sels.length; i++) {
+      sels[i].addEventListener('change', function (ev) {
+        var sel = ev.target;
+        var idx = Number(sel.getAttribute('data-i'));
+        if (!api) return;
+        var S = api.getState();
+        if (!S.holdings[idx]) return;
+        S.holdings[idx].cycle = sel.value;
+        api.save();
+        api.renderAll();
+        var box2 = $('reportDiv');
+        if (box2 && !box2.hidden) box2.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+    }
+  }
+
+  /* ---------------- 스티키 CTA ---------------- */
+  function updateSticky() {
+    var el = $('stickyCtaDiv');
+    var t = $('teaser');
+    if (!el || !t) return;
+    var unlocked = R.isUnlocked();
+    var shown = !t.hidden && !unlocked && window.scrollY > t.offsetTop - 400;
+    el.hidden = !shown;
+  }
+
+  /* ---------------- 결제 모달 ---------------- */
+  var lastFocus = null;
+
+  function openModal() {
+    var m = $('payModalDiv');
+    if (!m) return;
+    lastFocus = document.activeElement;
+    m.hidden = false;
+    document.body.classList.add('pm-open');
+    var err = $('pmErrorDiv');
+    if (err) err.hidden = true;
+    setTimeout(function () {
+      var i = $('pmCodeInputDiv');
+      if (i) { try { i.focus({ preventScroll: true }); } catch (e) { } }
+    }, 90);
+  }
+
+  function closeModal() {
+    var m = $('payModalDiv');
+    if (!m) return;
+    m.hidden = true;
+    document.body.classList.remove('pm-open');
+    var err = $('pmErrorDiv');
+    if (err) err.hidden = true;
+    var i = $('pmCodeInputDiv');
+    if (i) i.value = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { } }
+  }
+
+  function submitCode() {
+    var input = $('pmCodeInputDiv');
+    var err = $('pmErrorDiv');
+    var raw = input ? input.value : '';
+    if (!raw || raw.replace(/[^A-Za-z0-9]/g, '').length < 8) {
+      if (err) { err.textContent = '코드를 다시 확인해 주세요. (예: DIV-2026-XXXX-XXXX)'; err.hidden = false; }
+      return;
+    }
+    if (!R.checkCode(raw)) {
+      if (err) { err.textContent = '코드가 맞지 않습니다. DM으로 받은 코드를 그대로 입력해 주세요.'; err.hidden = false; }
+      if (input) input.select();
+      return;
+    }
+    R.unlock();
+    if (err) err.hidden = true;
+    closeModal();
+    if (!lastC || !lastS) return;
+    var r = C.calc(lastS);
+    paintReport(r, lastS);
+    var box = $('reportDiv');
+    if (box) {
+      var y = box.getBoundingClientRect().top + window.scrollY - 20;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+    toast('잠금이 해제되었습니다');
+  }
+
+  /* ---------------- 토스트 ---------------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toastDiv');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------- 초기화 ---------------- */
+  function wire() {
+    var toss = $('pmTossBtnDiv');
+    if (toss) toss.setAttribute('href', R.TOSS_URL);
+    var priceEls = document.querySelectorAll('[data-div-price]');
+    for (var i = 0; i < priceEls.length; i++) priceEls[i].textContent = '₩' + R.PRICE.toLocaleString('ko-KR');
+
+    ['openPayDiv', 'openPayDivTop'].forEach(function (id) {
+      var b = $(id);
+      if (b) b.addEventListener('click', openModal);
+    });
+    var close = $('pmCloseDiv');
+    if (close) close.addEventListener('click', closeModal);
+    var backs = document.querySelectorAll('[data-pm-close-div]');
+    for (var j = 0; j < backs.length; j++) backs[j].addEventListener('click', closeModal);
+    document.addEventListener('keydown', function (ev) {
+      var m = $('payModalDiv');
+      if (ev.key === 'Escape' && m && !m.hidden) closeModal();
+    });
+
+    var form = $('pmCodeFormDiv');
+    if (form) {
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        submitCode();
+      });
+    }
+    var input = $('pmCodeInputDiv');
+    if (input) {
+      input.addEventListener('input', function () {
+        var err = $('pmErrorDiv');
+        if (err) err.hidden = true;
+      });
+    }
+    window.addEventListener('scroll', updateSticky, { passive: true });
+    window.addEventListener('resize', updateSticky);
+    updateSticky();
+  }
+
+  window.DivApp = {
+    bind: function (opts) { api = opts; },
+    update: function (c, S) {
+      lastC = c; lastS = S;
+      if (R.isUnlocked()) paintReport(c, S);
+      else paintTeaser(c, true);
+      updateSticky();
+    },
+    openModal: openModal,
+    closeModal: closeModal,
+    isUnlocked: R.isUnlocked
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wire);
+  } else {
+    wire();
+  }
+})();

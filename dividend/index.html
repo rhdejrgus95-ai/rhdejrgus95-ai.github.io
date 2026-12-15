@@ -186,6 +186,88 @@
   footer b{color:var(--gold-soft);font-size:13px}
   .disclaim{font-size:11px;color:#5C6068;margin-top:10px;line-height:1.6}
 
+  /* ===== 잠금 티저 · 결제 모달 · 스티키 (₩2,900) ===== */
+  .teaser{
+    background:linear-gradient(165deg,#1A1710 0%,#141518 45%,#141518 100%);
+    border:1px solid #4A3F22;border-radius:16px;padding:16px;margin:12px 0;
+    position:relative;overflow:hidden;
+  }
+  .teaser:after{content:"";position:absolute;right:-60px;top:-70px;width:190px;height:190px;border-radius:50%;
+    background:radial-gradient(circle,rgba(245,197,24,0.16),rgba(245,197,24,0) 70%);pointer-events:none}
+  .teaser-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:relative;z-index:1}
+  .teaser-badge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:20px;white-space:nowrap}
+  .teaser-badge.over{color:#FF8A8A;background:var(--red-bg);border:1px solid #6E2C30}
+  .teaser-badge.warn{color:#F0B24A;background:#2B2413;border:1px solid #5C4A1E}
+  .teaser-badge.ok{color:#7FD08A;background:#152A1B;border:1px solid #2C5436}
+  .teaser-lock{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--gray2);margin-left:auto}
+  .teaser-hl{font-size:15.5px;font-weight:800;line-height:1.45;margin:0 0 6px;letter-spacing:-0.01em;position:relative;z-index:1}
+  .teaser-hl b{color:var(--gold)}
+  .teaser-sub{font-size:12.5px;line-height:1.6;color:var(--gray);margin:0 0 12px;position:relative;z-index:1}
+  .teaser-sub b{color:var(--white)}
+  .teaser-list{margin:0 0 14px;padding:0;list-style:none;position:relative;z-index:1}
+  .teaser-list li{position:relative;padding-left:16px;font-size:12.5px;line-height:1.6;color:var(--gray);margin-bottom:5px}
+  .teaser-list li:last-child{margin-bottom:0}
+  .teaser-list li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--gold-dim)}
+  .teaser-pay{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0E0F11;border:1px solid var(--line2);border-radius:13px;padding:11px 12px;position:relative;z-index:1}
+  .teaser-price span{display:block;font-size:11px;color:var(--gray2);margin-bottom:2px}
+  .teaser-price b{font-size:17px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+  .btn-gold{
+    background:linear-gradient(180deg,#FFD84B,#F5C518);color:#171400;border:0;border-radius:11px;
+    font-size:13.5px;font-weight:800;padding:12px 15px;cursor:pointer;font-family:inherit;white-space:nowrap;
+  }
+  .btn-gold:active{filter:brightness(0.94)}
+  .teaser-note{font-size:11px;color:#6E727C;margin:9px 0 0;text-align:right;position:relative;z-index:1}
+
+  .sticky-cta-d{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(11,11,13,0.95);border-top:1px solid var(--line);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  }
+  .sticky-cta-d .in{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:720px;margin:0 auto}
+  .sticky-cta-d .l span{display:block;font-size:10.5px;color:var(--gray2)}
+  .sticky-cta-d .l b{font-size:15px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+
+  body.pm-open{overflow:hidden}
+  .pm-d{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  .pm-d[hidden]{display:none!important}
+  .pm-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.66)}
+  .pm-sheet{
+    position:relative;width:100%;max-width:560px;max-height:90vh;overflow:auto;
+    background:var(--card);border:1px solid var(--line2);border-radius:18px 18px 0 0;
+    padding:18px 18px calc(22px + env(safe-area-inset-bottom));animation:pmUp .22s ease;
+  }
+  @keyframes pmUp{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+  .pm-head-d{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .pm-kicker-d{font-size:10.5px;letter-spacing:0.14em;color:var(--gold);font-weight:800;margin:0 0 4px}
+  .pm-title-d{font-size:18px;font-weight:800;margin:0}
+  .pm-close-d{background:transparent;border:1px solid var(--line2);color:var(--gray2);width:30px;height:30px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;flex:none;font-family:inherit}
+  .pm-lead{font-size:12.5px;color:var(--gray);margin:0 0 12px}
+  .pm-lead b{color:var(--gold)}
+  .pm-includes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .pm-includes span{font-size:11px;color:var(--gray2);background:#101114;border:1px solid var(--line);border-radius:20px;padding:5px 10px}
+  .pm-step{border-top:1px solid #23252B;padding-top:13px;margin-top:13px}
+  .pm-step-d{display:flex;align-items:center;gap:8px;margin:0 0 7px}
+  .pm-step-d span{font-size:10px;font-weight:800;letter-spacing:0.08em;color:#171400;background:var(--gold);border-radius:5px;padding:3px 6px}
+  .pm-step-d h3{margin:0;font-size:13.5px;font-weight:800}
+  .pm-step p{font-size:12px;line-height:1.6;color:var(--gray);margin:0 0 9px}
+  .pm-step p b{color:var(--white)}
+  .pm-toss{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(180deg,#FFD84B,#F5C518);color:#171400;text-decoration:none;font-size:13.5px;font-weight:800;padding:13px 14px;border-radius:12px}
+  .pm-ig{display:inline-flex;align-items:center;gap:7px;background:#101114;border:1px solid var(--line2);color:var(--white);text-decoration:none;font-size:12.5px;font-weight:700;padding:11px 13px;border-radius:11px}
+  .pm-mini{font-size:11px;color:#7C8088;margin:8px 0 0!important;line-height:1.55}
+  .pm-form{display:flex;gap:7px}
+  .pm-form input{flex:1;min-width:0;background:#0E0F11;border:1px solid var(--line2);border-radius:10px;color:var(--white);font-size:14px;font-weight:700;padding:11px 12px;font-family:inherit;letter-spacing:0.04em;outline:none}
+  .pm-form input:focus{border-color:var(--gold)}
+  .pm-form button{background:var(--gold);color:#171400;border:0;border-radius:10px;font-size:13px;font-weight:800;padding:11px 14px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .pm-err{font-size:11.5px;color:#FF9B9B;margin:8px 0 0}
+  .pm-foot-d{font-size:10.5px;color:#6E727C;line-height:1.6;margin:16px 0 0}
+  .toast-d{
+    position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+    z-index:80;background:#F5F6F8;color:#17181C;font-size:12.5px;font-weight:700;padding:10px 16px;
+    border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:88vw;text-align:center;
+  }
+  .toast-d.show{opacity:1;transform:translate(-50%,0)}
+
   @media (max-width:400px){
     .hero-amount{font-size:31px}
     input.txt{width:128px;font-size:15px}
@@ -361,6 +443,28 @@
     <div id="insBox"></div>
   </div>
 
+  <!-- 4.5 잠금 티저 (조건 충족 시에만 노출) -->
+  <section class="teaser" id="teaser" hidden aria-label="배당 리셋 리포트 안내">
+    <div class="teaser-head">
+      <span class="teaser-badge warn" id="teaserBadge">한도 임박</span>
+      <span class="teaser-lock">
+        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7.5 10V7.8a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        내 숫자로 만든 리포트
+      </span>
+    </div>
+    <p class="teaser-hl" id="teaserHeadline"></p>
+    <p class="teaser-sub" id="teaserSub"></p>
+    <ul class="teaser-list" id="teaserList"></ul>
+    <div class="teaser-pay">
+      <div class="teaser-price"><span>배당 2,000만 리셋 리포트 · 6장</span><b data-div-price>₩2,900</b></div>
+      <button type="button" class="btn-gold" id="openPayDiv">잠금 해제</button>
+    </div>
+    <p class="teaser-note">한 번 열면 이 브라우저에서는 계속 볼 수 있습니다</p>
+  </section>
+
+  <!-- 잠금 해제된 리포트 -->
+  <section id="reportDiv" hidden aria-label="배당 2,000만 리셋 리포트"></section>
+
   <!-- 5. tips -->
   <div class="card">
     <div class="sec-title"><em>05</em> 계산 전에 꼭 알아두세요</div>
@@ -389,57 +493,86 @@
   </footer>
 </div>
 
+<!-- 스티키 CTA -->
+<div class="sticky-cta-d" id="stickyCtaDiv" hidden>
+  <div class="in">
+    <div class="l"><span>배당 2,000만 리셋 리포트</span><b data-div-price>₩2,900</b></div>
+    <button type="button" class="btn-gold" id="openPayDivTop">잠금 해제</button>
+  </div>
+</div>
+
+<!-- 결제 · 잠금 해제 모달 -->
+<div class="pm-d" id="payModalDiv" hidden>
+  <div class="pm-backdrop" data-pm-close-div></div>
+  <div class="pm-sheet" role="dialog" aria-modal="true" aria-labelledby="pmTitleDiv">
+    <div class="pm-head-d">
+      <div>
+        <p class="pm-kicker-d">REPORT · 2026</p>
+        <h2 class="pm-title-d" id="pmTitleDiv">배당 2,000만 리셋 리포트</h2>
+      </div>
+      <button type="button" class="pm-close-d" id="pmCloseDiv" aria-label="닫기">✕</button>
+    </div>
+
+    <p class="pm-lead">세 단계면 열립니다. <b>₩2,900</b> 한 번, 코드 한 번.</p>
+
+    <div class="pm-includes">
+      <span>대안 3안 비교</span>
+      <span>12월·1월·5월 실행 순서</span>
+      <span>내 종목 월별 배당 캘린더</span>
+    </div>
+
+    <section class="pm-step">
+      <div class="pm-step-d"><span>STEP 1</span><h3>₩2,900 송금</h3></div>
+      <p>휴대폰에서 아래 버튼을 누르면 토스 앱에 <b>2,900원</b>이 미리 입력됩니다.</p>
+      <a class="pm-toss" id="pmTossBtnDiv" href="#" rel="nofollow noopener">
+        <span>토스로 2,900원 바로 보내기</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <p class="pm-mini">PC라면 휴대폰 토스 앱에서 2,900원을 보내 주세요.</p>
+    </section>
+
+    <section class="pm-step">
+      <div class="pm-step-d"><span>STEP 2</span><h3>코드 받기</h3></div>
+      <p>입금 후 <b>@moneypick__k</b> 인스타 DM으로 <b>입금자명</b>을 보내 주세요. 확인되는 대로 잠금 해제 코드를 보내 드립니다.</p>
+      <a class="pm-ig" href="https://ig.me/m/moneypick__k" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.2" cy="6.9" r="1.1" fill="currentColor"/></svg>
+        <span>@moneypick__k DM 보내기</span>
+      </a>
+      <p class="pm-mini">보통 하루 안에 답장드립니다. 계산 화면을 함께 보내 주시면 더 빠릅니다.</p>
+    </section>
+
+    <section class="pm-step">
+      <div class="pm-step-d"><span>STEP 3</span><h3>잠금 해제</h3></div>
+      <p>받은 코드를 그대로 입력해 주세요. 한 번 열면 이 브라우저에서는 계속 열려 있습니다.</p>
+      <form class="pm-form" id="pmCodeFormDiv" novalidate>
+        <input id="pmCodeInputDiv" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DIV-2026-XXXX-XXXX" aria-label="잠금 해제 코드">
+        <button type="submit">잠금 해제</button>
+      </form>
+      <p class="pm-err" id="pmErrorDiv" role="alert" hidden></p>
+    </section>
+
+    <p class="pm-foot-d">결제·코드 문의는 같은 DM으로 주세요. 코드는 1인 1회 사용을 원칙으로 합니다. 단순 정보 제공 상품으로 청약철회가 제한될 수 있습니다.</p>
+  </div>
+</div>
+
+<div class="toast-d" id="toastDiv" role="status" aria-live="polite"></div>
+
+<script src="./calc_div.js?v=20261215a"></script>
+<script src="./report_div.js?v=20261215a"></script>
+<script src="./app_div.js?v=20261215a"></script>
 <script>
 (function(){
   "use strict";
 
   var KEY = "moneypick_fin_income_2026_v1";
-  var LIMIT = 20000000;      // 종합과세 기준금액
-  var RATE = 0.14;           // 이자·배당 원천징수세율
-  var LOCAL = 0.10;          // 개인지방소득세 (소득세의 10%)
-  var GROSSUP = 0.10;        // 배당가산율 (2026년 지급분)
-  var HI_RATE = 0.0719;      // 2026년 건강보험료율
-  var LTC_RATE = 0.1314;     // 장기요양보험료 = 건강보험료의 13.14%
 
-  var DEFAULTS = {
-    interest: 2500000,
-    divKr: 0,
-    divEtc: 0,
-    other: 40000000,
-    ins: "employee",
-    holdings: [
-      { cur:"kr", name:"삼성전자",   qty:300,  dps:1500, fx:1316 },
-      { cur:"kr", name:"KT&G",       qty:100,  dps:5400, fx:1316 },
-      { cur:"kr", name:"맥쿼리인프라", qty:1000, dps:700,  fx:1316 },
-      { cur:"us", name:"SCHD",       qty:60,   dps:0.82, fx:1316 }
-    ]
-  };
+  /* 계산 엔진은 calc_div.js 한 곳에만 둔다 — 무료 계산·티저·리포트가 같은 로직을 쓴다 */
+  var C = window.DivCalc;
+  var LIMIT = C.LIMIT, RATE = C.RATE, LOCAL = C.LOCAL, GROSSUP = C.GROSSUP;
+  var HI_RATE = C.HI_RATE, LTC_RATE = C.LTC_RATE, DEFAULTS = C.DEFAULTS;
+  var digits = C.digits, group = C.group, num = C.num, won = C.won, man = C.man;
 
   var S = null;
-
-  /* ---------- 숫자 유틸 ---------- */
-  function digits(str, dec){
-    var s = String(str == null ? "" : str).replace(/,/g, "");
-    s = dec ? s.replace(/[^\d.]/g, "") : s.replace(/[^\d]/g, "");
-    if (dec) {
-      var parts = s.split(".");
-      s = parts.shift() + (parts.length ? "." + parts.join("").slice(0,4) : "");
-    }
-    return s;
-  }
-  function group(s, dec){
-    if (!s) return "";
-    var p = s.split(".");
-    var n = p[0] === "" ? "0" : Number(p[0]).toLocaleString("en-US");
-    return (dec && p.length > 1) ? n + "." + p[1] : n;
-  }
-  function num(v){ var n = Number(String(v).replace(/[^\d.]/g,"")); return isFinite(n) ? n : 0; }
-  function won(n){
-    var v = Math.round(n);
-    var sign = v < 0 ? "-" : "";
-    return sign + Math.abs(v).toLocaleString("ko-KR") + "원";
-  }
-  function man(n){ return Math.round(n / 10000).toLocaleString("ko-KR"); }
 
   /* ---------- 상태 ---------- */
   function load(){
@@ -465,76 +598,8 @@
   }
 
   /* ---------- 계산 ---------- */
-  function holdingAmt(h){
-    var fx = h.cur === "us" ? (h.fx || 0) : 1;
-    return num(h.qty) * num(h.dps) * fx;
-  }
-  function baseTax(t){
-    if (t <= 0) return 0;
-    var v;
-    if (t <= 14000000)            v = t * 0.06;
-    else if (t <= 50000000)       v = t * 0.15 - 1260000;
-    else if (t <= 88000000)       v = t * 0.24 - 5760000;
-    else if (t <= 150000000)      v = t * 0.35 - 15440000;
-    else if (t <= 300000000)      v = t * 0.38 - 19940000;
-    else if (t <= 500000000)      v = t * 0.40 - 25940000;
-    else if (t <= 1000000000)     v = t * 0.42 - 35940000;
-    else                          v = t * 0.45 - 65940000;
-    return Math.floor(v);
-  }
-
-  function calc(){
-    var hKr = 0, hEtc = 0;
-    S.holdings.forEach(function(h){
-      if (h.cur === "us") hEtc += holdingAmt(h); else hKr += holdingAmt(h);
-    });
-    var divKr  = num(S.divKr) + hKr;
-    var divEtc = num(S.divEtc) + hEtc;
-    var interest = num(S.interest);
-    var fin = interest + divKr + divEtc;
-    var other = num(S.other);
-
-    var over = Math.max(0, fin - LIMIT);
-    var grossTarget = Math.min(divKr, over);            // 가산대상 국내배당 중 초과분
-    var gross = Math.floor(grossTarget * GROSSUP);
-
-    var withheld = Math.floor(fin * RATE);
-    var A = Math.floor(LIMIT * RATE) + baseTax(over + gross + other);
-    var B = Math.floor(fin * RATE) + baseTax(other);
-    var calcTax = Math.max(A, B);
-    var credit = (A > B) ? Math.min(gross, A - B) : 0;
-    var finalTax = calcTax - credit;
-    var otherOnly = baseTax(other);
-
-    var extra, extraLocal;
-    if (fin <= LIMIT) {
-      extra = 0; extraLocal = 0; finalTax = withheld; credit = 0;
-    } else {
-      extra = finalTax - otherOnly - withheld;
-      extraLocal = Math.round(extra * LOCAL);
-    }
-    var refund = extra < 0;
-    var totalTax = withheld + Math.round(withheld * LOCAL) + extra + extraLocal;
-    var net = fin - totalTax;
-
-    /* 건강보험료 */
-    var insMonth = 0, insType = S.ins;
-    if (insType === "employee" && fin > LIMIT) {
-      insMonth = (fin - LIMIT) / 12 * HI_RATE * (1 + LTC_RATE);
-    } else if ((insType === "region" || insType === "dependent") && fin > 10000000) {
-      insMonth = fin / 12 * HI_RATE * (1 + LTC_RATE);
-    }
-    if (insType === "none") insMonth = 0;
-
-    return {
-      interest: interest, divKr: divKr, divEtc: divEtc, hKr: hKr, hEtc: hEtc,
-      fin: fin, other: other, over: over, gross: gross, grossTarget: grossTarget,
-      withheld: withheld, A: A, B: B, calcTax: calcTax, credit: credit,
-      finalTax: finalTax, otherOnly: otherOnly,
-      extra: extra, extraLocal: extraLocal, refund: refund,
-      totalTax: totalTax, net: net, insMonth: insMonth, insType: insType
-    };
-  }
+  var holdingAmt = C.holdingAmt, baseTax = C.baseTax;
+  function calc(){ return C.calc(S); }
 
   /* ---------- 렌더 ---------- */
   function renderHero(c){
@@ -685,6 +750,8 @@
     renderTax(c);
     renderIns(c);
     updateHoldSum();
+    /* 잠금 티저 · 리포트 (app_div.js) */
+    if (window.DivApp) window.DivApp.update(c, S);
   }
 
   /* ---------- 이벤트 ---------- */
@@ -785,6 +852,13 @@
   /* ---------- 시작 ---------- */
   load();
   if (!S.holdings.length) S.holdings = JSON.parse(JSON.stringify(DEFAULTS.holdings));
+  if (window.DivApp) {
+    window.DivApp.bind({
+      getState: function(){ return S; },
+      save: save,
+      renderAll: renderAll
+    });
+  }
   renderList();
   syncInputs();
   bindStatic();
