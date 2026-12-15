@@ -145,7 +145,7 @@
      2) 계산 값 검증
      ============================================================ */
   var d = C.calc(state({}));
-  near('기본 예시 금융소득', d.fin, 2500000 + 450000 + 540000 + 700000 + 60 * 0.82 * 1316);
+  near('기본 예시 금융소득', d.fin, 2500000 + 450000 + 540000 + 700000 + 60 * 0.82 * 1344);
   eq('기본 예시 초과 0', d.over, 0);
   eq('기본 예시 추가세금 0', d.extra, 0);
   eq('기본 예시 원천징수 = floor(소득×14%)', d.withheld, Math.floor(d.fin * 0.14));
@@ -294,6 +294,74 @@
   var cumOver = C.monthlyCalendar(st(0, { holdings: [{ cur: 'kr', name: 'C', qty: 1, dps: 25000000, fx: 1, cycle: 'semi' }] }));
   eq('누적 2,000만 초과 표시', cumOver[9].overLimit, true);
   eq('누적 2,000만 이하 표시', cumOver[3].overLimit, false);
+
+  /* ============================================================
+     6) 인기 종목 프리셋 — 목록 품질 · 자동 입력 · 배당 구분
+     ============================================================ */
+  var PS = globalThis.DivPresets;
+  ok('프리셋 모듈 로드', !!PS, 'DivPresets 없음');
+
+  var pid = {}, pdup = false, pbad = {};
+  (PS.LIST || []).forEach(function (p) {
+    if (pid[p.id]) pdup = true;
+    pid[p.id] = 1;
+    if (!p.name || !p.label) pbad.name = p.id;
+    if (p.market !== 'kr' && p.market !== 'us') pbad.market = p.id;
+    if (p.tax !== 'kr' && p.tax !== 'etc') pbad.tax = p.id;
+    if (!(p.dps > 0)) pbad.dps = p.id;
+    if (!C.CYCLE_MONTHS[p.cycle]) pbad.cycle = p.id;
+    if (!p.note) pbad.note = p.id;
+    if (p.market === 'us' && (p.tax !== 'etc' || p.dps > 1000)) pbad.us = p.id;
+    if (p.market === 'kr' && p.dps < 50) pbad.kr = p.id;
+  });
+  ok('프리셋 35~50종목', PS.LIST.length >= 35 && PS.LIST.length <= 50, PS.LIST.length);
+  eq('프리셋 id 중복 없음', pdup, false);
+  eq('프리셋 필수 필드 이상 없음', JSON.stringify(pbad), '{}');
+  ok('미국 프리셋 15종목 이상', PS.byMarket('us').length >= 15, PS.byMarket('us').length);
+  ok('국내 프리셋 15종목 이상', PS.byMarket('kr').length >= 15, PS.byMarket('kr').length);
+  ok('기준일 표기', /^\d{4}-\d{2}-\d{2}$/.test(PS.UPDATED), PS.UPDATED);
+
+  var qbad = PS.QUICK.filter(function (id) { return !PS.find(id); });
+  eq('빠른 선택 5개 모두 유효', qbad.length, 0);
+
+  var hSchd = PS.toHolding(PS.find('schd'), 0);
+  eq('SCHD — 해외·ETF', hSchd.cur + '/' + hSchd.tax, 'us/etc');
+  near('SCHD — 주당배당금', hSchd.dps, 1.06);
+  eq('SCHD — 환율 자동 입력', hSchd.fx, PS.FX);
+  eq('SCHD — 분기 주기', hSchd.cycle, 'quarter');
+  eq('프리셋 수량은 사용자가 넣음(0)', hSchd.qty, 0);
+
+  var hSam = PS.toHolding(PS.find('samsung'), 300);
+  eq('삼성전자 — 국내배당가산', hSam.cur + '/' + hSam.tax, 'kr/kr');
+  near('삼성전자 — 주당배당금', hSam.dps, 1668);
+  eq('삼성전자 — 수량 유지', hSam.qty, 300);
+
+  var hTiger = PS.toHolding(PS.find('tiger-dj'), 500);
+  eq('TIGER 미국배당다우존스 — 국내 상장·ETF 분배금', hTiger.cur + '/' + hTiger.tax, 'kr/etc');
+
+  near('프리셋 종목 배당 계산(SCHD 100주)', C.holdingAmt(PS.toHolding(PS.find('schd'), 100)), 100 * 1.06 * PS.FX);
+
+  eq('배당 구분 — tax 없으면 cur 따름(국내)', C.bucketOf({ cur: 'kr' }), 'kr');
+  eq('배당 구분 — tax 없으면 cur 따름(해외)', C.bucketOf({ cur: 'us' }), 'etc');
+  eq('배당 구분 — 국내 상장 ETF는 etc', C.bucketOf({ cur: 'kr', tax: 'etc' }), 'etc');
+
+  var etfS = st(20000000, { holdings: [{ cur: 'kr', tax: 'etc', name: 'TIGER 미국배당다우존스', qty: 1000, dps: 500, fx: 0 }] });
+  var etfC = C.calc(etfS);
+  eq('ETF 분배금 — 국내배당으로 잡히지 않음', etfC.hKr, 0);
+  eq('ETF 분배금 — 해외·기타로 잡힘', etfC.hEtc, 500000);
+  eq('ETF 분배금 — 배당가산 0', etfC.gross, 0);
+  var krS = st(20000000, { holdings: [{ cur: 'kr', tax: 'kr', name: '삼성전자', qty: 1000, dps: 500, fx: 0 }] });
+  var krC = C.calc(krS);
+  eq('국내배당 — 가산 대상', krC.hKr, 500000);
+  eq('국내배당 — 배당가산 10%', krC.gross, Math.floor(500000 * 0.10));
+
+  eq('리포트 계산용 복사본이 배당 구분 보존', C.cloneS(etfS).holdings[0].tax, 'etc');
+
+  var preS = st(2500000, { holdings: [PS.toHolding(PS.find('samsung'), 300), PS.toHolding(PS.find('tiger-dj'), 500)] });
+  var preC = C.calc(preS);
+  near('프리셋 2종 금융소득 합산', preC.fin, 2500000 + 300 * 1668 + 500 * 431);
+  eq('프리셋 캘린더 — 매월 ETF 12개월 입금',
+    C.monthlyCalendar(preS).filter(function (r) { return r.amount > 0; }).length, 12);
 
   /* ============================================================
      결과 집계

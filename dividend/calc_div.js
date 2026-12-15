@@ -22,10 +22,10 @@
     other: 40000000,
     ins: 'employee',
     holdings: [
-      { cur: 'kr', name: '삼성전자', qty: 300, dps: 1500, fx: 1316 },
-      { cur: 'kr', name: 'KT&G', qty: 100, dps: 5400, fx: 1316 },
-      { cur: 'kr', name: '맥쿼리인프라', qty: 1000, dps: 700, fx: 1316 },
-      { cur: 'us', name: 'SCHD', qty: 60, dps: 0.82, fx: 1316 }
+      { cur: 'kr', tax: 'kr', name: '삼성전자', qty: 300, dps: 1500, fx: 1344 },
+      { cur: 'kr', tax: 'kr', name: 'KT&G', qty: 100, dps: 5400, fx: 1344 },
+      { cur: 'kr', tax: 'kr', name: '맥쿼리인프라', qty: 1000, dps: 700, fx: 1344 },
+      { cur: 'us', tax: 'etc', name: 'SCHD', qty: 60, dps: 0.82, fx: 1344 }
     ]
   };
 
@@ -58,6 +58,12 @@
     var fx = h.cur === 'us' ? (h.fx || 0) : 1;
     return num(h.qty) * num(h.dps) * fx;
   }
+  /* 배당 구분 — 'kr': 국내배당가산 10% 대상 · 'etc': 해외·ETF 분배금
+     tax가 없으면 통화 구분(cur)을 그대로 따른다(기존 저장값 호환). */
+  function bucketOf(h) {
+    if (h.tax === 'kr' || h.tax === 'etc') return h.tax;
+    return h.cur === 'us' ? 'etc' : 'kr';
+  }
   function baseTax(t) {
     if (t <= 0) return 0;
     var v;
@@ -75,7 +81,7 @@
   function calc(S) {
     var hKr = 0, hEtc = 0;
     (S.holdings || []).forEach(function (h) {
-      if (h.cur === 'us') hEtc += holdingAmt(h); else hKr += holdingAmt(h);
+      if (bucketOf(h) === 'etc') hEtc += holdingAmt(h); else hKr += holdingAmt(h);
     });
     var divKr = num(S.divKr) + hKr;
     var divEtc = num(S.divEtc) + hEtc;
@@ -206,7 +212,7 @@
       interest: num(S.interest), divKr: num(S.divKr), divEtc: num(S.divEtc),
       other: num(S.other), ins: S.ins,
       holdings: (S.holdings || []).map(function (h) {
-        return { cur: h.cur, name: h.name, qty: num(h.qty), dps: num(h.dps), fx: num(h.fx), cycle: h.cycle };
+        return { cur: h.cur, tax: h.tax, name: h.name, qty: num(h.qty), dps: num(h.dps), fx: num(h.fx), cycle: h.cycle };
       })
     };
   }
@@ -366,7 +372,7 @@
     NEAR: NEAR, ISA_LIMIT: ISA_LIMIT, PENSION_PAY_LIMIT: PENSION_PAY_LIMIT, SIM_OVER: SIM_OVER,
     CYCLE_LABEL: CYCLE_LABEL, CYCLE_MONTHS: CYCLE_MONTHS,
     digits: digits, group: group, num: num, won: won, man: man,
-    holdingAmt: holdingAmt, holdingsSum: holdingsSum, baseTax: baseTax, calc: calc,
+    holdingAmt: holdingAmt, bucketOf: bucketOf, holdingsSum: holdingsSum, baseTax: baseTax, calc: calc, cloneS: cloneS,
     teaser: teaser, cycleOf: cycleOf, monthlyCalendar: monthlyCalendar,
     alternatives: alternatives, execution: execution, reportModel: reportModel
   };

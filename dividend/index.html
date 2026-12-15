@@ -130,6 +130,29 @@
   .subtotal{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:12px;border-top:1px solid #23252B;font-size:13px;color:var(--gray2)}
   .subtotal b{font-size:17px;color:var(--white);font-weight:800}
 
+  /* 인기 종목 프리셋 */
+  .preset-box{background:#101114;border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:12px}
+  .preset-lb{display:block;font-size:11.5px;color:var(--gold-soft);font-weight:800;margin-bottom:6px}
+  select.sel.preset-sel{font-size:13px;padding:10px 30px 10px 11px;background-position:calc(100% - 17px) 17px,calc(100% - 12px) 17px}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .qc{
+    background:#0E0F11;border:1px solid var(--line2);color:var(--gray);
+    font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:20px;cursor:pointer;font-family:inherit;
+  }
+  .qc:active{background:#16170F;border-color:var(--gold-dim);color:var(--gold)}
+  .preset-note{font-size:10.5px;color:#7C8088;line-height:1.5;margin:8px 0 0}
+  .hold-src{display:flex;gap:6px;align-items:center;margin-top:8px}
+  select.sel.rowpreset{
+    flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:700;padding:8px 26px 8px 9px;border-radius:8px;
+    background-position:calc(100% - 15px) 14px,calc(100% - 10px) 14px;background-size:4px 4px,4px 4px;
+  }
+  .taxchip{
+    flex:none;white-space:nowrap;font-size:10px;font-weight:800;padding:7px 8px;border-radius:8px;cursor:pointer;
+    font-family:inherit;background:#191507;border:1px solid #4A3F22;color:var(--gold);
+  }
+  .taxchip.etc{background:#101820;border-color:#2A3A4A;color:#9AB6D8}
+  .hnote{font-size:10px;color:#75797F;line-height:1.45;margin:7px 0 0}
+
   /* results */
   .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
   .stat{flex:1 1 calc(50% - 8px);min-width:140px;background:#101114;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
@@ -356,7 +379,14 @@
   <!-- 2. 보유 종목 -->
   <div class="card">
     <div class="sec-title"><em>02</em> 보유 종목 — 앞으로 받을 배당</div>
-    <p class="sec-desc">연간 주당 배당금 × 수량으로 계산합니다. 해외 종목은 주당 배당금을 달러로 넣고 환율을 확인하세요. 처음 열면 예시 종목이 채워져 있으니 내 종목으로 바꿔 주세요.</p>
+    <p class="sec-desc">연간 주당 배당금 × 수량으로 계산합니다. 아래 목록에서 종목을 고르면 종목명·국내/해외 구분·배당금이 자동으로 채워지고, 수량(좌수)만 넣으면 바로 합산됩니다. 목록에 없는 종목은 이름과 배당금을 직접 입력하세요.</p>
+
+    <div class="preset-box">
+      <label class="preset-lb" for="presetSel">인기 배당주 · 배당 ETF에서 담기</label>
+      <select class="sel preset-sel" id="presetSel"></select>
+      <div class="quick" id="quickPick"></div>
+      <p class="preset-note" id="presetNote"></p>
+    </div>
 
     <div id="hlist"></div>
     <button class="addbtn" id="addHold">+ 종목 추가</button>
@@ -587,8 +617,9 @@
 
 <div class="toast-d" id="toastDiv" role="status" aria-live="polite"></div>
 
-<script src="./calc_div.js?v=20261215b"></script>
+<script src="./calc_div.js?v=20261215c"></script>
 <script src="./report_div.js?v=20261215b"></script>
+<script src="./presets_div.js?v=20261215c"></script>
 <script src="./app_div.js?v=20261215b"></script>
 <script>
 (function(){
@@ -598,6 +629,7 @@
 
   /* 계산 엔진은 calc_div.js 한 곳에만 둔다 — 무료 계산·티저·리포트가 같은 로직을 쓴다 */
   var C = window.DivCalc;
+  var P = window.DivPresets;
   var LIMIT = C.LIMIT, RATE = C.RATE, LOCAL = C.LOCAL, GROSSUP = C.GROSSUP;
   var HI_RATE = C.HI_RATE, LTC_RATE = C.LTC_RATE, DEFAULTS = C.DEFAULTS;
   var digits = C.digits, group = C.group, num = C.num, won = C.won, man = C.man;
@@ -745,7 +777,22 @@
   }
 
   /* ---------- 종목 리스트 ---------- */
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  /* 프리셋 선택지 — 목록에 없으면 '직접 입력'으로 둔다 */
+  function presetOpts(sel){
+    function opt(p){
+      return '<option value="' + p.id + '"' + (p.id === sel ? " selected" : "") + '>' + esc(p.label) + '</option>';
+    }
+    function grp(label, list){ return '<optgroup label="' + label + '">' + list.map(opt).join("") + '</optgroup>'; }
+    return '<option value=""' + (sel ? "" : " selected") + '>직접 입력</option>' +
+      grp("미국 배당주·ETF", P.byMarket("us")) +
+      grp("국내 배당주·ETF", P.byMarket("kr"));
+  }
   function rowHTML(h, i){
+    var tax = C.bucketOf(h);
+    var pre = h.preset ? P.find(h.preset) : null;
     return '<div class="hold" data-i="' + i + '">' +
       '<div class="hold-top">' +
         '<div class="seg">' +
@@ -755,12 +802,17 @@
         '<input class="txt name" data-f="name" placeholder="종목명" value="' + String(h.name || "").replace(/"/g,"&quot;") + '">' +
         '<button type="button" class="del" aria-label="삭제">✕</button>' +
       '</div>' +
+      '<div class="hold-src">' +
+        '<select class="sel rowpreset" data-f="preset" aria-label="프리셋에서 종목 선택">' + presetOpts(h.preset || "") + '</select>' +
+        '<button type="button" class="taxchip ' + tax + '" data-act="tax" aria-label="배당 구분 바꾸기">' + P.taxLabel(tax) + '</button>' +
+      '</div>' +
       '<div class="hold-grid">' +
         '<div class="hg"><span class="lb">수량(주)</span><input data-f="qty" inputmode="numeric" value="' + group(digits(h.qty,false),false) + '"></div>' +
         '<div class="hg"><span class="lb">주당 배당금' + (h.cur === "us" ? "(달러)" : "(원)") + '</span><input data-f="dps" inputmode="decimal" value="' + group(digits(h.dps,true),true) + '"></div>' +
         '<div class="hg fx ' + (h.cur === "us" ? "" : "hidden") + '"><span class="lb">환율(원)</span><input data-f="fx" inputmode="numeric" value="' + group(digits(h.fx,false),false) + '"></div>' +
         '<div class="hamt"><span class="lb">예상 배당</span><b>' + won(holdingAmt(h)) + '</b></div>' +
       '</div>' +
+      (pre ? '<p class="hnote">' + P.UPDATED + ' 기준 ' + esc(pre.note) + ' · 수정 가능</p>' : '') +
     '</div>';
   }
 
@@ -782,6 +834,17 @@
     updateHoldSum();
     /* 잠금 티저 · 리포트 (app_div.js) */
     if (window.DivApp) window.DivApp.update(c, S);
+  }
+
+  /* 프리셋 종목을 새 행으로 추가하고 수량 입력으로 이동 */
+  function addPreset(p){
+    S.holdings.push(P.toHolding(p, 0));
+    save(); renderList(); renderAll();
+    var row = document.querySelector('.hold[data-i="' + (S.holdings.length - 1) + '"]');
+    if (!row) return;
+    try { row.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+    var q = row.querySelector('input[data-f="qty"]');
+    if (q) { try { q.focus({ preventScroll: true }); q.select(); } catch (e2) {} }
   }
 
   /* ---------- 이벤트 ---------- */
@@ -818,8 +881,56 @@
     });
 
     document.getElementById("addHold").addEventListener("click", function(){
-      S.holdings.push({ cur:"kr", name:"", qty:0, dps:0, fx:1316 });
+      S.holdings.push({ cur:"kr", tax:"kr", name:"", qty:0, dps:0, fx:P.FX });
       save(); renderList(); renderAll();
+    });
+
+    /* 프리셋 — 섹션 상단 드롭다운·빠른 선택 (고르면 종목이 바로 추가된다) */
+    var ps = document.getElementById("presetSel");
+    if (ps) {
+      ps.innerHTML = '<option value="">종목을 고르면 자동으로 채워집니다</option>' +
+        '<optgroup label="미국 배당주·ETF">' + P.byMarket("us").map(function(p){
+          return '<option value="' + p.id + '">' + esc(p.label) + '</option>';
+        }).join("") + '</optgroup>' +
+        '<optgroup label="국내 배당주·ETF">' + P.byMarket("kr").map(function(p){
+          return '<option value="' + p.id + '">' + esc(p.label) + '</option>';
+        }).join("") + '</optgroup>';
+      ps.addEventListener("change", function(){
+        var p = P.find(ps.value);
+        ps.value = "";
+        if (p) addPreset(p);
+      });
+    }
+    var qp = document.getElementById("quickPick");
+    if (qp) {
+      qp.innerHTML = P.QUICK.map(function(id){
+        var p = P.find(id);
+        return p ? '<button type="button" class="qc" data-preset="' + p.id + '">' + esc(p.name) + '</button>' : "";
+      }).join("");
+      qp.addEventListener("click", function(e){
+        var b = e.target.closest("[data-preset]");
+        if (!b) return;
+        var p = P.find(b.getAttribute("data-preset"));
+        if (p) addPreset(p);
+      });
+    }
+    var pn = document.getElementById("presetNote");
+    if (pn) {
+      pn.innerHTML = '종목별 배당금은 <b>' + P.UPDATED + '</b> 기준 최근 12개월 지급액(TTM)입니다. 예상 참고치이며 수동 수정 가능합니다. 해외 종목 환율은 ' + P.FX.toLocaleString("ko-KR") + '원으로 채워집니다.';
+    }
+
+    document.getElementById("hlist").addEventListener("change", function(e){
+      var row = e.target.closest(".hold");
+      if (!row) return;
+      if (e.target.getAttribute("data-f") !== "preset") return;
+      var i = Number(row.getAttribute("data-i"));
+      if (!S.holdings[i]) return;
+      var p = P.find(e.target.value);
+      if (!p) { S.holdings[i].preset = ""; save(); renderList(); renderAll(); return; }
+      S.holdings[i] = P.toHolding(p, S.holdings[i].qty || 0);
+      save(); renderList(); renderAll();
+      var q = document.querySelector('.hold[data-i="' + i + '"] input[data-f="qty"]');
+      if (q) { try { q.focus({ preventScroll: true }); q.select(); } catch (err) {} }
     });
 
     document.getElementById("hlist").addEventListener("click", function(e){
@@ -832,11 +943,19 @@
         save(); renderList(); renderAll();
         return;
       }
+      /* 배당 구분 토글 — 국내배당가산 10% ↔ 해외·ETF 분배금 */
+      if (e.target.classList.contains("taxchip")) {
+        S.holdings[i].tax = C.bucketOf(S.holdings[i]) === "kr" ? "etc" : "kr";
+        save(); renderList(); renderAll();
+        return;
+      }
       var segBtn = e.target.closest(".seg button");
       if (segBtn) {
         var cur = segBtn.getAttribute("data-cur");
         S.holdings[i].cur = cur;
-        if (cur === "us" && !S.holdings[i].fx) S.holdings[i].fx = 1316;
+        if (cur === "us" && !S.holdings[i].fx) S.holdings[i].fx = P.FX;
+        S.holdings[i].tax = cur === "us" ? "etc" : "kr";
+        S.holdings[i].preset = "";
         save(); renderList(); renderAll();
       }
     });
@@ -851,6 +970,15 @@
 
       if (f === "name") {
         S.holdings[i].name = e.target.value;
+        /* 프리셋 이름에서 벗어나면 프리셋 표시를 지운다 */
+        var pre = S.holdings[i].preset ? P.find(S.holdings[i].preset) : null;
+        if (pre && pre.name !== e.target.value) {
+          S.holdings[i].preset = "";
+          var psEl = row.querySelector('select[data-f="preset"]');
+          if (psEl) psEl.value = "";
+          var noteEl = row.querySelector(".hnote");
+          if (noteEl) noteEl.parentNode.removeChild(noteEl);
+        }
       } else {
         var v = digits(e.target.value, dec);
         e.target.value = group(v, dec);
