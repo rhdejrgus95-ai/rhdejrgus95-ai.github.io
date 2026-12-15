@@ -739,16 +739,16 @@
   }
   tryAI.token = 0;
 
-  /* ---------------- 2027 심층 리포트 (₩2,000) ---------------- */
+  /* ---------------- 2027 심층 리포트 (₩2,900) ---------------- */
   var pmLastFocus = null;
 
   function bindPremium() {
     var modal = $('premiumModal');
     if (!modal) return;
 
-    // QR에서 디코딩한 토스 송금 링크를 버튼에 연결 (화면에 숫자를 찍지 않음)
-    var toss = $('pmTossBtn');
-    if (toss && P && P.TOSS_URL) toss.setAttribute('href', P.TOSS_URL);
+    // 리틀리 ₩2,900 판매 블럭(카드·간편결제) 링크를 구매 버튼에 연결
+    var buy = $('pmBuyBtn');
+    if (buy && P && P.LITTLY_URL) buy.setAttribute('href', P.LITTLY_URL);
 
     $('pmClose').addEventListener('click', closePremiumModal);
     $$('[data-pm-close]', modal).forEach(function (el) {
@@ -883,15 +883,15 @@
           '<h2 class="pm-title" id="pmTitle">🔒 2027 월별·재물·연애 심층 리포트</h2>' +
           '<p class="pm-sub">정미년(丁未) 한 해를 12개월로 나눠 읽고, 돈과 인연, 개운법까지 더합니다.</p>' +
         '</div>' +
-        '<span class="pm-price">₩2,000</span>' +
+        '<span class="pm-price">₩2,900</span>' +
       '</div>' +
       '<ul class="pm-list">' + items + '</ul>' +
       pmTeaserHTML(saju) +
       '<button type="button" class="pm-cta" id="pmOpen">' +
-        '<span>잠금 해제하기 · ₩2,000</span>' +
+        '<span>잠금 해제하기 · ₩2,900</span>' +
         '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</button>' +
-      '<p class="pm-note">토스 2,000원 송금 → 재미공 인스타 DM → 코드 입력, 세 단계면 열립니다</p>';
+      '<p class="pm-note">리틀리 카드·간편결제 ₩2,900 → 해제 코드 자동 발송 → 코드 입력, 세 단계면 열립니다</p>';
   }
 
   /* 잠금 카드의 궁금증 티저 — premium.js 가 실제 만세력 계산으로 만든 값만 쓴다.

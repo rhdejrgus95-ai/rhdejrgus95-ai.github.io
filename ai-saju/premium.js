@@ -1,5 +1,5 @@
 /* ============================================================
-   premium.js — 2027 심층 리포트 (₩2,000)
+   premium.js — 2027 심층 리포트 (₩2,900)
    - 잠금 해제 코드는 SHA-256 해시로만 보관 (평문 없음)
    - 만세력 엔진의 사주(일간·오행·십신·대운·세운)로 2027 정미년
      월별 흐름 · 재물 · 인연 · 개운법을 만든다.
@@ -22,14 +22,16 @@
     'bda4dd36fe7819891fe8e2bc0d27a9d548b29752ef248b74da4d900ecabed430',
     '6c399c93a57f7fd8db2df6e3985ba261e6c3dd57b77b48219fc85fb574d0827d',
     '93ac4f0bce69ad28023c44ced09155467f60cad768d8c014c188bcce216826ee',
-    '86a32ceb044a94dd20d202fcfcdeb851839773453a0180af7172d39b429b29ff'
+    '86a32ceb044a94dd20d202fcfcdeb851839773453a0180af7172d39b429b29ff',
+    /* 리틀리 ₩2,900 판매 블럭 자동발송 코드 (GONG2900) */
+    'cecb9a950ba00f333ff141f443383923a1440ff9c362dc5dbd78f71a182075a5'
   ];
 
   var STORE_KEY = 'saju.premium.2027';
 
-  /* 토스 송금 QR(assets/toss-2000-qr.jpg)에서 디코딩한 링크.
-     계좌번호는 화면 텍스트로 절대 찍지 않고, 이 링크의 href로만 쓴다. */
-  var TOSS_URL = 'supertoss://send?amount=2000&bank=%ED%86%A0%EC%8A%A4%EB%B1%85%ED%81%AC&accountNo=100156173735&origin=qr';
+  /* 재미공 리틀리(@jaemigong_magazine) ₩2,900 판매 블럭 — 카드·간편결제 자동결제,
+     결제 즉시 해제 코드 안내 PDF 자동 발송. */
+  var LITTLY_URL = 'https://litt.ly/jaemigong_magazine/sale/DLuzShd';
 
   /* ---------------- SHA-256 (의존성 없는 구현) ---------------- */
   var K256 = [
@@ -987,7 +989,8 @@
     unlock: unlock,
     lock: lock,
     sha256: sha256,
-    TOSS_URL: TOSS_URL,
+    LITTLY_URL: LITTLY_URL,
+    PRICE: '2,900',
     STORE_KEY: STORE_KEY
   };
 })(typeof window !== 'undefined' ? window : this);
