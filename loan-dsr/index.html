@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0D14">
+<meta name="color-scheme" content="dark">
+<title>머니픽 · 2026~2027 대출한도 · 대체소득 DSR 마스터</title>
+<meta name="description" content="직장인·프리랜서·사업자·무소득자까지. 소득 5가지 방식과 2026년 하반기 스트레스 DSR 3단계, 지역별 LTV·6·4·2억 상한을 넣어 예상 최대 주담대 한도를 3초에 계산합니다.">
+<meta property="og:title" content="머니픽 · 대출한도 · 대체소득 DSR 마스터">
+<meta property="og:description" content="내 소득으로 얼마까지 빌릴 수 있을까? 2026년 최신 규정 그대로 계산합니다.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="./style.css?v=20261216a">
+</head>
+<body>
+<div class="page-glow" aria-hidden="true"></div>
+
+<div class="app">
+
+  <header class="site-head">
+    <a class="brand" href="https://www.instagram.com/moneypick__k/" target="_blank" rel="noopener">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-name">MONEYPICK<em>대출픽</em></span>
+    </a>
+    <span class="head-tag" id="stdTag">2026.12 기준</span>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <p class="eyebrow">2026~2027 대출한도 · 스트레스 DSR</p>
+      <h1>내 소득으로<br><em>얼마까지</em> 빌릴 수 있을까</h1>
+      <p class="hero-sub">직장인·프리랜서·무소득자까지. 소득 인정 방식과 2026년 하반기 스트레스 DSR·LTV·6·4·2억 상한을 그대로 계산합니다.</p>
+      <ul class="hero-points">
+        <li><b>수도권 3.0%p</b> 지방 0.75%p</li>
+        <li><b>LTV</b> 40~80%</li>
+        <li><b>한도</b> 6·4·2억</li>
+      </ul>
+    </section>
+
+    <!-- ================= INPUT ================= -->
+    <section class="inputs" aria-label="대출 조건 입력">
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-no">01</span>
+          <h2>소득 유형 <span class="q">(어떤 서류로 소득을 인정받나요?)</span></h2>
+        </div>
+        <div class="chips type-chips" id="typeChips" role="group" aria-label="소득 유형">
+          <button type="button" data-type="employee" class="on">직장인 · 증빙</button>
+          <button type="button" data-type="freelancer">프리랜서·사업자 · 증빙</button>
+          <button type="button" data-type="health">건강보험료 · 인정</button>
+          <button type="button" data-type="pension">국민연금 · 인정</button>
+          <button type="button" data-type="card">카드사용액 · 신고</button>
+        </div>
+
+        <div class="type-block" id="blockDirect">
+          <div class="chips sm" id="annualChips" role="group" aria-label="연소득 빠른 선택">
+            <button type="button" data-v="3000">3,000만</button>
+            <button type="button" data-v="4500">4,500만</button>
+            <button type="button" data-v="6000" class="on">6,000만</button>
+            <button type="button" data-v="8000">8,000만</button>
+            <button type="button" data-v="10000">1억</button>
+            <button type="button" data-v="15000">1.5억</button>
+            <button type="button" data-v="20000">2억</button>
+          </div>
+          <div class="slider-row" style="margin-top:10px">
+            <input class="rng" type="range" id="annualRange" min="1000" max="30000" step="100" value="6000" aria-label="연소득">
+            <div class="value-box wide"><input id="annualValue" type="text" inputmode="numeric" autocomplete="off" value="6,000" aria-label="연소득 만원 단위"><span>만원</span></div>
+          </div>
+          <p class="field-hint" id="directHint">근로소득원천징수영수증 · 소득금액증명원 · 사업소득원천징수영수증 금액. <b>증빙소득은 상한 없이 전액</b> 인정됩니다.</p>
+        </div>
+
+        <div class="type-block" id="blockHealth" hidden>
+          <div class="chips sm" id="healthChips" role="group" aria-label="월 건강보험료 빠른 선택">
+            <button type="button" data-v="50000">5만</button>
+            <button type="button" data-v="80000">8만</button>
+            <button type="button" data-v="100000">10만</button>
+            <button type="button" data-v="120000" class="on">12만</button>
+            <button type="button" data-v="150000">15만</button>
+            <button type="button" data-v="200000">20만</button>
+          </div>
+          <div class="slider-row" style="margin-top:10px">
+            <input class="rng" type="range" id="healthRange" min="0" max="300000" step="1000" value="120000" aria-label="월 건강보험료 본인부담">
+            <div class="value-box wide"><input id="healthValue" type="text" inputmode="numeric" autocomplete="off" value="120,000" aria-label="월 건강보험료 원"><span>원</span></div>
+          </div>
+          <p class="field-hint">최근 3개월 평균 <b>본인부담 건강보험료</b>(장기요양 제외). 추정소득 = 보험료 ÷ 3.595% × 12 × 95%, <b>상한 5,000만원</b>.</p>
+        </div>
+
+        <div class="type-block" id="blockPension" hidden>
+          <div class="chips sm" id="pensionChips" role="group" aria-label="월 국민연금 빠른 선택">
+            <button type="button" data-v="100000">10만</button>
+            <button type="button" data-v="200000">20만</button>
+            <button type="button" data-v="250000" class="on">25만</button>
+            <button type="button" data-v="300000">30만</button>
+            <button type="button" data-v="400000">40만</button>
+          </div>
+          <div class="slider-row" style="margin-top:10px">
+            <input class="rng" type="range" id="pensionRange" min="0" max="500000" step="5000" value="250000" aria-label="월 국민연금 납부액">
+            <div class="value-box wide"><input id="pensionValue" type="text" inputmode="numeric" autocomplete="off" value="250,000" aria-label="월 국민연금 납부액 원"><span>원</span></div>
+          </div>
+          <div class="mini-row">
+            <span class="mini-label">납부 기준</span>
+            <div class="seg small" id="pensionKindSeg" role="group" aria-label="국민연금 납부액 기준">
+              <button type="button" data-v="full" class="on">지역·전액 (9.5%)</button>
+              <button type="button" data-v="self">직장 공제액 (4.75%)</button>
+            </div>
+          </div>
+          <p class="field-hint">월 납부액 ÷ 보험료율(전액 9.5% / 직장 본인부담 4.75%) × 12 × 95%, <b>상한 5,000만원</b>.</p>
+        </div>
+
+        <div class="type-block" id="blockCard" hidden>
+          <div class="chips sm" id="cardChips" role="group" aria-label="연간 카드 사용액 빠른 선택">
+            <button type="button" data-v="500">500만</button>
+            <button type="button" data-v="1000">1,000만</button>
+            <button type="button" data-v="1500" class="on">1,500만</button>
+            <button type="button" data-v="2000">2,000만</button>
+            <button type="button" data-v="3000">3,000만</button>
+          </div>
+          <div class="slider-row" style="margin-top:10px">
+            <input class="rng" type="range" id="cardRange" min="0" max="10000" step="50" value="1500" aria-label="연간 카드 사용액">
+            <div class="value-box"><input id="cardValue" type="text" inputmode="numeric" autocomplete="off" value="1,500" aria-label="연간 카드 사용액 만원 단위"><span>만원</span></div>
+          </div>
+          <div class="mini-row">
+            <span class="mini-label">카드 사용률</span>
+            <div class="value-box sm"><input id="cardRateValue" type="text" inputmode="decimal" autocomplete="off" value="45.5" aria-label="카드 사용률 퍼센트"><span>%</span></div>
+            <span class="mini-label" style="flex:1;text-align:right">기본 45.5% (은행별 상이)</span>
+          </div>
+          <p class="field-hint">최근 1년 <b>소득공제 대상</b> 신용·체크카드 사용액 ÷ 사용률 × 90%, <b>상한 5,000만원</b>. 배우자 카드 합산 가능(각 2,400만 미만 등 은행 심사).</p>
+        </div>
+
+        <p class="field-hint" id="incomeEst"></p>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-no">02</span>
+          <h2>지역 <span class="q">(살 집·담보 위치)</span></h2>
+        </div>
+        <div class="seg" id="regionSeg" role="group" aria-label="지역">
+          <button type="button" data-v="metro_reg" class="on">수도권 규제지역</button>
+          <button type="button" data-v="metro_free">수도권 비규제</button>
+          <button type="button" data-v="local">비수도권(지방)</button>
+        </div>
+        <p class="field-hint" id="regionHint"></p>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-no">03</span>
+          <h2>주택 보유 · 집값</h2>
+        </div>
+        <div class="chips" id="houseChips" role="group" aria-label="주택 보유 형태">
+          <button type="button" data-v="none" class="on">무주택</button>
+          <button type="button" data-v="first">생애최초</button>
+          <button type="button" data-v="one_dispose">1주택 처분조건부</button>
+          <button type="button" data-v="one_keep">1주택 유지</button>
+          <button type="button" data-v="multi">다주택(2+)</button>
+        </div>
+        <div class="mini-row" style="margin-top:12px">
+          <span class="mini-label">집값(시가)</span>
+          <input class="rng" type="range" id="priceRange" min="10000" max="400000" step="1000" value="80000" aria-label="집값 시가">
+          <div class="value-box"><input id="priceValue" type="text" inputmode="numeric" autocomplete="off" value="80,000" aria-label="집값 만원 단위"><span>만원</span></div>
+        </div>
+        <p class="field-hint" id="houseHint"></p>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-no">04</span>
+          <h2>대출 조건</h2>
+        </div>
+        <div class="mini-row">
+          <span class="mini-label">희망 금리</span>
+          <input class="rng" type="range" id="rateRange" min="2.5" max="8" step="0.05" value="4.5" aria-label="희망 금리 연">
+          <div class="value-box sm"><input id="rateValue" type="text" inputmode="decimal" autocomplete="off" value="4.5" aria-label="희망 금리 연 퍼센트"><span>%</span></div>
+        </div>
+        <div class="chips sm" id="rateChips" role="group" aria-label="요즘 금리 빠른 선택" style="margin-top:8px">
+          <button type="button" data-v="4.0">4.0%</button>
+          <button type="button" data-v="4.5" class="on">4.5%</button>
+          <button type="button" data-v="5.0">5.0%</button>
+          <button type="button" data-v="5.5">5.5%</button>
+          <button type="button" data-v="6.0">6.0%</button>
+        </div>
+        <div class="mini-row">
+          <span class="mini-label">만기</span>
+          <div class="chips sm" id="termChips" role="group" aria-label="만기">
+            <button type="button" data-v="20">20년</button>
+            <button type="button" data-v="30" class="on">30년</button>
+            <button type="button" data-v="40">40년</button>
+          </div>
+        </div>
+        <div class="mini-row" style="align-items:flex-start">
+          <span class="mini-label" style="padding-top:8px">금리 유형</span>
+          <div class="seg small" id="rateTypeSeg" role="group" aria-label="금리 유형">
+            <button type="button" data-v="var" class="on">변동형</button>
+            <button type="button" data-v="mixed">혼합형(고정 후 변동)</button>
+            <button type="button" data-v="cycle">주기형</button>
+          </div>
+        </div>
+        <div class="mini-row" id="fixedRow" hidden>
+          <span class="mini-label" id="fixedLabel">고정 기간</span>
+          <input class="rng" type="range" id="fixedRange" min="5" max="30" step="1" value="5" aria-label="고정 기간 또는 금리변동 주기">
+          <div class="value-box sm"><span id="fixedValue" style="color:var(--gold-hi);font-size:14px;font-weight:800;width:54px;text-align:right">5년</span></div>
+        </div>
+        <div class="mini-row" style="align-items:flex-start">
+          <span class="mini-label" style="padding-top:8px">금융권</span>
+          <div class="seg small" id="lenderSeg" role="group" aria-label="금융권">
+            <button type="button" data-v="bank" class="on">1금융 은행 · DSR 40%</button>
+            <button type="button" data-v="nonbank">2금융 · DSR 50%</button>
+          </div>
+        </div>
+        <p class="field-hint" id="stressHint"></p>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-no">05</span>
+          <h2>기존 대출 <span class="q">(있으면 입력 · 없으면 0)</span></h2>
+        </div>
+        <div class="debt-grid">
+          <div class="debt-head"><span>종류</span><span>잔액(만원)</span><span>금리(%)</span></div>
+          <div class="debt-row">
+            <span class="dl">신용대출</span>
+            <input id="creditBal" type="text" inputmode="numeric" autocomplete="off" value="0" aria-label="신용대출 잔액 만원">
+            <input id="creditRate" type="text" inputmode="decimal" autocomplete="off" value="0" aria-label="신용대출 금리">
+          </div>
+          <div class="debt-row">
+            <span class="dl">전세대출</span>
+            <input id="jeonseBal" type="text" inputmode="numeric" autocomplete="off" value="0" aria-label="전세대출 잔액 만원">
+            <input id="jeonseRate" type="text" inputmode="decimal" autocomplete="off" value="0" aria-label="전세대출 금리">
+          </div>
+          <div class="debt-head three" style="margin-top:2px"><span>주담대</span><span>잔액(만원)</span><span>금리(%)</span><span>남은 만기(년)</span></div>
+          <div class="debt-row three">
+            <span class="dl">기존 주담대</span>
+            <input id="mortgageBal" type="text" inputmode="numeric" autocomplete="off" value="0" aria-label="기존 주담대 잔액 만원">
+            <input id="mortgageRate" type="text" inputmode="decimal" autocomplete="off" value="0" aria-label="기존 주담대 금리">
+            <input id="mortgageRemain" type="text" inputmode="numeric" autocomplete="off" value="30" aria-label="기존 주담대 남은 만기 년">
+          </div>
+        </div>
+        <p class="field-hint">신용대출은 <b>원금 5년 분할 + 이자</b>로, 전세대출은 유주택자의 수도권·규제지역 대출만 <b>이자상환분</b>을 DSR에 반영합니다. 신용대출 잔액이 <b>1억원을 넘으면 스트레스 1.5%p</b>가 붙습니다.</p>
+      </div>
+
+    </section>
+
+    <!-- ================= RESULT ================= -->
+    <section class="result" id="result" aria-label="계산 결과">
+
+      <div class="score-card">
+        <p class="score-eyebrow">예상 최대 주담대 한도</p>
+        <p class="score" id="finalLimit" aria-live="polite">0원</p>
+        <p class="score-sub" id="bindingLine"></p>
+        <div class="score-bar" aria-hidden="true"><i id="scoreBar"></i></div>
+        <div class="score-split">
+          <div><span>총대출 한도 (기존 주담대·신용 포함)</span><b id="totalLimit">0원</b></div>
+          <div><span>월 원리금 (신규 주담대)</span><b id="newMonthly">0원</b></div>
+        </div>
+        <p class="score-note" id="scoreNote"></p>
+      </div>
+
+      <h2 class="sec-title">한도를 가른 기준</h2>
+      <div class="limits" id="limits"></div>
+
+      <div class="stat-grid">
+        <div class="stat"><span>예상 인정 연소득</span><b id="statIncome">0원</b><small id="statIncomeSub"></small></div>
+        <div class="stat"><span>적용 스트레스 가산</span><b id="statStress">+0.00%p</b><small id="statStressSub"></small></div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="gauge-head"><span>한도 끝까지 쓴다면 · DSR</span><b id="statDsr">0%</b></div>
+        <div class="gauge"><i id="dsrGauge"></i><em id="dsrCapMark"></em></div>
+        <div class="gauge-foot"><span>0%</span><span id="dsrCapLabel">은행권 상한 40%</span></div>
+      </div>
+
+      <div class="notice" id="notice"></div>
+
+      <!-- 잠긴 심층 리포트 -->
+      <div class="report-teaser" id="reportTeaser">
+        <div class="teaser-blur" aria-hidden="true">
+          <div class="tb-row"><span>①</span><b>건보료 인정소득 vs 카드 신고소득 최적 비교</b><i>+0만원</i></div>
+          <div class="tb-row"><span>②</span><b>금리 +1.0%p 스트레스 테스트</b><i>월 +0만원</i></div>
+          <div class="tb-row"><span>②</span><b>2027 다주택자 만기연장·고위험 주담대 RW</b><i>진단</i></div>
+          <div class="tb-row"><span>③</span><b>은행 창구 제출 전 체크리스트 · 서류 준비표</b><i>12항목</i></div>
+        </div>
+        <div class="teaser-veil">
+          <span class="ic-lock big" aria-hidden="true"></span>
+          <p class="teaser-title">내 조건으로 계산한 <b>심층 리포트 3종</b></p>
+          <p class="teaser-sub">소득 최적 비교 · 금리 충격 테스트 · 창구 제출 체크리스트</p>
+          <button type="button" class="btn btn-gold btn-md" id="openPayTop">심층 리포트 열기 · ₩14,900</button>
+        </div>
+      </div>
+
+      <!-- 잠금 해제된 리포트 -->
+      <section class="report" id="report" hidden></section>
+
+      <p class="disclaimer">
+        표시 금액은 2026년 12월 16일 기준 공개된 금융위원회 행정지도·은행업감독규정을 토대로 한 참고용 추정치입니다. 실제 한도·금리는 금융회사 심사(소득 인정 범위, 신용점수, 방공제, 상품 조건)에 따라 달라집니다. 금융 자문이 아닙니다.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <span>머니픽 · 2026.12.16 기준 계산</span>
+    <a href="../" rel="noopener">다른 계산기</a>
+  </footer>
+</div>
+
+<!-- sticky cta -->
+<div class="sticky-cta" id="stickyCta" hidden>
+  <div class="sc-inner">
+    <div class="sc-left">
+      <span>내 조건 심층 리포트</span>
+      <b id="stickyAmount">최대 0원</b>
+    </div>
+    <button type="button" class="btn btn-gold" id="openPay">잠금 해제 ₩14,900</button>
+  </div>
+</div>
+
+<!-- 결제 · 잠금 해제 모달 -->
+<div class="pm-modal" id="payModal" hidden>
+  <div class="pm-backdrop" data-pm-close></div>
+  <div class="pm-sheet" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="pm-head">
+      <div>
+        <p class="pm-kicker">DSR PRO REPORT · 2026~2027</p>
+        <h2 class="pm-title" id="pmTitle">대출한도 심층 리포트 3종</h2>
+      </div>
+      <button type="button" class="pm-close" id="pmClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="pm-body">
+      <p class="pm-lead">아래 <b>3가지</b>가 이 브라우저에서 바로 열립니다. 리틀리 <b>₩14,900</b> 또는 크몽 <b>₩24,000</b> 결제 후 코드 한 번.</p>
+
+      <div class="pm-includes">
+        <span>① 건보료 vs 카드액 최적 비교</span>
+        <span>② 다주택자 연장·금리 +1.0%p 충격</span>
+        <span>③ 창구 제출 체크리스트·서류표</span>
+      </div>
+
+      <section class="pm-step">
+        <div class="pm-step-head"><span class="pm-step-no">STEP 1</span><h3>판매 페이지에서 결제</h3></div>
+        <p class="pm-step-desc">리틀리 <b>₩14,900</b> · 크몽 <b>₩24,000</b>(PDF 가이드 26페이지 포함). 결제 화면은 준비 중이며, 아래 버튼에 판매 링크가 연결됩니다.</p>
+        <div class="pm-buy">
+          <a class="littly soon" id="pmLittly" href="#" rel="nofollow noopener">리틀리 ₩14,900<small>웹앱 리포트 + PDF</small></a>
+          <a class="kreit soon" id="pmKreit" href="#" rel="nofollow noopener">크몽 ₩24,000<small>PSD 가이드 + 코드</small></a>
+        </div>
+        <p class="pm-mini" id="pmBuyNote">판매 링크 준비 중입니다. 문의는 인스타그램 <b>@moneypick__k</b> DM으로 주세요.</p>
+      </section>
+
+      <section class="pm-step">
+        <div class="pm-step-head"><span class="pm-step-no">STEP 2</span><h3>코드 받기</h3></div>
+        <p class="pm-step-desc">결제 후 <b>@moneypick__k</b> DM으로 <b>주문번호</b>를 보내 주세요. 확인되는 대로 잠금 해제 코드를 보내 드립니다. PDF 가이드 첫 페이지에도 코드가 있습니다.</p>
+        <a class="btn btn-ghost btn-md" href="https://ig.me/m/moneypick__k" target="_blank" rel="noopener" style="width:100%">@moneypick__k DM 보내기</a>
+      </section>
+
+      <section class="pm-step">
+        <div class="pm-step-head"><span class="pm-step-no">STEP 3</span><h3>잠금 해제</h3></div>
+        <p class="pm-step-desc">받은 코드를 그대로 입력해 주세요. 한 번 열면 이 브라우저에서는 계속 열려 있습니다.</p>
+        <form class="pm-code-form" id="pmCodeForm" novalidate>
+          <input class="pm-code-input" id="pmCodeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LOAN2026" aria-label="잠금 해제 코드">
+          <button type="submit" class="pm-code-btn" id="pmCodeBtn">잠금 해제</button>
+        </form>
+        <p class="pm-error" id="pmError" role="alert" hidden></p>
+      </section>
+
+      <p class="pm-foot-note">코드는 1인 1회 사용을 원칙으로 합니다. 단순 정보 제공 상품으로 청약철회가 제한될 수 있습니다.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./calc.js?v=20261216a"></script>
+<script src="./report.js?v=20261216a"></script>
+<script src="./app.js?v=20261216a"></script>
+</body>
+</html>
