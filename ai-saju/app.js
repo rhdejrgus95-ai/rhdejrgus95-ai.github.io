@@ -44,6 +44,7 @@
     bindActions();
     bindOverview();
     bindPremium();
+    applyUrlCode();
     updateDays();
     $('leapWrap').hidden = true;
   }
@@ -764,6 +765,46 @@
     $('pmCodeInput').addEventListener('input', function () {
       $('pmError').hidden = true;
     });
+  }
+
+  /* ---------------- URL ?code=... 자동 해제 ----------------
+     리틀리 결제 완료 메시지에 넣는 원클릭 링크용.
+     예) https://rhdejrgus95-ai.github.io/ai-saju/?code=GONG2900
+     해제 후 주소창에서는 code 쿼리를 지워, 링크를 다시 복사·공유해도 코드가 따라가지 않게 한다. */
+  function applyUrlCode() {
+    var search = window.location.search || '';
+    var m = /[?&]code=([^&#]*)/.exec(search);
+    if (!m) return;
+
+    var raw = m[1];
+    try { raw = decodeURIComponent(raw); } catch (e) {}
+
+    var ok = false;
+    try { ok = !!(P && P.checkCode(raw)); } catch (e) { ok = false; }
+
+    if (ok) {
+      var wasUnlocked = P.isUnlocked();
+      if (!wasUnlocked) P.unlock();
+      if (state.saju) renderPremium(state.saju);
+      if (!wasUnlocked) toast('잠금을 해제했습니다 — 2027 심층 리포트가 열렸습니다');
+    }
+    stripCodeParam();
+  }
+
+  /* 주소창에서 code 파라미터만 제거 (다른 파라미터·해시는 그대로) */
+  function stripCodeParam() {
+    try {
+      var loc = window.location;
+      var qs = (loc.search || '').replace(/^\?/, '');
+      if (!qs) return;
+      var kept = qs.split('&').filter(function (part) {
+        return part && !/^code=/i.test(part);
+      });
+      var url = loc.pathname + (kept.length ? '?' + kept.join('&') : '') + (loc.hash || '');
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', url);
+      }
+    } catch (e) {}
   }
 
   function openPremiumModal() {
