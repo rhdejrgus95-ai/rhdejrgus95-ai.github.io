@@ -114,7 +114,7 @@
   }
 
   /* ---------------- ?code= 원클릭 해제 ----------------
-     판매 메시지 링크 예) https://rhdejrgus95-ai.github.io/dividend/?code=DIV-2026-RGF6-UWSP
+     판매 메시지 링크 예) https://rhdejrgus95-ai.github.io/dividend/?code=DIV-2026-XXXX-XXXX
      주소의 코드는 해제 직후 지운다(새로고침·공유 시 코드가 남지 않도록). */
   function codeFromSearch(search) {
     var m = /[?&]code=([^&#]*)/.exec(String(search || ''));

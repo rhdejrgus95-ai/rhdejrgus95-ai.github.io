@@ -239,11 +239,11 @@
   /* ============================================================
      4-1) ?code= 원클릭 해제 — 주소에서 코드 추출
      ============================================================ */
-  eq('URL 코드 추출', R.codeFromSearch('?code=DIV-2026-RGF6-UWSP'), 'DIV-2026-RGF6-UWSP');
+  eq('URL 코드 추출', R.codeFromSearch('?code=DIV-2026-XXXX-YYYY'), 'DIV-2026-XXXX-YYYY');
   eq('URL 코드 없음', R.codeFromSearch(''), '');
   eq('URL 코드 없음(null)', R.codeFromSearch(null), '');
-  eq('URL 다른 파라미터 혼재', R.codeFromSearch('?utm=ig&code=DIV-2026-7TW7-X9KD&x=1'), 'DIV-2026-7TW7-X9KD');
-  eq('URL 인코딩 코드', R.codeFromSearch('?code=DIV%2D2026%2DRGF6%2DUWSP'), 'DIV-2026-RGF6-UWSP');
+  eq('URL 다른 파라미터 혼재', R.codeFromSearch('?utm=ig&code=DIV-2026-XXXX-YYYY&x=1'), 'DIV-2026-XXXX-YYYY');
+  eq('URL 인코딩 코드', R.codeFromSearch('?code=DIV%2D2026%2DXXXX%2DYYYY'), 'DIV-2026-XXXX-YYYY');
   eq('URL 코드로 바로 해제 가능', R.checkCode(R.codeFromSearch('?code=' + CODES[2].code)), true);
 
   /* ============================================================

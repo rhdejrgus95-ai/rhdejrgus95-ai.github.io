@@ -15,7 +15,7 @@ const scripts = ['calc_div.js', 'report_div.js', 'presets_div.js', 'app_div.js']
 // index.html 안의 인라인 앱 스크립트는 그대로 살려서 평가한다
 const inline = (/<script>([\s\S]*)<\/script>\s*<\/body>/.exec(htmlSrc) || [])[1] || '';
 
-const CODE_OK = 'DIV-2026-RGF6-UWSP';   // 테스트 사용 코드(work/dividend_diag_codes.json #1)
+const CODE_OK = process.env.DIV_CODE || '';   // 실제 코드는 공개 파일에 쓰지 않는다(환경변수로 주입)
 
 async function boot(search) {
   const dom = new JSDOM(html, {
@@ -44,6 +44,11 @@ let pass = 0, fail = 0;
 const t = (name, cond, extra) => { if (cond) pass++; else { fail++; console.log('FAIL ' + name, extra === undefined ? '' : extra); } };
 
 (async () => {
+  if (!CODE_OK) {
+    console.log('DIV_CODE 환경변수가 필요합니다 — 실제 코드 없이 잠금 해제 경로는 검증할 수 없습니다.');
+    process.exit(2);
+  }
+
   /* ============ A. 무료 상태 = 핵심 결과만 ============ */
   const a = await boot('');
   t('A 초기 잠금', a.w.DivReport.isUnlocked() === false);

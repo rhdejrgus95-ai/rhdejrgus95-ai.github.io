@@ -12,7 +12,7 @@ const read = f => fs.readFileSync(path.join(DIR, f), 'utf8');
 const html = read('index.html').replace(/<script[^>]*src=[^>]*><\/script>/g, '');
 const scripts = ['calc.js', 'report.js', 'app.js'].map(read);
 
-const CODE_OK = 'TAX-2026-BVKG-LN38';   // 테스트 사용 코드(work/tax_diag_codes.json #1)
+const CODE_OK = process.env.TAX_CODE || '';   // 실제 코드는 공개 파일에 쓰지 않는다(환경변수로 주입)
 
 async function boot(search) {
   const dom = new JSDOM(html, {
@@ -39,6 +39,11 @@ let pass = 0, fail = 0;
 const t = (name, cond, extra) => { if (cond) pass++; else { fail++; console.log('FAIL ' + name, extra === undefined ? '' : extra); } };
 
 (async () => {
+  if (!CODE_OK) {
+    console.log('TAX_CODE 환경변수가 필요합니다 — 실제 코드 없이 잠금 해제 경로는 검증할 수 없습니다.');
+    process.exit(2);
+  }
+
   /* ============ A. 무료 상태 = 잠금 ============ */
   const a = await boot('');
   t('A 초기 잠금', a.w.TaxReport.isUnlocked() === false);
