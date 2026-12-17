@@ -9,6 +9,7 @@
   var C = globalThis.DivCalc;
   var R = globalThis.DivReport;
   var CODES = globalThis.__CODES || [];
+  var RETIRED = globalThis.__RETIRED || [];   // 폐기(노출·판매 금지) 코드 — 로컬 러너가 주입
 
   var results = [];
   function ok(name, cond, detail) {
@@ -202,8 +203,8 @@
   /* ============================================================
      4) 해제 코드 검증
      ============================================================ */
-  ok('코드 목록 12개 로드', CODES.length === 12, CODES.length);
-  eq('해시 12개', R.CODE_HASHES.length, 12);
+  ok('코드 목록 로드', CODES.length > 0, CODES.length);
+  eq('해시 개수 = 판매 코드 수', R.CODE_HASHES.length, CODES.length);
 
   var uniq = {}, dupe = false;
   R.CODE_HASHES.forEach(function (h) {
@@ -211,7 +212,7 @@
     uniq[h] = 1;
     if (!/^[0-9a-f]{64}$/.test(h)) dupe = true;
   });
-  eq('해시 12개 모두 64자 hex·중복 없음', dupe, false);
+  eq('해시 모두 64자 hex·중복 없음', dupe, false);
 
   CODES.forEach(function (c) {
     eq('발급 코드 #' + c.no + ' 해시 일치', R.sha256(c.norm), c.sha256);
@@ -224,6 +225,16 @@
   eq('빈 값 거부', R.checkCode(''), false);
   eq('평문 코드는 페이지 소스에 없음',
     R.CODE_HASHES.indexOf(CODES[0].code) === -1, true);
+
+  /* 폐기 코드는 실제로 거부되는가 (노출된 테스트·검증용 코드) */
+  if (RETIRED.length) {
+    RETIRED.forEach(function (c) {
+      eq('폐기 코드 #' + c.no + ' 거부', R.checkCode(c.code), false);
+      eq('폐기 코드 #' + c.no + ' 해시 미등재', R.CODE_HASHES.indexOf(c.sha256), -1);
+    });
+  } else {
+    console.log('  (폐기 코드 미주입 — 거부 검증 생략)');
+  }
 
   eq('초기 잠금 상태', R.isUnlocked(), false);
   R.unlock();

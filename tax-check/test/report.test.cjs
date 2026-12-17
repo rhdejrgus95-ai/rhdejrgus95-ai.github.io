@@ -48,6 +48,16 @@ if (SAMPLE) {
 } else {
   console.log('  (TAX_CODE 미설정 — 실코드 검증 생략)');
 }
+
+// 폐기 코드 거부 — 로컬 러너가 환경변수 TAX_RETIRED(JSON 배열)로 주입, 공개 파일엔 코드·해시 없음
+let RETIRED = [];
+try { RETIRED = JSON.parse(process.env.TAX_RETIRED || '[]'); } catch (e) { RETIRED = []; }
+if (RETIRED.length) {
+  RETIRED.forEach(c => ok('폐기 코드 #' + c.no + ' 거부', R.checkCode(c.code) === false,
+    R.checkCode(c.code)));
+} else {
+  console.log('  (TAX_RETIRED 미설정 — 폐기 코드 거부 검증 생략)');
+}
 ok('가짜 코드 거부', R.checkCode('TAX-2026-AAAA-AAAA') === false);
 ok('짧은 코드 거부', R.checkCode('TAX') === false);
 ok('마스터 코드 없음', R.checkCode('TAX-MASTER-2026') === false);
