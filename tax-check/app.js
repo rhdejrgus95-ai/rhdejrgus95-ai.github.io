@@ -299,13 +299,18 @@
   }
 
   /* 블록을 화면 가운데로 — 카드가 화면보다 길면 위쪽에 붙여 결제 버튼까지 보이게 한다 */
-  function scrollToBlock(el) {
+  function scrollToBlock(el, mustShow) {
     var vh = window.innerHeight || 0;
+    var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
     var rect = el.getBoundingClientRect();
-    var top = rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0);
-    // 블록이 한 화면에 들어오면 가운데, 길면 위쪽에 붙여 결제 버튼까지 보이게 한다
-    var pad = (vh && rect.height > vh - 28) ? 14 : Math.max(14, (vh - rect.height) / 2);
-    var y = Math.max(0, Math.round(top - pad));
+    var top = rect.top + sy;
+    var y = (vh && rect.height > vh - 28) ? top - 14 : top - Math.max(14, (vh - rect.height) / 2);
+    /* 결제 버튼이 화면 밖으로 밀렸으면 버튼이 보이는 만큼 더 내린다 (작은 화면) */
+    if (mustShow && vh) {
+      var mBottom = mustShow.getBoundingClientRect().bottom + sy;
+      if (mBottom > y + vh - 16) y = mBottom - (vh - 16);
+    }
+    y = Math.max(0, Math.round(y));
     try { window.scrollTo({ top: y, behavior: 'smooth' }); }
     catch (e) { window.scrollTo(0, y); }
   }
@@ -323,7 +328,7 @@
     var card = payCard();
     if (!card) return false;
 
-    scrollToBlock(card);
+    scrollToBlock(card, $('openPayTop'));
     flashCard(card);
 
     if (focusBtn) {
