@@ -36,6 +36,61 @@
   };
   var lastResult = null;
 
+  /* ---------------- 무료 / PRO 잠금 경계 ----------------
+     무료 : 증빙소득(직장인·프리랜서·사업자) + 무주택·생애최초·처분조건부 기본 한도
+     PRO  : 대체소득 3종(건보·연금·카드) 계산 · 유주택(1주택 유지·다주택) 2027 시뮬레이션 · 심층 리포트 3종
+     해제 : ?code=LOAN2026 / ?code=DSRPRO26 또는 잠금 카드·모달의 코드 입력 */
+  var PRO_INCOME = { health: 1, pension: 1, card: 1 };
+  var PRO_HOUSE = { one_keep: 1, multi: 1 };
+  var GATE_COPY = {
+    income: {
+      title: '대체소득 3종은 PRO에서 계산됩니다',
+      sub: '건강보험료·국민연금·카드 사용액으로 인정소득과 주담대 한도를 계산하는 구간입니다. 입력한 값은 그대로 두고 코드만 넣으면 바로 계산됩니다.',
+      lead: '<b>대체소득 3종</b> 건보료·국민연금·카드로 인정소득·한도 계산'
+    },
+    house: {
+      title: '유주택자 2027 시뮬레이션은 PRO입니다',
+      sub: '1주택 유지·다주택(2+)의 2027 만기연장 제한·고위험 주담대 위험가중치와 적용 LTV·한도를 계산하는 구간입니다.',
+      lead: '<b>유주택 시뮬레이션</b> 1주택 유지·다주택 2027 규제·만기연장'
+    }
+  };
+
+  // 현재 선택이 잠금 구간이면 그 이유('income' | 'house'), 아니면 null
+  // 대체소득과 유주택을 둘 다 고른 경우엔 마지막에 고른 쪽 안내를 보여 준다
+  var lastGateKey = null;
+  var lastPick = null;
+  function gateFor() {
+    if (R.isUnlocked()) return null;
+    var inc = !!PRO_INCOME[state.incomeType];
+    var hou = !!PRO_HOUSE[state.house];
+    if (inc && hou) return lastPick === 'house' ? 'house' : 'income';
+    if (inc) return 'income';
+    if (hou) return 'house';
+    return null;
+  }
+  function paintGate(key) {
+    var card = $('gateCard');
+    if (!card) return;
+    var c = GATE_COPY[key] || GATE_COPY.income;
+    $('gateTitle').textContent = c.title;
+    $('gateSub').textContent = c.sub;
+    $('gateList').innerHTML = '<li>' + c.lead + '</li>'
+      + '<li><b>심층 리포트 3종</b> 대체소득 최적 비교 · 금리 +1.0%p 충격 · 창구 서류표</li>'
+      + '<li><b>해제 후</b> 입력한 조건 그대로 모든 기능이 100% 계산됩니다</li>';
+    $('gateError').hidden = true;
+    card.hidden = false;
+    $('resultBody').hidden = true;
+    $('reportTeaser').hidden = true;
+    $('report').hidden = true;
+  }
+  function clearGate() {
+    var card = $('gateCard');
+    if (card) card.hidden = true;
+    $('resultBody').hidden = false;
+    $('incomeEst').hidden = false;
+    $('houseHint').hidden = false;
+  }
+
   /* ---------------- 라디오/칩 그룹 ---------------- */
   function bindChips(wrapId, attr, onPick) {
     var wrap = $(wrapId);
@@ -130,7 +185,7 @@
 
   function bindAll() {
     // 소득 유형
-    bindChips('typeChips', 'data-type', function (v) { state.incomeType = v; updateTypeBlocks(); });
+    bindChips('typeChips', 'data-type', function (v) { state.incomeType = v; lastPick = 'income'; updateTypeBlocks(); });
 
     // 연소득 (만원)
     bindRange('annualRange', 'annualValue', {
@@ -187,7 +242,7 @@
     // 지역
     bindChips('regionSeg', 'data-v', function (v) { state.region = v; });
     // 주택
-    bindChips('houseChips', 'data-v', function (v) { state.house = v; });
+    bindChips('houseChips', 'data-v', function (v) { state.house = v; lastPick = 'house'; });
     bindRange('priceRange', 'priceValue', {
       key: 'price', min: 10000, max: 400000,
       set: function (v) { state.price = v * MAN; },
@@ -267,10 +322,28 @@
   function render() {
     var r = L.compute(state);
     lastResult = r;
+    var gate = gateFor();
 
     // 금리 유형 고정기간 행 표시
     $('fixedRow').hidden = r.rateType === 'var';
     $('fixedLabel').textContent = r.rateType === 'cycle' ? '변동 주기' : '고정 기간';
+
+    // 잠금 구간: 개인화된 계산 결과(금액·DSR·LTV)를 그리지 않고 잠금 카드만 보여 준다
+    if (gate) {
+      if (gate === 'income') { $('incomeEst').hidden = true; $('incomeEst').textContent = ''; }
+      if (gate === 'house') $('houseHint').hidden = true;
+      paintGate(gate);
+      if (gate !== lastGateKey) {   // 잠금 구간에 들어온 순간에만 안내
+        lastGateKey = gate;
+        var card = $('gateCard');
+        try { if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
+        toast('PRO 잠금 구간입니다 · 코드를 입력하면 바로 계산됩니다');
+      }
+      updateSticky();
+      return;
+    }
+    lastGateKey = null;
+    clearGate();
 
     // 인정 연소득 미리보기
     $('incomeEst').innerHTML = '예상 인정 연소득 <b>' + R.fmtEok(r.incomeWon) + '</b> · ' + R.esc(r.income.label)
@@ -379,6 +452,12 @@
   function updateSticky() {
     var el = $('stickyCta'), res = $('result');
     if (!el || !res) return;
+    var gate = gateFor();
+    var amt = $('stickyAmount');
+    if (amt) {
+      amt.textContent = gate ? 'PRO 잠금 구간'
+        : (lastResult && lastResult.finalLimit > 0 ? '최대 ' + R.fmtEokShort(lastResult.finalLimit) : '심층 리포트 3종');
+    }
     var show = !R.isUnlocked() && window.scrollY > 40 && window.scrollY > res.offsetTop - 260;
     el.hidden = !show;
   }
@@ -417,8 +496,38 @@
     R.unlock();
     err.hidden = true;
     closeModal();
+    render();
     paintReport(true);
-    toast('잠금이 해제되었습니다');
+    toast('잠금이 해제되었습니다 · 전체 기능이 열렸습니다');
+  }
+
+  /* ---------------- 잠금 카드 (PRO 구간) ---------------- */
+  function submitGateCode() {
+    var input = $('gateCodeInput'), err = $('gateError');
+    var raw = input.value;
+    if (!raw || R.normCode(raw).length < 6) {
+      err.textContent = '코드를 다시 확인해 주세요. (예: LOAN2026)';
+      err.hidden = false;
+      return;
+    }
+    if (!R.checkCode(raw)) {
+      err.textContent = '코드가 맞지 않습니다. DM으로 받은 코드를 그대로 입력해 주세요.';
+      err.hidden = false;
+      input.select();
+      return;
+    }
+    R.unlock();
+    err.hidden = true;
+    input.value = '';
+    render();
+    toast('잠금이 해제되었습니다 · 전체 기능이 열렸습니다');
+  }
+  function gateBack() {
+    if (PRO_INCOME[state.incomeType]) { state.incomeType = 'employee'; setChips('typeChips', 'data-type', 'employee'); }
+    if (PRO_HOUSE[state.house]) { state.house = 'none'; setChips('houseChips', 'data-v', 'none'); }
+    updateTypeBlocks();
+    render();
+    toast('무료 기본 계산으로 돌아왔습니다');
   }
 
   /* ---------------- 토스트 ---------------- */
@@ -458,6 +567,12 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('payModal').hidden) closeModal(); });
     $('pmCodeForm').addEventListener('submit', function (ev) { ev.preventDefault(); submitCode(); });
     $('pmCodeInput').addEventListener('input', function () { $('pmError').hidden = true; });
+
+    // 잠금 카드 (PRO 구간)
+    $('gateCodeForm').addEventListener('submit', function (ev) { ev.preventDefault(); submitGateCode(); });
+    $('gateCodeInput').addEventListener('input', function () { $('gateError').hidden = true; });
+    $('gatePayBtn').addEventListener('click', openModal);
+    $('gateBackBtn').addEventListener('click', gateBack);
 
     window.addEventListener('scroll', updateSticky, { passive: true });
     window.addEventListener('resize', updateSticky);

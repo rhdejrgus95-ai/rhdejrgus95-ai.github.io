@@ -10,7 +10,7 @@
 <meta property="og:title" content="머니픽 · 대출한도 · 대체소득 DSR 마스터">
 <meta property="og:description" content="내 소득으로 얼마까지 빌릴 수 있을까? 2026년 최신 규정 그대로 계산합니다.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="./style.css?v=20261216a">
+<link rel="stylesheet" href="./style.css?v=20261217a">
 </head>
 <body>
 <div class="page-glow" aria-hidden="true"></div>
@@ -49,10 +49,11 @@
         <div class="chips type-chips" id="typeChips" role="group" aria-label="소득 유형">
           <button type="button" data-type="employee" class="on">직장인 · 증빙</button>
           <button type="button" data-type="freelancer">프리랜서·사업자 · 증빙</button>
-          <button type="button" data-type="health">건강보험료 · 인정</button>
-          <button type="button" data-type="pension">국민연금 · 인정</button>
-          <button type="button" data-type="card">카드사용액 · 신고</button>
+          <button type="button" data-type="health">건강보험료 · 인정<span class="pro-tag" aria-label="유료">PRO</span></button>
+          <button type="button" data-type="pension">국민연금 · 인정<span class="pro-tag" aria-label="유료">PRO</span></button>
+          <button type="button" data-type="card">카드사용액 · 신고<span class="pro-tag" aria-label="유료">PRO</span></button>
         </div>
+        <p class="free-note" id="freeNote"><b>무료</b> 증빙소득 기준 기본 한도 · <b>PRO</b> 대체소득 3종 · 유주택 시뮬레이션 · 심층 리포트</p>
 
         <div class="type-block" id="blockDirect">
           <div class="chips sm" id="annualChips" role="group" aria-label="연소득 빠른 선택">
@@ -154,8 +155,8 @@
           <button type="button" data-v="none" class="on">무주택</button>
           <button type="button" data-v="first">생애최초</button>
           <button type="button" data-v="one_dispose">1주택 처분조건부</button>
-          <button type="button" data-v="one_keep">1주택 유지</button>
-          <button type="button" data-v="multi">다주택(2+)</button>
+          <button type="button" data-v="one_keep">1주택 유지<span class="pro-tag" aria-label="유료">PRO</span></button>
+          <button type="button" data-v="multi">다주택(2+)<span class="pro-tag" aria-label="유료">PRO</span></button>
         </div>
         <div class="mini-row" style="margin-top:12px">
           <span class="mini-label">집값(시가)</span>
@@ -246,6 +247,25 @@
     <!-- ================= RESULT ================= -->
     <section class="result" id="result" aria-label="계산 결과">
 
+      <!-- PRO 잠금 카드 (대체소득 3종 · 유주택자 시뮬레이션) -->
+      <section class="gate-card" id="gateCard" hidden aria-live="polite">
+        <span class="ic-lock big" aria-hidden="true"></span>
+        <p class="gate-kicker">DSR PRO · 잠금 구간</p>
+        <h2 class="gate-title" id="gateTitle">대체소득 3종은 PRO에서 계산됩니다</h2>
+        <p class="gate-sub" id="gateSub">건강보험료·국민연금·카드 사용액으로 인정소득과 주담대 한도를 계산하는 구간입니다.</p>
+        <ul class="gate-list" id="gateList"></ul>
+        <form class="gate-code" id="gateCodeForm" novalidate>
+          <input class="gate-code-input" id="gateCodeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="잠금 해제 코드" aria-label="잠금 해제 코드">
+          <button type="submit" class="gate-code-btn" id="gateCodeBtn">해제</button>
+        </form>
+        <p class="gate-error" id="gateError" role="alert" hidden></p>
+        <button type="button" class="btn btn-gold btn-md gate-buy" id="gatePayBtn">리틀리 ₩14,900 · 코드 받기</button>
+        <button type="button" class="gate-back" id="gateBackBtn">무료 기본 계산으로 돌아가기</button>
+        <p class="gate-note">증빙소득 기준 기본 주담대 한도·월 원리금·한도 결정 기준은 코드 없이 무료입니다.</p>
+      </section>
+
+      <div class="result-body" id="resultBody">
+
       <div class="score-card">
         <p class="score-eyebrow">예상 최대 주담대 한도</p>
         <p class="score" id="finalLimit" aria-live="polite">0원</p>
@@ -273,6 +293,8 @@
       </div>
 
       <div class="notice" id="notice"></div>
+
+      </div><!-- /resultBody -->
 
       <!-- 잠긴 심층 리포트 -->
       <div class="report-teaser" id="reportTeaser">
@@ -331,9 +353,11 @@
     </div>
 
     <div class="pm-body">
-      <p class="pm-lead">아래 <b>3가지</b>가 이 브라우저에서 바로 열립니다. 리틀리 <b>₩14,900</b> 또는 크몽 <b>₩24,000</b> 결제 후 코드 한 번.</p>
+      <p class="pm-lead">코드 한 번으로 <b>대체소득 3종 계산 · 유주택자 2027 시뮬레이션 · 심층 리포트 3종</b>이 이 브라우저에서 전부 열립니다. 리틀리 <b>₩14,900</b> 또는 크몽 <b>₩24,000</b>.</p>
 
       <div class="pm-includes">
+        <span>건보료·국민연금·카드 소득 계산</span>
+        <span>유주택 2027 만기연장·RW</span>
         <span>① 건보료 vs 카드액 최적 비교</span>
         <span>② 다주택자 연장·금리 +1.0%p 충격</span>
         <span>③ 창구 제출 체크리스트·서류표</span>
@@ -357,7 +381,7 @@
 
       <section class="pm-step">
         <div class="pm-step-head"><span class="pm-step-no">STEP 3</span><h3>잠금 해제</h3></div>
-        <p class="pm-step-desc">받은 코드를 그대로 입력해 주세요. 한 번 열면 이 브라우저에서는 계속 열려 있습니다.</p>
+        <p class="pm-step-desc">받은 코드를 그대로 입력해 주세요. 한 번 열면 이 브라우저에서는 <b>대체소득·유주택 시뮬레이션·심층 리포트</b>가 모두 열려 있습니다.</p>
         <form class="pm-code-form" id="pmCodeForm" novalidate>
           <input class="pm-code-input" id="pmCodeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LOAN2026" aria-label="잠금 해제 코드">
           <button type="submit" class="pm-code-btn" id="pmCodeBtn">잠금 해제</button>
@@ -372,8 +396,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./calc.js?v=20261216a"></script>
-<script src="./report.js?v=20261216a"></script>
-<script src="./app.js?v=20261216a"></script>
+<script src="./calc.js?v=20261217a"></script>
+<script src="./report.js?v=20261217a"></script>
+<script src="./app.js?v=20261217a"></script>
 </body>
 </html>

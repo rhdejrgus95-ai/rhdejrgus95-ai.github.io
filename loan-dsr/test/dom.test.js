@@ -34,7 +34,8 @@ t('지방 stress 0.75', txt('statStress') === '+0.75%p', txt('statStress'));
 t('지방 금액상한·DTI 행 없음(2개)', d.querySelectorAll('#limits .limit').length === 2, d.querySelectorAll('#limits .limit').length);
 regionBtns[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
 
-// 소득 유형 건보료
+// 소득 유형 건보료 — 대체소득 3종은 PRO 구간이므로 해제 상태에서 동작을 검증한다(잠금 경계는 lock.test.js)
+w.LoanReport.unlock();
 d.querySelector('#typeChips button[data-type="health"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
 t('건보 블록 표시', d.getElementById('blockHealth').hidden === false && d.getElementById('blockDirect').hidden === true);
 t('건보 인정소득(월12만)', txt('statIncome') === '3,805만원', txt('statIncome'));
