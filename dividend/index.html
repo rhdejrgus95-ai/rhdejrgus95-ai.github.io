@@ -188,6 +188,13 @@
   .note{font-size:12px;color:#8A8E96;line-height:1.55;margin:10px 0 0}
   .note b{color:var(--gray)}
 
+  .stat .v.lock{color:var(--gold);font-size:13px;letter-spacing:0.14em}
+  .lock-panel{margin-top:12px;border-top:1px solid #23252B;padding-top:12px}
+  .lock-panel .lk-head{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--white)}
+  .lock-panel .lk-head svg{flex:none}
+  .lock-panel .lk-sub{font-size:11.5px;color:#8A8E96;line-height:1.55;margin:6px 0 10px}
+  .lock-panel .lk-btn{width:100%;background:#101114;border:1px solid var(--line2);color:var(--gold-soft);font-size:12.5px;font-weight:800;padding:11px;border-radius:10px;cursor:pointer;font-family:inherit}
+
   .alert{display:flex;gap:9px;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.5;margin-top:12px}
   .alert.over{background:var(--red-bg);border:1px solid #6E2C30;color:#F3C9C9}
   .alert.warn{background:#221C0F;border:1px solid #55431B;color:#EADCB4}
@@ -240,6 +247,12 @@
   }
   .btn-gold:active{filter:brightness(0.94)}
   .teaser-note{font-size:11px;color:#6E727C;margin:9px 0 0;text-align:right;position:relative;z-index:1}
+  .teaser-form{display:flex;gap:7px;margin-top:10px;position:relative;z-index:1}
+  .teaser-form input{flex:1;min-width:0;background:#0E0F11;border:1px solid var(--line2);border-radius:10px;color:var(--white);font-size:13.5px;font-weight:700;padding:11px 12px;font-family:inherit;letter-spacing:0.04em;outline:none}
+  .teaser-form input:focus{border-color:var(--gold)}
+  .teaser-form input::placeholder{color:#5F636B;font-weight:600;letter-spacing:0.01em}
+  .teaser-form button{background:transparent;border:1px solid var(--line2);color:var(--gold-soft);border-radius:10px;font-size:12.5px;font-weight:800;padding:11px 13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .teaser-err{font-size:11.5px;color:#FF9B9B;margin:8px 0 0;position:relative;z-index:1}
 
   .sticky-cta-d{
     position:fixed;left:0;right:0;bottom:0;z-index:40;
@@ -439,10 +452,18 @@
 
     <div id="alertBox"></div>
 
-    <details>
+    <details id="detailBox">
       <summary>계산 내역</summary>
       <div class="rows" id="detailRows"></div>
     </details>
+    <div class="lock-panel" id="detailLock" hidden>
+      <div class="lk-head">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7.5 10V7.8a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        계산 과정(PRO) — 배당가산 · 비교과세 · 배당세액공제
+      </div>
+      <p class="lk-sub">어느 항목이 세금을 바꿨는지, 어떻게 배치하면 줄어드는지까지 리포트에서 볼 수 있습니다.</p>
+      <button type="button" class="lk-btn" id="openPayDivDetail">리포트 잠금 해제 · ₩2,900</button>
+    </div>
   </div>
 
   <!-- 4. 건보료 -->
@@ -489,6 +510,11 @@
       <div class="teaser-price"><span>배당 2,000만 리셋 리포트 · 6장</span><b data-div-price>₩2,900</b></div>
       <button type="button" class="btn-gold" id="openPayDiv">잠금 해제</button>
     </div>
+    <form class="teaser-form" id="teaserCodeForm" novalidate>
+      <input id="teaserCodeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="잠금 해제 코드" aria-label="잠금 해제 코드">
+      <button type="submit">코드로 열기</button>
+    </form>
+    <p class="teaser-err" id="teaserCodeError" role="alert" hidden></p>
     <p class="teaser-note">한 번 열면 이 브라우저에서는 계속 볼 수 있습니다</p>
   </section>
 
@@ -617,10 +643,10 @@
 
 <div class="toast-d" id="toastDiv" role="status" aria-live="polite"></div>
 
-<script src="./calc_div.js?v=20261215c"></script>
-<script src="./report_div.js?v=20261215b"></script>
+<script src="./calc_div.js?v=20261217a"></script>
+<script src="./report_div.js?v=20261217a"></script>
 <script src="./presets_div.js?v=20261215c"></script>
-<script src="./app_div.js?v=20261215b"></script>
+<script src="./app_div.js?v=20261217a"></script>
 <script>
 (function(){
   "use strict";
@@ -698,22 +724,36 @@
     exEl.className = "v mnum" + (c.over > 0 ? " red" : "");
   }
 
+  /* 무료/유료 경계: 계산 과정 · 세후 실수령 · 건보료 금액은 PRO 잠금 */
+  function lockedNow(){
+    return !(window.DivReport && window.DivReport.isUnlocked());
+  }
+
   function renderTax(c){
+    var locked = lockedNow();
     document.getElementById("rWithhold").textContent = won(c.withheld + Math.round(c.withheld * LOCAL));
     document.getElementById("rExtra").textContent = c.refund ? ("-" + won(Math.abs(c.extra + c.extraLocal))) : won(c.extra + c.extraLocal);
     var sub = document.getElementById("rExtraSub");
     if (c.fin <= LIMIT) { sub.textContent = "신고 대상 아님 · 원천징수로 종결"; }
     else if (c.refund) { sub.textContent = "비교과세로 환급 예상"; }
     else if (c.extra === 0) { sub.textContent = "비교과세로 추가 납부 0원 · 신고는 필요"; }
+    else if (locked) { sub.textContent = "소득세 + 지방소득세 · 계산 과정은 PRO"; }
     else { sub.textContent = "소득세 " + won(c.extra) + " + 지방세 " + won(c.extraLocal); }
 
-    document.getElementById("rNet").textContent = won(c.net);
-    document.getElementById("rNetSub").textContent = "세전 " + won(c.fin) + " − 세금 " + won(c.totalTax);
+    var netEl = document.getElementById("rNet"), netSub = document.getElementById("rNetSub");
+    var rateEl = document.getElementById("rRate");
+    if (locked) {
+      netEl.textContent = "PRO"; netEl.className = "v mnum lock";
+      netSub.textContent = "잠금 해제 후 표시";
+      rateEl.textContent = "PRO"; rateEl.className = "v mnum lock";
+    } else {
+      netEl.textContent = won(c.net); netEl.className = "v mnum";
+      netSub.textContent = "세전 " + won(c.fin) + " − 세금 " + won(c.totalTax);
+      var rate = c.fin > 0 ? (c.totalTax / c.fin * 100) : 0;
+      rateEl.textContent = rate.toFixed(1) + "%"; rateEl.className = "v mnum";
+    }
 
-    var rate = c.fin > 0 ? (c.totalTax / c.fin * 100) : 0;
-    document.getElementById("rRate").textContent = rate.toFixed(1) + "%";
-
-    /* alert */
+    /* alert — 종합과세 대상 여부와 추가 납부액은 무료(핵심 결과) */
     var box = document.getElementById("alertBox");
     if (c.fin <= LIMIT) {
       box.innerHTML = '<div class="alert ok"><i>OK</i><div>아직 2,000만원 이하입니다. 받을 때 떼는 <b>15.4%</b>로 세금이 끝나고, 5월에 따로 신고할 필요가 없습니다.</div></div>';
@@ -723,7 +763,22 @@
       box.innerHTML = '<div class="alert over"><i>!</i><div>2,000만원 초과분 <b>' + won(c.over) + '</b>이 다른 소득과 합산됩니다. 5월에 <b>' + won(c.extra + c.extraLocal) + '</b>을 더 내야 할 것으로 보입니다.</div></div>';
     }
 
-    /* 상세 */
+    /* 상세 계산 — PRO 잠금 (잠금 상태에서는 금액을 DOM에 그리지 않는다) */
+    var det = document.getElementById("detailBox");
+    var lk = document.getElementById("detailLock");
+    if (det && lk) {
+      if (locked) {
+        det.hidden = true;
+        det.open = false;
+        document.getElementById("detailRows").innerHTML = "";
+        lk.hidden = false;
+      } else {
+        det.hidden = false;
+        lk.hidden = true;
+      }
+    }
+    if (locked) return;
+
     var rows = [
       ["금융소득 합계(세전)", won(c.fin)],
       ["2,000만원 초과분", won(c.over)],
@@ -745,8 +800,15 @@
   }
 
   function renderIns(c){
-    document.getElementById("rIns").textContent = won(c.insMonth);
-    document.getElementById("rInsYear").textContent = won(c.insMonth * 12);
+    var locked = lockedNow();
+    var insEl = document.getElementById("rIns"), insYearEl = document.getElementById("rInsYear");
+    if (locked) {
+      insEl.textContent = "PRO"; insEl.className = "v mnum lock";
+      insYearEl.textContent = "PRO"; insYearEl.className = "v mnum lock";
+    } else {
+      insEl.textContent = won(c.insMonth); insEl.className = "v mnum";
+      insYearEl.textContent = won(c.insMonth * 12); insYearEl.className = "v mnum";
+    }
     var box = document.getElementById("insBox");
     var t = c.insType;
     if (t === "none") {
@@ -755,7 +817,9 @@
     }
     if (t === "employee") {
       if (c.fin > LIMIT) {
-        box.innerHTML = '<div class="alert warn"><i>i</i><div>직장가입자는 <b>보수 외 소득 2,000만원 초과분</b>에 소득월액보험료가 붙습니다. 초과분(' + won(c.over) + ')을 12로 나눈 뒤 7.19%를 적용한 금액이며, <b>본인이 전액 부담</b>합니다. 급여 보험료와 별도입니다.</div></div>';
+        box.innerHTML = locked
+          ? '<div class="alert warn"><i>i</i><div>직장가입자는 <b>보수 외 소득 2,000만원 초과분</b>에 소득월액보험료가 붙습니다(본인 전액 부담 · 급여 보험료와 별도). 초과분과 예상 월 보험료는 <b>리포트</b>에서 확인할 수 있습니다.</div></div>'
+          : '<div class="alert warn"><i>i</i><div>직장가입자는 <b>보수 외 소득 2,000만원 초과분</b>에 소득월액보험료가 붙습니다. 초과분(' + won(c.over) + ')을 12로 나눈 뒤 7.19%를 적용한 금액이며, <b>본인이 전액 부담</b>합니다. 급여 보험료와 별도입니다.</div></div>';
       } else {
         box.innerHTML = '<div class="alert ok"><i>OK</i><div>보수 외 소득이 2,000만원 이하라면 <b>소득월액보험료는 0원</b>입니다. 다만 이자·배당이 1,000만원을 넘으면 보험료 산정 소득에 포함되니, 다른 소득과 합쳐 2,000만원을 넘는지 확인하세요.</div></div>';
       }

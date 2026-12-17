@@ -113,6 +113,26 @@
     try { global.localStorage.removeItem(STORE_KEY); } catch (e) { }
   }
 
+  /* ---------------- ?code= 원클릭 해제 ----------------
+     리틀리·DM으로 받은 링크 예) https://rhdejrgus95-ai.github.io/tax-check/?code=TAX-2026-BVKG-LN38
+     주소의 코드는 해제 직후 지운다(새로고침·공유 시 코드가 남지 않도록). */
+  function codeFromSearch(search) {
+    var m = /[?&]code=([^&#]*)/.exec(String(search || ''));
+    if (!m) return '';
+    var raw = m[1].replace(/\+/g, ' ');
+    try { return decodeURIComponent(raw); } catch (e) { return raw; }
+  }
+  function stripCodeFromUrl() {
+    try {
+      if (!global.history || !global.history.replaceState || !global.location) return;
+      var search = global.location.search || '';
+      if (!/[?&]code=/i.test(search)) return;
+      var kept = search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^code=/i.test(p); });
+      var url = (global.location.pathname || '') + (kept.length ? '?' + kept.join('&') : '') + (global.location.hash || '');
+      global.history.replaceState(null, '', url);
+    } catch (e) { }
+  }
+
   /* ---------------- 숫자 포맷 ---------------- */
   function won(n) {
     var v = Math.round(Math.max(0, n || 0));
@@ -405,6 +425,8 @@
     TOSS_URL: TOSS_URL,
     STORE_KEY: STORE_KEY,
     checkCode: checkCode,
+    codeFromSearch: codeFromSearch,
+    stripCodeFromUrl: stripCodeFromUrl,
     isUnlocked: isUnlocked,
     unlock: unlock,
     lock: lock,

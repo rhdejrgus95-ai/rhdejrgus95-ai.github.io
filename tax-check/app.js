@@ -133,6 +133,15 @@
     if (el) el.textContent = text;
   }
 
+  /* 항목별 금액은 PRO 잠금 구간 — 잠금 상태에서는 DOM에 금액을 직접 넣지 않는다 */
+  function setAmount(el, text, dim) {
+    if (!el) return;
+    if (!R.isUnlocked()) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.textContent = text;
+    el.className = 'diag-amount' + (dim ? ' dim' : '');
+  }
+
   function render() {
     var r = T.compute(state);
     var p = r.pension, o = r.overseas, f = r.financial;
@@ -154,8 +163,20 @@
     var total = r.totalSaving;
     animateNumber($('totalSaving'), lastTotal, total);
     lastTotal = total;
-    setText('splitPension', F.won(p.additionalCredit));
-    setText('splitOverseas', F.won(o.saving));
+
+    /* --- 항목별 금액 = PRO 잠금 --- */
+    var locked = !R.isUnlocked();
+    if (locked) {
+      setText('splitPension', 'PRO');
+      if ($('splitPension')) $('splitPension').className = 'locked';
+      setText('splitOverseas', 'PRO');
+      if ($('splitOverseas')) $('splitOverseas').className = 'locked';
+    } else {
+      setText('splitPension', F.won(p.additionalCredit));
+      if ($('splitPension')) $('splitPension').className = '';
+      setText('splitOverseas', F.won(o.saving));
+      if ($('splitOverseas')) $('splitOverseas').className = '';
+    }
 
     var barPct = Math.min(100, (total / 2000000) * 100);
     $('scoreBar').style.width = Math.max(total > 0 ? 4 : 0, barPct) + '%';
@@ -166,76 +187,76 @@
     setText('scoreNote', note);
 
     /* --- 카드 1: 연금 --- */
-    var pBadge = $('pensionBadge');
+    var pBadge = $('pensionBadge'), pAmount = $('pensionAmount');
     if (p.remaining === 0) {
       pBadge.textContent = '한도 소진';
       pBadge.className = 'diag-badge safe';
-      setText('pensionAmount', '추가 절세 0원');
-      $('pensionAmount').className = 'diag-amount dim';
+      setAmount(pAmount, '추가 절세 0원', true);
       setText('pensionLine', '900만원 한도를 모두 채웠습니다. 더 넣어도 세액공제는 늘지 않습니다.');
     } else if (p.additionalBase === 0) {
       pBadge.textContent = '여력 없음';
       pBadge.className = 'diag-badge caution';
-      setText('pensionAmount', '추가 절세 0원');
-      $('pensionAmount').className = 'diag-amount dim';
-      setText('pensionLine', '남은 한도 ' + F.man(p.remaining) + '이지만 낼 세금이 남아 있지 않습니다.');
+      setAmount(pAmount, '추가 절세 0원', true);
+      setText('pensionLine', '남은 한도는 있지만 낼 세금이 남아 있지 않습니다.');
     } else {
       pBadge.textContent = '한도 여유';
       pBadge.className = 'diag-badge caution';
-      setText('pensionAmount', '+' + F.won(p.additionalCredit));
-      $('pensionAmount').className = 'diag-amount';
-      setText('pensionLine', p.capped
-        ? '남은 한도 ' + F.man(p.remaining) + ' · 내 세액 여력은 ' + F.man(p.additionalBase)
-        : '남은 한도 ' + F.man(p.remaining) + ' = 연금저축 ' + F.man(p.planSaving) + (p.planIrp > 0 ? ' + IRP ' + F.man(p.planIrp) : ''));
+      setAmount(pAmount, '+' + F.won(p.additionalCredit), false);
+      setText('pensionLine', locked
+        ? '아직 넣을 자리가 남아 있습니다. 어느 계좌에 얼마씩 넣을지는 리포트에 있습니다.'
+        : (p.capped
+          ? '남은 한도 ' + F.man(p.remaining) + ' · 내 세액 여력은 ' + F.man(p.additionalBase)
+          : '남은 한도 ' + F.man(p.remaining) + ' = 연금저축 ' + F.man(p.planSaving) + (p.planIrp > 0 ? ' + IRP ' + F.man(p.planIrp) : '')));
     }
 
     /* --- 카드 2: 해외주식 --- */
-    var oBadge = $('overseasBadge');
+    var oBadge = $('overseasBadge'), oAmount = $('overseasAmount');
     if (o.hasRoom) {
       oBadge.textContent = '통산 가능';
       oBadge.className = 'diag-badge caution';
-      setText('overseasAmount', '+' + F.won(o.saving));
-      $('overseasAmount').className = 'diag-amount';
-      setText('overseasLine', '실현이익 ' + F.man(o.gain) + ' · 손실 ' + F.man(o.offsettable) + ' 통산 → 과세 ' + F.man(o.taxableAfter));
+      setAmount(oAmount, '+' + F.won(o.saving), false);
+      setText('overseasLine', locked
+        ? '올해 손실로 통산할 여지가 있습니다. 얼마를 언제 팔아야 하는지는 리포트에 있습니다.'
+        : '실현이익 ' + F.man(o.gain) + ' · 손실 ' + F.man(o.offsettable) + ' 통산 → 과세 ' + F.man(o.taxableAfter));
     } else if (o.gain > 0 && o.belowDeduction) {
       oBadge.textContent = '공제 내';
       oBadge.className = 'diag-badge safe';
-      setText('overseasAmount', '세금 0원');
-      $('overseasAmount').className = 'diag-amount dim';
-      setText('overseasLine', '실현이익 ' + F.man(o.gain) + '은 250만원 기본공제 이하입니다.');
+      setAmount(oAmount, '세금 0원', true);
+      setText('overseasLine', locked
+        ? '올해 실현이익은 250만원 기본공제 이하입니다.'
+        : '실현이익 ' + F.man(o.gain) + '은 250만원 기본공제 이하입니다.');
     } else if (o.gain > 0) {
       oBadge.textContent = '과세 발생';
       oBadge.className = 'diag-badge caution';
-      setText('overseasAmount', '예상 세금 ' + F.won(o.taxNow));
-      $('overseasAmount').className = 'diag-amount dim';
-      setText('overseasLine', '과세표준 ' + F.man(o.taxableNow) + ' · 22% → ' + F.won(o.taxNow) + '. 손실 종목이 있으면 연내 매도로 줄일 수 있습니다.');
+      setAmount(oAmount, '예상 세금 ' + F.won(o.taxNow), true);
+      setText('overseasLine', locked
+        ? '올해 실현이익에 과세가 발생했습니다. 손실 통산으로 줄일 수 있는 금액은 리포트에 있습니다.'
+        : '과세표준 ' + F.man(o.taxableNow) + ' · 22% → ' + F.won(o.taxNow) + '. 손실 종목이 있으면 연내 매도로 줄일 수 있습니다.');
     } else {
       oBadge.textContent = '해당 없음';
       oBadge.className = 'diag-badge';
-      setText('overseasAmount', '통산 여지 없음');
-      $('overseasAmount').className = 'diag-amount dim';
+      setAmount(oAmount, '통산 여지 없음', true);
       setText('overseasLine', '올해 실현이익이 없으면 손실을 확정해도 줄어들 세금이 없습니다.');
     }
 
     /* --- 카드 3: 금융소득 --- */
-    var fBadge = $('finBadge');
+    var fBadge = $('finBadge'), fAmount = $('finAmount');
     if (f.status === 'danger') {
       fBadge.textContent = '위험';
       fBadge.className = 'diag-badge danger';
-      setText('finAmount', '2,000만 초과 ' + F.man(f.overThreshold));
-      $('finAmount').className = 'diag-amount dim';
-      setText('finLine', '전액 종합과세 · 추가 부담 추정 ' + F.won(f.extraTax));
+      setAmount(fAmount, '2,000만 초과 ' + F.man(f.overThreshold), true);
+      setText('finLine', locked
+        ? '2,000만원을 넘어 전액 종합과세 대상입니다. 추가 부담과 배치 순서는 리포트에 있습니다.'
+        : '전액 종합과세 · 추가 부담 추정 ' + F.won(f.extraTax));
     } else if (f.status === 'caution') {
       fBadge.textContent = '주의';
       fBadge.className = 'diag-badge caution';
-      setText('finAmount', '종합과세까지 ' + F.man(f.toThreshold));
-      $('finAmount').className = 'diag-amount dim';
+      setAmount(fAmount, '종합과세까지 ' + F.man(f.toThreshold), true);
       setText('finLine', '1,000만원 초과 — 건강보험료 반영 구간입니다.');
     } else {
       fBadge.textContent = '안전';
       fBadge.className = 'diag-badge safe';
-      setText('finAmount', '여유 ' + F.man(f.toThreshold));
-      $('finAmount').className = 'diag-amount dim';
+      setAmount(fAmount, '여유 ' + F.man(f.toThreshold), true);
       setText('finLine', '15.4% 원천징수로 끝나고 건강보험료도 붙지 않습니다.');
     }
 
@@ -273,6 +294,7 @@
         box.hidden = true;
         box.innerHTML = '';
         $('reportTeaser').hidden = false;
+        render();
         toast('잠금 상태로 돌아갔습니다');
         updateSticky();
       });
@@ -280,13 +302,37 @@
   }
 
   function showReport(scroll) {
-    var r = T.compute(state);
-    paintReport(r);
+    /* 해제 직후: render()가 금액·마스크를 되돌리고 리포트까지 그린다 */
+    render();
     if (scroll !== false) {
       var box = $('report');
       var y = box.getBoundingClientRect().top + window.scrollY - 60;
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
+  }
+
+  /* ---------------- 잠금 카드 코드 ---------------- */
+  function submitGateCode() {
+    var input = $('gateCodeInput');
+    var err = $('gateError');
+    if (!input || !err) return;
+    var raw = input.value;
+    if (!raw || raw.replace(/[^A-Za-z0-9]/g, '').length < 8) {
+      err.textContent = '코드를 다시 확인해 주세요. (예: TAX-2026-XXXX-XXXX)';
+      err.hidden = false;
+      return;
+    }
+    if (!R.checkCode(raw)) {
+      err.textContent = '코드가 맞지 않습니다. DM으로 받은 코드를 그대로 입력해 주세요.';
+      err.hidden = false;
+      input.select();
+      return;
+    }
+    R.unlock();
+    err.hidden = true;
+    input.value = '';
+    showReport(true);
+    toast('잠금이 해제되었습니다');
   }
 
   /* ---------------- 결제 모달 ---------------- */
@@ -350,6 +396,13 @@
     var toss = $('pmTossBtn');
     if (toss) toss.setAttribute('href', R.TOSS_URL);
 
+    // URL ?code=... 원클릭 해제 (구매자 링크 입력 시 바로 잠금 해제)
+    var urlCode = R.codeFromSearch(window.location.search);
+    if (urlCode && R.checkCode(urlCode)) {
+      R.unlock();
+      R.stripCodeFromUrl();
+    }
+
     bindPairs();
     syncInputsFromState();
 
@@ -374,6 +427,15 @@
       submitCode();
     });
     $('pmCodeInput').addEventListener('input', function () { $('pmError').hidden = true; });
+
+    // 잠금 카드 코드 폼
+    if ($('gateCodeForm')) {
+      $('gateCodeForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        submitGateCode();
+      });
+      $('gateCodeInput').addEventListener('input', function () { $('gateError').hidden = true; });
+    }
 
     // 스크롤 · 리사이즈
     window.addEventListener('scroll', updateSticky, { passive: true });

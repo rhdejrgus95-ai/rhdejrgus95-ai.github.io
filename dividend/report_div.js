@@ -113,6 +113,26 @@
     try { global.localStorage.removeItem(STORE_KEY); } catch (e) { }
   }
 
+  /* ---------------- ?code= 원클릭 해제 ----------------
+     판매 메시지 링크 예) https://rhdejrgus95-ai.github.io/dividend/?code=DIV-2026-RGF6-UWSP
+     주소의 코드는 해제 직후 지운다(새로고침·공유 시 코드가 남지 않도록). */
+  function codeFromSearch(search) {
+    var m = /[?&]code=([^&#]*)/.exec(String(search || ''));
+    if (!m) return '';
+    var raw = m[1].replace(/\+/g, ' ');
+    try { return decodeURIComponent(raw); } catch (e) { return raw; }
+  }
+  function stripCodeFromUrl() {
+    try {
+      if (!global.history || !global.history.replaceState || !global.location) return;
+      var search = global.location.search || '';
+      if (!/[?&]code=/i.test(search)) return;
+      var kept = search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^code=/i.test(p); });
+      var url = (global.location.pathname || '') + (kept.length ? '?' + kept.join('&') : '') + (global.location.hash || '');
+      global.history.replaceState(null, '', url);
+    } catch (e) { }
+  }
+
   /* ---------------- 리포트 전용 스타일 ---------------- */
   var CSS = [
     '.drp{margin:14px 0 6px}',
@@ -338,6 +358,8 @@
     normalizeCode: normalizeCode,
     sha256: sha256,
     checkCode: checkCode,
+    codeFromSearch: codeFromSearch,
+    stripCodeFromUrl: stripCodeFromUrl,
     isUnlocked: isUnlocked,
     unlock: unlock,
     lock: lock,

@@ -10,7 +10,7 @@
 <meta property="og:title" content="머니픽 · 2026 연말 10초 절세·환급 진단기">
 <meta property="og:description" content="12월 31일 전까지 추가로 챙길 수 있는 절세액을 10초 만에 확인하세요.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="./style.css?v=20261214f">
+<link rel="stylesheet" href="./style.css?v=20261217a">
 </head>
 <body>
 <div class="page-glow" aria-hidden="true"></div>
@@ -140,6 +140,7 @@
         <div class="diag-head">
           <span class="diag-badge" id="pensionBadge">한도 여유</span>
           <h3>연금저축 · IRP</h3>
+          <span class="pro-tag" aria-label="유료">PRO</span>
         </div>
         <p class="diag-amount" id="pensionAmount">+0원</p>
         <p class="diag-line" id="pensionLine"></p>
@@ -150,6 +151,7 @@
         <div class="diag-head">
           <span class="diag-badge" id="overseasBadge">통산 여지</span>
           <h3>해외주식 양도세</h3>
+          <span class="pro-tag" aria-label="유료">PRO</span>
         </div>
         <p class="diag-amount" id="overseasAmount">+0원</p>
         <p class="diag-line" id="overseasLine"></p>
@@ -160,27 +162,37 @@
         <div class="diag-head">
           <span class="diag-badge" id="finBadge">안전</span>
           <h3>금융소득 2,000만</h3>
+          <span class="pro-tag" aria-label="유료">PRO</span>
         </div>
         <p class="diag-amount" id="finAmount">여유 2,000만원</p>
         <p class="diag-line" id="finLine"></p>
         <div class="lock-line"><span class="ic-lock" aria-hidden="true"></span><span id="finTeaser">건보료·분리과세까지 같이 보는 배치 순서</span></div>
       </article>
 
-      <!-- 잠긴 리포트 티저 -->
-      <div class="report-teaser" id="reportTeaser">
-        <div class="teaser-blur" aria-hidden="true">
-          <div class="tb-row"><span>STEP 1</span><b>연금저축 600만 + IRP 300만</b><i>12/31</i></div>
-          <div class="tb-row"><span>STEP 2</span><b>손실 종목 매도 → 통산</b><i>12/29</i></div>
-          <div class="tb-row"><span>STEP 3</span><b>금융소득 2,000만 리셋</b><i>점검</i></div>
-          <div class="tb-row"><span>STEP 4</span><b>ISA 만기 → 연금 전환</b><i>60일</i></div>
-        </div>
-        <div class="teaser-veil">
+      <!-- PRO 잠금 카드 (항목별 금액 · 실행 액션 · 세부 시뮬레이션) -->
+      <section class="gate-card" id="reportTeaser" aria-live="polite">
+        <div class="gate-head">
           <span class="ic-lock big" aria-hidden="true"></span>
-          <p class="teaser-title">내 조건으로 계산한 <b>12월 31일 전 실행 로드맵</b></p>
-          <p class="teaser-sub">금액 · 순서 · 주의사항까지 · 3분 읽기</p>
-          <button type="button" class="btn btn-gold" id="openPayTop">잠금 해제 ₩3,900</button>
+          <div>
+            <p class="gate-kicker">TAX PRO · 잠금 구간</p>
+            <h2 class="gate-title">항목별 금액과 실행 순서는 리포트에서</h2>
+          </div>
         </div>
-      </div>
+        <p class="gate-sub" id="gateSub">위 총액은 무료입니다. <b>어디서 얼마를</b> 아끼고 <b>어떤 순서로</b> 움직여야 하는지가 잠금 안에 있습니다.</p>
+        <ul class="gate-list" id="gateList">
+          <li><b>① 연금저축 · IRP</b> — 남은 한도에 얼마씩, 어느 계좌부터 넣을지</li>
+          <li><b>② 해외주식</b> — 손실 몇 만원을 언제 팔아 통산할지 (결제 마감일)</li>
+          <li><b>③ 금융소득</b> — 2,000만원 · 건보료까지 같이 보는 배치 순서</li>
+          <li><b>④ ISA 만기 전환</b> — 연말정산에서 놓친 공제 체크리스트</li>
+        </ul>
+        <form class="gate-code" id="gateCodeForm" novalidate>
+          <input class="gate-code-input" id="gateCodeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="잠금 해제 코드" aria-label="잠금 해제 코드">
+          <button type="submit" class="gate-code-btn" id="gateCodeBtn">해제</button>
+        </form>
+        <p class="gate-error" id="gateError" role="alert" hidden></p>
+        <button type="button" class="btn btn-gold gate-buy" id="openPayTop">₩3,900 · 코드 받기</button>
+        <p class="gate-note">토스 송금 → DM → 코드. 총액과 위험 신호는 코드 없이 계속 무료입니다.</p>
+      </section>
 
       <!-- 잠금 해제된 리포트 -->
       <section class="report" id="report" hidden></section>
@@ -298,8 +310,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./calc.js?v=20261214f"></script>
-<script src="./report.js?v=20261214f"></script>
-<script src="./app.js?v=20261214f"></script>
+<script src="./calc.js?v=20261217a"></script>
+<script src="./report.js?v=20261217a"></script>
+<script src="./app.js?v=20261217a"></script>
 </body>
 </html>

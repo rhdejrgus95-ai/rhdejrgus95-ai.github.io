@@ -223,6 +223,7 @@ input{font-family:inherit}
 }
 .score-split span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
 .score-split b{font-size:13.5px;color:var(--white);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.score-split b.locked{color:var(--gold);font-size:12px;letter-spacing:.14em}
 .score-note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
 
 .sec-title{
@@ -238,6 +239,11 @@ input{font-family:inherit}
 }
 .diag-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .diag-head h3{font-size:13.5px;font-weight:750;color:var(--white);flex:1}
+.pro-tag{
+  font-size:9px;font-weight:800;letter-spacing:.1em;padding:2px 5px;border-radius:5px;
+  border:1px solid rgba(223,192,112,.45);color:var(--gold-hi);background:rgba(223,192,112,.10);
+  white-space:nowrap;flex:none;
+}
 .diag-badge{
   font-size:10px;font-weight:800;letter-spacing:.04em;padding:3px 7px;border-radius:6px;
   border:1px solid rgba(255,255,255,.12);color:var(--body);background:rgba(255,255,255,.04);
@@ -267,6 +273,44 @@ input{font-family:inherit}
 }
 .ic-lock.big{width:22px;height:18px;flex:0 0 22px;border-width:1.8px;border-color:var(--gold)}
 .ic-lock.big:before{width:10px;height:9px;left:4px;top:-9px;border-width:1.8px}
+
+/* ---------- PRO 잠금 카드 ---------- */
+.gate-card{
+  position:relative;margin:18px 0 0;padding:22px 18px 18px;border-radius:22px;
+  border:1px solid var(--line-2);
+  background:
+    radial-gradient(120% 90% at 50% -20%, rgba(223,192,112,.13), rgba(0,0,0,0) 62%),
+    linear-gradient(180deg,#111826,#0B1018);
+  box-shadow:0 24px 60px -34px rgba(0,0,0,.9);
+}
+.gate-head{display:flex;align-items:flex-start;gap:12px}
+.gate-kicker{margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--gold)}
+.gate-title{margin:0;font-size:16px;font-weight:850;color:var(--white);letter-spacing:-.02em;line-height:1.4}
+.gate-sub{margin:12px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.gate-sub b{color:var(--body);font-weight:700}
+.gate-list{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.gate-list li{
+  position:relative;padding:9px 11px;border-radius:11px;font-size:12px;line-height:1.5;color:var(--body);
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);
+}
+.gate-list li b{color:var(--white);font-weight:800}
+.gate-code{display:flex;gap:8px;margin-top:14px}
+.gate-code-input{
+  flex:1;min-width:0;height:44px;padding:0 13px;border-radius:11px;
+  border:1px solid var(--line-2);background:rgba(0,0,0,.32);color:var(--white);
+  font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.06em;
+}
+.gate-code-input::placeholder{color:#5F6672;font-weight:600;letter-spacing:.02em}
+.gate-code-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(223,192,112,.12)}
+.gate-code-btn{
+  flex:none;height:44px;padding:0 18px;border-radius:11px;border:1px solid var(--line-2);
+  background:rgba(223,192,112,.10);color:var(--gold-hi);font-family:var(--sans);
+  font-size:13.5px;font-weight:800;cursor:pointer;
+}
+.gate-code-btn:active{transform:scale(.97)}
+.gate-error{margin:8px 0 0;font-size:12px;color:#F4C3B9}
+.gate-buy{width:100%;margin-top:12px}
+.gate-note{margin:10px 0 0;text-align:center;font-size:11px;color:var(--muted);line-height:1.5}
 
 /* ---------- teaser ---------- */
 .report-teaser{

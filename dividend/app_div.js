@@ -18,10 +18,24 @@
   function paintTeaser(c, dirty) {
     var box = $('teaser');
     if (!box) return;
-    var t = C.teaser(c, lastS);
-    if (R.isUnlocked() || !t.show) {
+    if (R.isUnlocked()) {
       box.hidden = true;
       return;
+    }
+    var t = C.teaser(c, lastS);
+    if (!t.show) {
+      /* 한도 안전 구간에서도 잠금 안내는 유지 — 지금 넘지 않아도 배치는 지금 정해진다 */
+      t = {
+        badge: '한도 이내',
+        badgeClass: 'ok',
+        headline: '지금은 2,000만원 이내 — 넘기기 전에 순서를 정해두세요.',
+        sub: '배당을 한 종목만 더 담아도 15.4%로 끝나던 세금이 종합과세로 다시 계산됩니다.',
+        bullets: [
+          '대안 3안 — 지금 바꾸기 vs 내년 배치',
+          'ISA → 연금 → 일반, 계좌 배치 순서표',
+          '내 종목 기준 월별 배당 캘린더'
+        ]
+      };
     }
     box.hidden = false;
     var badge = $('teaserBadge');
@@ -58,7 +72,7 @@
         box.hidden = true;
         box.innerHTML = '';
         toast('잠금 상태로 돌아갔습니다');
-        if (lastC && lastS) paintTeaser(lastC, true);
+        if (api) api.renderAll(); else if (lastC && lastS) paintTeaser(lastC, true);
         updateSticky();
       });
     }
@@ -138,9 +152,33 @@
     R.unlock();
     if (err) err.hidden = true;
     closeModal();
-    if (!lastC || !lastS) return;
-    var r = C.calc(lastS);
-    paintReport(r, lastS);
+    afterUnlock();
+  }
+
+  /* 티저 안 코드 입력 */
+  function submitTeaserCode() {
+    var input = $('teaserCodeInput');
+    var err = $('teaserCodeError');
+    var raw = input ? input.value : '';
+    if (!raw || raw.replace(/[^A-Za-z0-9]/g, '').length < 8) {
+      if (err) { err.textContent = '코드를 다시 확인해 주세요. (예: DIV-2026-XXXX-XXXX)'; err.hidden = false; }
+      return;
+    }
+    if (!R.checkCode(raw)) {
+      if (err) { err.textContent = '코드가 맞지 않습니다. DM으로 받은 코드를 그대로 입력해 주세요.'; err.hidden = false; }
+      if (input) input.select();
+      return;
+    }
+    R.unlock();
+    if (err) err.hidden = true;
+    if (input) input.value = '';
+    afterUnlock();
+  }
+
+  /* 잠금 해제 직후: 무료 계산·건보 패널·티저·리포트를 모두 한 번에 갱신 */
+  function afterUnlock() {
+    if (api) { api.renderAll(); }
+    else if (lastC && lastS) { paintReport(lastC, lastS); }
     var box = $('reportDiv');
     if (box) {
       var y = box.getBoundingClientRect().top + window.scrollY - 20;
@@ -193,6 +231,32 @@
         var err = $('pmErrorDiv');
         if (err) err.hidden = true;
       });
+    }
+
+    /* 티저 안 코드 폼 */
+    var tForm = $('teaserCodeForm');
+    if (tForm) {
+      tForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        submitTeaserCode();
+      });
+    }
+    var tInput = $('teaserCodeInput');
+    if (tInput) {
+      tInput.addEventListener('input', function () {
+        var err = $('teaserCodeError');
+        if (err) err.hidden = true;
+      });
+    }
+    var tBuy = $('openPayDivDetail');
+    if (tBuy) tBuy.addEventListener('click', openModal);
+
+    /* URL ?code=... 원클릭 해제 */
+    var urlCode = R.codeFromSearch(window.location.search);
+    if (urlCode && R.checkCode(urlCode)) {
+      R.unlock();
+      R.stripCodeFromUrl();
+      if (lastC && lastS) paintReport(lastC, lastS);
     }
     window.addEventListener('scroll', updateSticky, { passive: true });
     window.addEventListener('resize', updateSticky);
