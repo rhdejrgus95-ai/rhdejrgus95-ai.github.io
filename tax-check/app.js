@@ -266,6 +266,7 @@
     /* --- 열려 있으면 리포트도 즉시 갱신 --- */
     if (R.isUnlocked()) paintReport(r);
 
+    syncPayTriggers();
     updateSticky();
   }
 
@@ -276,6 +277,108 @@
     if (!el || !res) return;
     var show = !R.isUnlocked() && window.scrollY > res.offsetTop - 240;
     el.hidden = !show;
+  }
+
+  /* ---------------- PRO 잠금 → 결제 버튼 이동 ---------------- */
+  /* DSR 계산기와 같은 동선: PRO 배지·잠긴 금액·잠금 안내를 누르면 결제 카드로 부드럽게 이동하고 한 번 강조한다 */
+  var payFlashTimer = null;
+
+  function payCard() {
+    var gate = $('reportTeaser');
+    if (gate && !gate.hidden) return gate;
+    return null;
+  }
+
+  function flashCard(el) {
+    if (!el) return;
+    el.classList.remove('pay-flash');
+    void el.offsetWidth;                 // 같은 카드를 다시 눌러도 애니메이션이 다시 돈다
+    el.classList.add('pay-flash');
+    clearTimeout(payFlashTimer);
+    payFlashTimer = setTimeout(function () { el.classList.remove('pay-flash'); }, 1800);
+  }
+
+  /* 블록을 화면 가운데로 — 카드가 화면보다 길면 위쪽에 붙여 결제 버튼까지 보이게 한다 */
+  function scrollToBlock(el) {
+    var vh = window.innerHeight || 0;
+    var rect = el.getBoundingClientRect();
+    var top = rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+    // 블록이 한 화면에 들어오면 가운데, 길면 위쪽에 붙여 결제 버튼까지 보이게 한다
+    var pad = (vh && rect.height > vh - 28) ? 14 : Math.max(14, (vh - rect.height) / 2);
+    var y = Math.max(0, Math.round(top - pad));
+    try { window.scrollTo({ top: y, behavior: 'smooth' }); }
+    catch (e) { window.scrollTo(0, y); }
+  }
+
+  /* PRO 배지·잠긴 금액·잠금 안내가 부르는 이동 — focusBtn은 키보드 조작일 때만 true */
+  function goToPay(focusBtn) {
+    if (R.isUnlocked()) {
+      /* 잠금을 이미 열었으면 열린 리포트로 */
+      var rep = $('report');
+      if (!rep || rep.hidden) return false;
+      scrollToBlock(rep);
+      flashCard(rep);
+      return true;
+    }
+    var card = payCard();
+    if (!card) return false;
+
+    scrollToBlock(card);
+    flashCard(card);
+
+    if (focusBtn) {
+      var btn = $('openPayTop');
+      if (btn && btn.focus) { try { btn.focus({ preventScroll: true }); } catch (e2) { } }
+    }
+    toast('PRO 잠금 구간 · 결제하면 코드가 바로 발송됩니다 (₩' + Number(R.PRICE || 0).toLocaleString('ko-KR') + ')');
+    return true;
+  }
+
+  /* 잠금 상태에서만 누를 수 있는 것처럼 보이게 한다 */
+  function syncPayTriggers() {
+    var on = !R.isUnlocked();
+    var tags = document.querySelectorAll('.diag .pro-tag');
+    for (var i = 0; i < tags.length; i++) {
+      if (on) {
+        tags[i].setAttribute('role', 'button');
+        tags[i].setAttribute('tabindex', '0');
+        tags[i].setAttribute('title', 'PRO 잠금 · 결제하면 바로 열립니다');
+      } else {
+        tags[i].removeAttribute('role');
+        tags[i].removeAttribute('tabindex');
+        tags[i].removeAttribute('title');
+      }
+    }
+  }
+
+  function bindPayJump() {
+    var i;
+
+    /* PRO 배지 — 누르면 결제 카드로 */
+    var tags = document.querySelectorAll('.diag .pro-tag');
+    for (i = 0; i < tags.length; i++) {
+      (function (el) {
+        el.addEventListener('click', function () { goToPay(false); });
+        el.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+            ev.preventDefault();
+            goToPay(true);
+          }
+        });
+      })(tags[i]);
+    }
+
+    /* 잠금 안내 줄 · 잠긴 항목 금액(PRO) */
+    var lines = document.querySelectorAll('.lock-line, .score-split b');
+    for (i = 0; i < lines.length; i++) {
+      (function (el) {
+        el.addEventListener('click', function () { goToPay(false); });
+        el.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); goToPay(true); }
+        });
+      })(lines[i]);
+    }
+    syncPayTriggers();
   }
 
   /* ---------------- 리포트 ---------------- */
@@ -440,6 +543,9 @@
     // 스크롤 · 리사이즈
     window.addEventListener('scroll', updateSticky, { passive: true });
     window.addEventListener('resize', updateSticky);
+
+    // PRO 배지·잠긴 금액 → 결제 카드로 이동
+    bindPayJump();
 
     // 이미 열려 있으면 리포트 표시
     render();

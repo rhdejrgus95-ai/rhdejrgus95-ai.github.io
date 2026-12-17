@@ -189,6 +189,17 @@
   .note b{color:var(--gray)}
 
   .stat .v.lock{color:var(--gold);font-size:13px;letter-spacing:0.14em}
+  /* PRO 잠금 값 → 결제 버튼 이동 (누를 수 있다는 표시) */
+  .stat .v[role="button"],.lock-panel .lk-head[role="button"]{cursor:pointer;transition:color .15s ease}
+  .stat .v[role="button"]:hover,.lock-panel .lk-head[role="button"]:hover{color:#FFE07A}
+  .stat .v[role="button"]:focus-visible,.lock-panel .lk-head[role="button"]:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+  .pay-flash{animation:payFlashD 1.8s ease}
+  @keyframes payFlashD{
+    0%{outline:2px solid rgba(245,197,24,0)}
+    18%{outline:2px solid rgba(245,197,24,.8);box-shadow:0 0 34px rgba(245,197,24,.32)}
+    62%{outline:2px solid rgba(245,197,24,.35);box-shadow:0 0 16px rgba(245,197,24,.14)}
+    100%{outline:2px solid rgba(245,197,24,0)}
+  }
   .lock-panel{margin-top:12px;border-top:1px solid #23252B;padding-top:12px}
   .lock-panel .lk-head{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--white)}
   .lock-panel .lk-head svg{flex:none}
@@ -646,10 +657,10 @@
 
 <div class="toast-d" id="toastDiv" role="status" aria-live="polite"></div>
 
-<script src="./calc_div.js?v=20261217b"></script>
-<script src="./report_div.js?v=20261217b"></script>
+<script src="./calc_div.js?v=20261217c"></script>
+<script src="./report_div.js?v=20261217c"></script>
 <script src="./presets_div.js?v=20261215c"></script>
-<script src="./app_div.js?v=20261217b"></script>
+<script src="./app_div.js?v=20261217c"></script>
 <script>
 (function(){
   "use strict";

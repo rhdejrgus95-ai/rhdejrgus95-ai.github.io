@@ -274,6 +274,24 @@ input{font-family:inherit}
 .ic-lock.big{width:22px;height:18px;flex:0 0 22px;border-width:1.8px;border-color:var(--gold)}
 .ic-lock.big:before{width:10px;height:9px;left:4px;top:-9px;border-width:1.8px}
 
+/* ---------- PRO 배지 · 잠금 안내 → 결제 카드 이동 ---------- */
+.pro-tag[role="button"],
+.lock-line,
+.score-split b.locked{cursor:pointer}
+.pro-tag[role="button"]{transition:background .15s ease,border-color .15s ease}
+.pro-tag[role="button"]:hover{background:rgba(223,192,112,.22);border-color:rgba(223,192,112,.75)}
+.lock-line:hover{color:var(--gold-hi)}
+.pro-tag[role="button"]:focus-visible,
+.lock-line:focus-visible,
+.score-split b.locked:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;border-radius:6px}
+.pay-flash{animation:payFlash 1.8s ease}
+@keyframes payFlash{
+  0%{outline:2px solid rgba(223,192,112,0);outline-offset:2px}
+  18%{outline:2px solid rgba(223,192,112,.8);outline-offset:2px;box-shadow:0 0 38px rgba(223,192,112,.35)}
+  62%{outline:2px solid rgba(223,192,112,.35);outline-offset:2px;box-shadow:0 0 18px rgba(223,192,112,.16)}
+  100%{outline:2px solid rgba(223,192,112,0);outline-offset:2px}
+}
+
 /* ---------- PRO 잠금 카드 ---------- */
 .gate-card{
   position:relative;margin:18px 0 0;padding:22px 18px 18px;border-radius:22px;

@@ -97,6 +97,90 @@
     }
   }
 
+  /* ---------------- PRO 잠금 → 결제 버튼 이동 ---------------- */
+  /* DSR 계산기와 같은 동선: PRO로 잠긴 값을 누르면 결제 버튼이 있는 카드로 부드럽게 이동하고 한 번 강조한다 */
+  var payFlashTimer = null;
+
+  function payCard() {
+    var t = $('teaser');
+    if (t && !t.hidden) return t;
+    return null;
+  }
+
+  function scrollToBlock(el) {
+    var vh = window.innerHeight || 0;
+    var rect = el.getBoundingClientRect();
+    var top = rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+    var pad = (vh && rect.height > vh - 28) ? 14 : Math.max(14, (vh - rect.height) / 2);
+    var y = Math.max(0, Math.round(top - pad));
+    try { window.scrollTo({ top: y, behavior: 'smooth' }); }
+    catch (e) { window.scrollTo(0, y); }
+  }
+
+  function flashBlock(el) {
+    if (!el) return;
+    el.classList.remove('pay-flash');
+    void el.offsetWidth;
+    el.classList.add('pay-flash');
+    clearTimeout(payFlashTimer);
+    payFlashTimer = setTimeout(function () { el.classList.remove('pay-flash'); }, 1800);
+  }
+
+  function goToPay(focusBtn) {
+    if (R.isUnlocked()) {
+      var rep = $('reportDiv');
+      if (!rep || rep.hidden) return false;
+      scrollToBlock(rep);
+      flashBlock(rep);
+      return true;
+    }
+    var card = payCard();
+    if (!card) return false;
+
+    scrollToBlock(card);
+    flashBlock(card);
+
+    if (focusBtn) {
+      var btn = $('openPayDiv');
+      if (btn && btn.focus) { try { btn.focus({ preventScroll: true }); } catch (e) { } }
+    }
+    toast('PRO 잠금 구간 · 결제하면 코드가 바로 발송됩니다 (₩' + Number(R.PRICE || 0).toLocaleString('ko-KR') + ')');
+    return true;
+  }
+
+  /* 잠긴 값만 버튼처럼 만든다 — 해제하면 다시 일반 텍스트 */
+  function syncPayTriggers() {
+    var on = !R.isUnlocked();
+    var els = document.querySelectorAll('#rNet, #rRate, #rIns, #rInsYear, #detailLock .lk-head');
+    for (var i = 0; i < els.length; i++) {
+      if (on) {
+        els[i].setAttribute('role', 'button');
+        els[i].setAttribute('tabindex', '0');
+        els[i].setAttribute('title', 'PRO 잠금 · 누르면 결제 버튼으로 이동합니다');
+      } else {
+        els[i].removeAttribute('role');
+        els[i].removeAttribute('tabindex');
+        els[i].removeAttribute('title');
+      }
+    }
+  }
+
+  function bindPayJump() {
+    var els = document.querySelectorAll('#rNet, #rRate, #rIns, #rInsYear, #detailLock .lk-head');
+    for (var i = 0; i < els.length; i++) {
+      (function (el) {
+        el.addEventListener('click', function () { goToPay(false); });
+        el.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+            ev.preventDefault();
+            goToPay(true);
+          }
+        });
+      })(els[i]);
+    }
+    syncPayTriggers();
+  }
+
   /* ---------------- 스티키 CTA ---------------- */
   function updateSticky() {
     var el = $('stickyCtaDiv');
@@ -257,6 +341,7 @@
     }
     window.addEventListener('scroll', updateSticky, { passive: true });
     window.addEventListener('resize', updateSticky);
+    bindPayJump();
     updateSticky();
   }
 
@@ -266,6 +351,7 @@
       lastC = c; lastS = S;
       if (R.isUnlocked()) paintReport(c, S);
       else paintTeaser(c, true);
+      syncPayTriggers();
       updateSticky();
     },
     openModal: openModal,
