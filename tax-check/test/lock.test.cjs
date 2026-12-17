@@ -56,6 +56,7 @@ const t = (name, cond, extra) => { if (cond) pass++; else { fail++; console.log(
   t('A PRO 배지 3개', a.d.querySelectorAll('.diag .pro-tag').length === 3, a.d.querySelectorAll('.diag .pro-tag').length);
   t('A 잠금 카드 코드 입력 존재', !!a.d.getElementById('gateCodeInput') && !!a.d.getElementById('gateCodeForm'));
   t('A 잠금 카드 CTA 금액', /3,900/.test(a.txt('openPayTop')), a.txt('openPayTop'));
+  t('A 잠금 카드 CTA = 리틀리 직링크', /litt\.ly\/moneypick__k\/sale\//.test(a.d.getElementById('openPayTop').getAttribute('href') || ''), a.d.getElementById('openPayTop').getAttribute('href'));
 
   // 금액을 넣어도 무료 화면에 항목별 금액이 새지 않는다
   a.input('psValue', '500');
@@ -73,7 +74,7 @@ const t = (name, cond, extra) => { if (cond) pass++; else { fail++; console.log(
   t('A 잘못된 코드 잠금 유지', a.w.TaxReport.isUnlocked() === false && a.d.getElementById('reportTeaser').hidden === false);
 
   // 결제 모달
-  a.click('#openPayTop');
+  a.click('#openPay');
   t('A 결제 모달 열림', a.d.getElementById('payModal').hidden === false);
   a.click('#pmClose');
   t('A 결제 모달 닫힘', a.d.getElementById('payModal').hidden === true);

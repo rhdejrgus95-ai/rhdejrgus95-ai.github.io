@@ -232,8 +232,8 @@
   eq('lock 후 다시 잠김', R.isUnlocked(), false);
 
   eq('가격 2,900', R.PRICE, 2900);
-  ok('토스 링크 금액 2,900', R.TOSS_URL.indexOf('amount=2900') > -1, R.TOSS_URL);
-  ok('토스 링크 계좌 유지', R.TOSS_URL.indexOf('accountNo=100156173735') > -1, R.TOSS_URL);
+  eq('결제 URL은 리틀리 판매 페이지', R.PAY_URL, 'https://litt.ly/moneypick__k/sale/RLcVcid');
+  ok('리틀리 링크 도메인', R.PAY_URL.indexOf('https://litt.ly/moneypick__k/sale/') === 0, R.PAY_URL);
   eq('저장 키', R.STORE_KEY, 'div.report.2026');
 
   /* ============================================================

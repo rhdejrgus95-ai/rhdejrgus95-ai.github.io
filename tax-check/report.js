@@ -10,8 +10,8 @@
   var T = global.TaxCalc;
 
   /* ---------------- 결제·잠금 설정 ---------------- */
-  /* 토스 송금 링크 — 계좌번호는 화면에 글자로 찍지 않고 이 링크의 href로만 쓴다. */
-  var TOSS_URL = 'supertoss://send?amount=3900&bank=%ED%86%A0%EC%8A%A4%EB%B1%85%ED%81%AC&accountNo=100156173735&origin=qr';
+  /* 리틀리 자동결제 상품 — 결제가 끝나면 해제 코드와 원클릭 링크가 자동 발송된다. */
+  var PAY_URL = 'https://litt.ly/moneypick__k/sale/c0PBBKi';
   var PRICE = 3900;
   var STORE_KEY = 'tax.report.2026';
 
@@ -422,7 +422,7 @@
 
   global.TaxReport = {
     PRICE: PRICE,
-    TOSS_URL: TOSS_URL,
+    PAY_URL: PAY_URL,
     STORE_KEY: STORE_KEY,
     checkCode: checkCode,
     codeFromSearch: codeFromSearch,

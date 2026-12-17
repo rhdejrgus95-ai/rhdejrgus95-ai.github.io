@@ -112,12 +112,12 @@ const t = (name, cond, extra) => { if (cond) pass++; else { fail++; console.log(
 
   /* ============ D. 결제 모달 코드 ============ */
   const e = await boot('');
-  e.click('#openPayDivDetail');
-  t('D 계산내역 잠금버튼 → 모달', e.d.getElementById('payModalDiv').hidden === false);
+  t('D 계산내역 잠금버튼 = 리틀리 직링크', /litt\.ly\/moneypick__k\/sale\//.test(e.d.getElementById('openPayDivDetail').getAttribute('href') || ''), e.d.getElementById('openPayDivDetail').getAttribute('href'));
+  e.click('#openPayDivHelp');
+  t('D 결제·코드 안내 → 모달', e.d.getElementById('payModalDiv').hidden === false);
   e.click('#pmCloseDiv');
   t('D 모달 닫힘', e.d.getElementById('payModalDiv').hidden === true);
-  e.click('#openPayDivTop');
-  t('D 모달 열림', e.d.getElementById('payModalDiv').hidden === false);
+  t('D 스티키 CTA = 리틀리 직링크', /litt\.ly\/moneypick__k\/sale\//.test(e.d.getElementById('openPayDivTop').getAttribute('href') || ''), e.d.getElementById('openPayDivTop').getAttribute('href'));
   e.input('pmCodeInputDiv', CODE_OK);
   e.submit('pmCodeFormDiv');
   await new Promise(r => setTimeout(r, 120));

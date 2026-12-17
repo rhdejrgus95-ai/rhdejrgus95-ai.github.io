@@ -392,9 +392,9 @@
 
   /* ---------------- 초기화 ---------------- */
   function init() {
-    // 결제 링크
-    var toss = $('pmTossBtn');
-    if (toss) toss.setAttribute('href', R.TOSS_URL);
+    // 결제 링크 (리틀리 자동결제)
+    var payLinks = document.querySelectorAll('.js-pay');
+    for (var pi = 0; pi < payLinks.length; pi++) payLinks[pi].setAttribute('href', R.PAY_URL);
 
     // URL ?code=... 원클릭 해제 (구매자 링크 입력 시 바로 잠금 해제)
     var urlCode = R.codeFromSearch(window.location.search);
@@ -411,7 +411,7 @@
     $('ddayTag').textContent = d > 0 ? 'D-' + d : '오늘 마감';
 
     // 모달 열기
-    ['openPay', 'openPayTop'].forEach(function (id) {
+    ['openPay'].forEach(function (id) {
       var b = $(id);
       if (b) b.addEventListener('click', openModal);
     });

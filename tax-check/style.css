@@ -343,6 +343,8 @@ input{font-family:inherit}
   font-size:14px;padding:13px 18px;
 }
 .btn:active{transform:scale(.985)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.gate-more{margin-left:6px;padding:0;border:0;background:none;color:var(--gold-hi);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .btn-gold{
   background:linear-gradient(180deg,#F0DCA9,#D6B26A);
   color:#0A0D14;

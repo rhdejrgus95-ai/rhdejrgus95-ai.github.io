@@ -200,12 +200,12 @@
 
   /* ---------------- 초기화 ---------------- */
   function wire() {
-    var toss = $('pmTossBtnDiv');
-    if (toss) toss.setAttribute('href', R.TOSS_URL);
+    var payLinks = document.querySelectorAll('.js-pay');
+    for (var p = 0; p < payLinks.length; p++) payLinks[p].setAttribute('href', R.PAY_URL);
     var priceEls = document.querySelectorAll('[data-div-price]');
     for (var i = 0; i < priceEls.length; i++) priceEls[i].textContent = '₩' + R.PRICE.toLocaleString('ko-KR');
 
-    ['openPayDiv', 'openPayDivTop'].forEach(function (id) {
+    ['openPayDivHelp'].forEach(function (id) {
       var b = $(id);
       if (b) b.addEventListener('click', openModal);
     });
@@ -248,9 +248,6 @@
         if (err) err.hidden = true;
       });
     }
-    var tBuy = $('openPayDivDetail');
-    if (tBuy) tBuy.addEventListener('click', openModal);
-
     /* URL ?code=... 원클릭 해제 */
     var urlCode = R.codeFromSearch(window.location.search);
     if (urlCode && R.checkCode(urlCode)) {
