@@ -15,8 +15,8 @@
 - 잠금 구간을 고르면 결과 영역이 잠금 카드(해제 코드 입력 + 리틀리 CTA + 무료 복귀)로 바뀌고, 개인화된 금액·DSR·LTV는 그리지 않습니다. 입력 블록은 그대로 조작할 수 있습니다.
 - 칩에는 `PRO` 배지가 붙습니다.
 - 심층 리포트 해제 코드: `LOAN2026`, `DSRPRO26` (`report.js`의 `CODES`) — 대체소득·유주택 잠금도 같은 코드를 씁니다.
-- 판매 링크: `report.js`의 `LINKS.littly` / `LINKS.kreit`에 URL을 넣으면 모달 버튼에 연결됩니다.
-- 테스트: `test/calc.test.js`(71건) · `test/dom.test.js`(36건, jsdom) · `test/lock.test.js`(50건, 무료/PRO 경계)
+- 판매 링크: `report.js`의 `LINKS.littly` = `https://litt.ly/moneypick__k/sale/hP6Mu9v`(리틀리 ₩14,900 · 11쪽 핵심요약본 PDF + 코드). 잠금 카드의 `리틀리 ₩14,900 · 코드 받기`는 이 주소로 바로 이동하고, 모달의 리틀리 버튼도 같은 곳입니다. `LINKS.kreit`는 크몽 심사 승인 후 `https://kmong.com/gig/...`로 채웁니다.
+- 테스트: `test/calc.test.js`(71건) · `test/dom.test.js`(36건, jsdom) · `test/lock.test.js`(58건, 무료/PRO 경계) — 2026-12-17 전부 통과
   ```
   deno run --allow-read test/calc.test.js
   deno run --allow-read --allow-net --allow-env test/dom.test.js

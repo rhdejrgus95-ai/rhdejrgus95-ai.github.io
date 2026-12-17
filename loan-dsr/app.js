@@ -547,7 +547,12 @@
 
     // 판매 링크 (report.js의 LINKS)
     var pmBuyNote = $('pmBuyNote');
-    if (R.LINKS.littly) { var a = $('pmLittly'); a.href = R.LINKS.littly; a.classList.remove('soon'); }
+    if (R.LINKS.littly) {
+      var a = $('pmLittly');
+      a.href = R.LINKS.littly; a.classList.remove('soon');
+      a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener');
+      if (pmBuyNote) pmBuyNote.innerHTML = '리틀리 ₩14,900은 결제 후 <b>PDF 다운로드 + 해제 코드</b>가 바로 안내됩니다. 크몽 ₩24,000은 심사 승인 후 열립니다.';
+    }
     if (R.LINKS.kreit) { var b = $('pmKreit'); b.href = R.LINKS.kreit; b.classList.remove('soon'); }
     ['pmLittly', 'pmKreit'].forEach(function (id) {
       var el = $(id);
@@ -571,7 +576,15 @@
     // 잠금 카드 (PRO 구간)
     $('gateCodeForm').addEventListener('submit', function (ev) { ev.preventDefault(); submitGateCode(); });
     $('gateCodeInput').addEventListener('input', function () { $('gateError').hidden = true; });
-    $('gatePayBtn').addEventListener('click', openModal);
+    $('gatePayBtn').addEventListener('click', function (ev) {
+      // 판매 링크가 연결되면 리틀리 결제 페이지로 바로 이동 (없으면 안내 모달)
+      if (R.LINKS.littly) {
+        ev.preventDefault();
+        window.open(R.LINKS.littly, '_blank', 'noopener');
+        return;
+      }
+      openModal();
+    });
     $('gateBackBtn').addEventListener('click', gateBack);
 
     window.addEventListener('scroll', updateSticky, { passive: true });

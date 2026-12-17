@@ -8,7 +8,7 @@
 
   // ▼ 판매 링크: 준비되면 여기에 URL을 넣으면 모달 버튼에 자동 연결됩니다.
   var LINKS = {
-    littly: '',   // 예: 'https://litt.ly/moneypick__k/sale/xxxx'
+    littly: 'https://litt.ly/moneypick__k/sale/hP6Mu9v',   // 리틀리 ₩14,900 (11p 핵심요약본 + 심층 리포트 코드)
     kreit: ''     // 예: 'https://kmong.com/gig/xxxxx'
   };
   var CODES = ['LOAN2026', 'DSRPRO26'];

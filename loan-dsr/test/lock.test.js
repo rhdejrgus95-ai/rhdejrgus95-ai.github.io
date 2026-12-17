@@ -65,9 +65,14 @@ a.submit('gateCodeForm');
 t('A 잘못된 코드 오류 표시', a.d.getElementById('gateError').hidden === false);
 t('A 잘못된 코드 잠금 유지', a.w.LoanReport.isUnlocked() === false && a.d.getElementById('resultBody').hidden === true);
 
-// 판매 CTA → 결제 모달
+// 판매 CTA → 리틀리 결제 페이지 (링크 연결 시 바로 이동)
+let opened = null;
+a.w.open = u => { opened = u; return null; };
 a.click('#gatePayBtn');
-t('A 잠금카드 CTA가 모달 열기', a.d.getElementById('payModal').hidden === false);
+t('A 잠금카드 CTA가 리틀리로 이동', opened === a.w.LoanReport.LINKS.littly, opened);
+t('A 리틀리 이동 시 모달은 열지 않음', a.d.getElementById('payModal').hidden === true);
+a.click('#openPay');
+t('A 모달 열기(잠금 해제 버튼)', a.d.getElementById('payModal').hidden === false);
 a.click('#pmClose');
 t('A 모달 닫힘', a.d.getElementById('payModal').hidden === true);
 

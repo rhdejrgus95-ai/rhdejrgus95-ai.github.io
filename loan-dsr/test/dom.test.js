@@ -97,7 +97,9 @@ t('URL 코드 자동 해제', dom2.window.LoanReport.isUnlocked() === true && do
 const dom3 = new JSDOM(html.replace(/<script[^>]*src=[^>]*><\/script>/g, ''), { url: 'https://rhdejrgus95-ai.github.io/loan-dsr/', runScripts: 'outside-only', pretendToBeVisual: true });
 dom3.window.scrollTo = () => {}; dom3.window.eval(calc); dom3.window.eval(report); dom3.window.eval(app);
 await new Promise(r => setTimeout(r, 80));
-t('Littly soon 클래스', dom3.window.document.getElementById('pmLittly').classList.contains('soon'));
+t('Littly 판매 링크 연결', !dom3.window.document.getElementById('pmLittly').classList.contains('soon')
+  && dom3.window.document.getElementById('pmLittly').getAttribute('href') === dom3.window.LoanReport.LINKS.littly
+  && /litt\.ly\/moneypick__k\/sale\//.test(dom3.window.LoanReport.LINKS.littly));
 
 console.log(`\nDOM PASS ${pass} / FAIL ${fail}`);
 if (fail) Deno.exit(1);
