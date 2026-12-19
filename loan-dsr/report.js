@@ -211,7 +211,7 @@
       + renderIncomeCompare(r)
       + renderStressTest(r)
       + renderChecklist(r)
-      + '<div class="rp-foot"><span style="font-size:11px;color:var(--muted)">2026.12.16 기준 · 머니픽 대출픽</span><button type="button" id="lockAgain">다시 잠그기</button></div>';
+      + '<div class="rp-foot"><span style="font-size:11px;color:var(--muted)">2026.12.16 기준 · 덕케이픽 대출픽</span><button type="button" id="lockAgain">다시 잠그기</button></div>';
   }
 
   root.LoanReport = {

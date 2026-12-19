@@ -343,7 +343,7 @@
 
       '<div class="drp-block"><h3><span class="num">5</span>고지</h3>' +
         '<div class="drp-notice">본 리포트는 <b>2026년 귀속 소득세법(제14조·제55조·제56조·제62조)과 2026년 건강보험료율</b>을 기준으로 입력값을 계산한 <b>참고용 자료</b>입니다. 소득공제·세액공제·외국납부세액공제·고배당기업 분리과세는 반영하지 않았습니다. <b>세무 자문이 아니며, 특정 금융상품의 매수·이전을 권유하지 않습니다.</b> 계좌 이전·매매 판단과 실제 신고는 본인이 결정하고, 정확한 세액은 홈택스 또는 세무사 상담으로 확인하세요.</div>' +
-        '<div class="drp-foot"><span>머니픽 · 배당 리셋 리포트 · ₩2,900</span><button type="button" id="lockAgainDiv">다시 잠그기</button></div>' +
+        '<div class="drp-foot"><span>덕케이픽 · 배당 리셋 리포트 · ₩2,900</span><button type="button" id="lockAgainDiv">다시 잠그기</button></div>' +
       '</div>';
 
     return html;

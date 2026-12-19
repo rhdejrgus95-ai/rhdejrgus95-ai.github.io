@@ -1,6 +1,6 @@
-# MONEYPICK 무료 계산기
+# 덕케이픽(DEOKKEYPICK) 무료 계산기
 
-머니픽(@moneypick__k)이 만든 무료 금융 계산기 모음입니다.
+덕케이픽(@deokkeypick)이 만든 무료 금융 계산기 모음입니다.
 
 - 배당·금융소득종합과세 계산기 → https://rhdejrgus95-ai.github.io/dividend/
 - 2026~2027 대출한도·대체소득 DSR 마스터 → https://rhdejrgus95-ai.github.io/loan-dsr/

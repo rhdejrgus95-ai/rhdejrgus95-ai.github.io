@@ -410,7 +410,7 @@
       '</div>' +
 
       '<div class="rp-foot">' +
-        '<span>머니픽 · 2026 절세 리포트</span>' +
+        '<span>덕케이픽 · 2026 절세 리포트</span>' +
         '<button type="button" id="lockAgain">다시 잠그기</button>' +
       '</div>';
 

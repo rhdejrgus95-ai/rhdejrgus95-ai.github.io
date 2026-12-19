@@ -558,7 +558,7 @@
       var el = $(id);
       if (el && el.classList.contains('soon')) el.addEventListener('click', function (ev) {
         ev.preventDefault();
-        toast('판매 링크 준비 중 — @moneypick__k DM으로 문의해 주세요');
+        toast('판매 링크 준비 중 — @deokkeypick DM으로 문의해 주세요');
       });
     });
 
