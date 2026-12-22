@@ -1,6 +1,6 @@
 /* ============================================================
-   report_div.js — ₩2,900 「배당 2,000만 리셋 리포트」
-   - 잠금 해제 코드는 SHA-256 해시로만 보관 (평문은 배포본에 없음)
+   report_div.js — 「배당 2,000만 리셋 리포트」(전면 무료)
+   - 2026-12-22: PRO 잠금·결제(₩2,900) 제거 — 누구나 전체 리포트를 무료로 본다.
    - 6장: 요약 3줄 → 계산 근거 → 대안 3안 → 실행 순서표 → 월별 배당 캘린더 → 고지
    의존: calc_div.js (DivCalc)
    ============================================================ */
@@ -8,129 +8,6 @@
   'use strict';
 
   var C = global.DivCalc;
-
-  /* ---------------- 결제·잠금 설정 ---------------- */
-  /* 리틀리 자동결제 상품 URL — 결제 후 코드·원클릭 링크 자동 발송 */
-  /* 리틀리 자동결제 상품 — 결제가 끝나면 해제 코드와 원클릭 링크가 자동 발송된다. */
-  var PAY_URL = 'https://litt.ly/moneypick__k/sale/RLcVcid';
-  var PRICE = 2900;
-  var STORE_KEY = 'div.report.2026';
-
-  var CODE_HASHES = [
-    'ab12433e44854b82609a227468897503f2bfc76ce293f0d0af7f0262cc9eb118',
-    'da5365bd0323dd0e7bd94467fc04dbd8bf87ad97887819680473cb2edae6e0e2',
-    '7cb0c6d1235c479102fcd0c8b6115a371ca0f0e0e545a692989d3b9fa36236e5',
-    '96337f9b4a537798cd8f570fb846943cc1805b89dedad3c9b063b6f941ec522e',
-    'ca538c60157386f8ec0fc28473673a9846c9d61e161d03c3c89a9bbffa261abe',
-    'f1938d70821128c4444cab06c532c7461092c7822ba16af7543f3b8f81bfbcde',
-    'cc40bad09ed75a949363fd847c2f8f457f8596d8f09d5db0c8b3a25252968cbe',
-    'd8e98dfa18c0b380b297ff739d106b6448808e7bce703b1209fb1cad6735c75d',
-    'dcb976d97f09a0d30cdb300d0fec8c9162791ec18bcd8cd22e2f4cbd8ded9508',
-    '0a97dc4873089671afb362d4e3c753d13396aa6f81729e8f6466eb414a9a2c46'
-  ];
-
-  /* ---------------- SHA-256 (의존성 없는 구현) ---------------- */
-  var K256 = [
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
-  ];
-
-  function sha256(text) {
-    var bytes = [];
-    for (var i = 0; i < text.length; i++) {
-      var c = text.charCodeAt(i);
-      if (c < 0x80) bytes.push(c);
-      else if (c < 0x800) { bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63)); }
-      else { bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
-    }
-    var bitLen = bytes.length * 8;
-    bytes.push(0x80);
-    while (bytes.length % 64 !== 56) bytes.push(0);
-    var hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
-    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
-    bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
-
-    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-    var w = new Array(64);
-    var rotr = function (x, n) { return (x >>> n) | (x << (32 - n)); };
-
-    for (var off = 0; off < bytes.length; off += 64) {
-      for (var t = 0; t < 16; t++) {
-        w[t] = (bytes[off + t * 4] << 24) | (bytes[off + t * 4 + 1] << 16) |
-          (bytes[off + t * 4 + 2] << 8) | bytes[off + t * 4 + 3];
-      }
-      for (t = 16; t < 64; t++) {
-        var s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
-        var s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
-        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
-      }
-      var a = H[0], b = H[1], c2 = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
-      for (t = 0; t < 64; t++) {
-        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-        var ch = (e & f) ^ (~e & g);
-        var t1 = (h + S1 + ch + K256[t] + w[t]) | 0;
-        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-        var mj = (a & b) ^ (a & c2) ^ (b & c2);
-        var t2 = (S0 + mj) | 0;
-        h = g; g = f; f = e; e = (d + t1) | 0;
-        d = c2; c2 = b; b = a; a = (t1 + t2) | 0;
-      }
-      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c2) | 0; H[3] = (H[3] + d) | 0;
-      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
-    }
-    var hex = '';
-    for (var k = 0; k < 8; k++) hex += ('00000000' + (H[k] >>> 0).toString(16)).slice(-8);
-    return hex;
-  }
-
-  function normalizeCode(raw) {
-    return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  }
-
-  function checkCode(raw) {
-    var n = normalizeCode(raw);
-    if (n.length < 8) return false;
-    var h = sha256(n);
-    for (var i = 0; i < CODE_HASHES.length; i++) if (CODE_HASHES[i] === h) return true;
-    return false;
-  }
-
-  function isUnlocked() {
-    try { return global.localStorage.getItem(STORE_KEY) === '1'; } catch (e) { return false; }
-  }
-  function unlock() {
-    try { global.localStorage.setItem(STORE_KEY, '1'); } catch (e) { }
-    return true;
-  }
-  function lock() {
-    try { global.localStorage.removeItem(STORE_KEY); } catch (e) { }
-  }
-
-  /* ---------------- ?code= 원클릭 해제 ----------------
-     판매 메시지 링크 예) https://rhdejrgus95-ai.github.io/dividend/?code=DIV-2026-XXXX-XXXX
-     주소의 코드는 해제 직후 지운다(새로고침·공유 시 코드가 남지 않도록). */
-  function codeFromSearch(search) {
-    var m = /[?&]code=([^&#]*)/.exec(String(search || ''));
-    if (!m) return '';
-    var raw = m[1].replace(/\+/g, ' ');
-    try { return decodeURIComponent(raw); } catch (e) { return raw; }
-  }
-  function stripCodeFromUrl() {
-    try {
-      if (!global.history || !global.history.replaceState || !global.location) return;
-      var search = global.location.search || '';
-      if (!/[?&]code=/i.test(search)) return;
-      var kept = search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^code=/i.test(p); });
-      var url = (global.location.pathname || '') + (kept.length ? '?' + kept.join('&') : '') + (global.location.hash || '');
-      global.history.replaceState(null, '', url);
-    } catch (e) { }
-  }
 
   /* ---------------- 리포트 전용 스타일 ---------------- */
   var CSS = [
@@ -343,25 +220,13 @@
 
       '<div class="drp-block"><h3><span class="num">5</span>고지</h3>' +
         '<div class="drp-notice">본 리포트는 <b>2026년 귀속 소득세법(제14조·제55조·제56조·제62조)과 2026년 건강보험료율</b>을 기준으로 입력값을 계산한 <b>참고용 자료</b>입니다. 소득공제·세액공제·외국납부세액공제·고배당기업 분리과세는 반영하지 않았습니다. <b>세무 자문이 아니며, 특정 금융상품의 매수·이전을 권유하지 않습니다.</b> 계좌 이전·매매 판단과 실제 신고는 본인이 결정하고, 정확한 세액은 홈택스 또는 세무사 상담으로 확인하세요.</div>' +
-        '<div class="drp-foot"><span>덕케이픽 · 배당 리셋 리포트 · ₩2,900</span><button type="button" id="lockAgainDiv">다시 잠그기</button></div>' +
+        '<div class="drp-foot"><span>덕케이픽 · 배당 리셋 리포트 · 무료</span></div>' +
       '</div>';
 
     return html;
   }
 
   global.DivReport = {
-    PRICE: PRICE,
-    PAY_URL: PAY_URL,
-    STORE_KEY: STORE_KEY,
-    CODE_HASHES: CODE_HASHES,
-    normalizeCode: normalizeCode,
-    sha256: sha256,
-    checkCode: checkCode,
-    codeFromSearch: codeFromSearch,
-    stripCodeFromUrl: stripCodeFromUrl,
-    isUnlocked: isUnlocked,
-    unlock: unlock,
-    lock: lock,
     render: render
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.DivReport;

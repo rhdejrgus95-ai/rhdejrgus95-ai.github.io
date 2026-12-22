@@ -1,25 +1,10 @@
 /* ============================================================
-   report.js — 심층 리포트 3종 렌더 · 잠금 해제 코드
+   report.js — 심층 리포트 3종 렌더 (전면 무료)
+   - 2026-12-22: PRO 잠금·결제(₩14,900)·해제 코드 제거 — 누구나 리포트 3종을 무료로 본다.
    ============================================================ */
 (function (root) {
   'use strict';
   var L = root.LoanCalc;
-  var KEY = 'mp_loan_dsr_pro_v1';
-
-  // ▼ 판매 링크: 준비되면 여기에 URL을 넣으면 모달 버튼에 자동 연결됩니다.
-  var LINKS = {
-    littly: 'https://litt.ly/moneypick__k/sale/hP6Mu9v',   // 리틀리 ₩14,900 (11p 핵심요약본 + 심층 리포트 코드)
-    kreit: ''     // 예: 'https://kmong.com/gig/xxxxx'
-  };
-  var CODES = ['LOAN2026', 'DSRPRO26'];
-
-  function normCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-  function checkCode(v) { return CODES.indexOf(normCode(v)) !== -1; }
-  function isUnlocked() {
-    try { return root.localStorage && root.localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
-  }
-  function unlock() { try { root.localStorage && root.localStorage.setItem(KEY, '1'); } catch (e) { } }
-  function lock() { try { root.localStorage && root.localStorage.removeItem(KEY); } catch (e) { } }
 
   /* ---------- 포맷 ---------- */
   function roundMan(n) { return Math.round(Number(n || 0) / 10000) * 10000; }
@@ -207,16 +192,14 @@
 
   /* ---------- 전체 ---------- */
   function render(r) {
-    return '<div class="rp-head"><p class="rp-kicker">DSR PRO REPORT · UNLOCKED</p><h2 class="rp-title">내 조건 심층 리포트 <em>3종</em></h2></div>'
+    return '<div class="rp-head"><p class="rp-kicker">DSR REPORT · 무료</p><h2 class="rp-title">내 조건 심층 리포트 <em>3종</em></h2></div>'
       + renderIncomeCompare(r)
       + renderStressTest(r)
       + renderChecklist(r)
-      + '<div class="rp-foot"><span style="font-size:11px;color:var(--muted)">2026.12.16 기준 · 덕케이픽 대출픽</span><button type="button" id="lockAgain">다시 잠그기</button></div>';
+      + '<div class="rp-foot"><span style="font-size:11px;color:var(--muted)">2026.12.16 기준 · 덕케이픽 대출픽 · 무료</span></div>';
   }
 
   root.LoanReport = {
-    KEY: KEY, CODES: CODES, LINKS: LINKS,
-    normCode: normCode, checkCode: checkCode, isUnlocked: isUnlocked, unlock: unlock, lock: lock,
     fmtEok: fmtEok, fmtEokShort: fmtEokShort, fmtWon: fmtWon, fmtManWon: fmtManWon, fmtPct: fmtPct, fmtNum: fmtNum, esc: esc,
     render: render, renderIncomeCompare: renderIncomeCompare, renderStressTest: renderStressTest, renderChecklist: renderChecklist
   };

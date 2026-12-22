@@ -344,7 +344,7 @@
 
   <header>
     <div class="logo"><img src="../deokkeypick_logo.png" alt="덕케이픽 로고" width="28" height="28" style="border-radius:7px;vertical-align:-6px;margin-right:7px">덕<b>케이픽</b></div>
-    <div class="badge">2026년 귀속 기준</div>
+    <div class="badge">무료 · 2026년 귀속 기준</div>
   </header>
 
   <div class="title">배당 · 금융소득종합과세 계산기</div>
@@ -472,14 +472,6 @@
       <summary>계산 내역</summary>
       <div class="rows" id="detailRows"></div>
     </details>
-    <div class="lock-panel" id="detailLock" hidden>
-      <div class="lk-head">
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7.5 10V7.8a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-        계산 과정(PRO) — 배당가산 · 비교과세 · 배당세액공제
-      </div>
-      <p class="lk-sub">어느 항목이 세금을 바꿨는지, 어떻게 배치하면 줄어드는지까지 리포트에서 볼 수 있습니다.</p>
-      <a class="lk-btn js-pay" id="openPayDivDetail" href="https://litt.ly/moneypick__k/sale/RLcVcid" target="_blank" rel="noopener">₩2,900 · 바로 결제하고 즉시 해제</a>
-    </div>
   </div>
 
   <!-- 4. 건보료 -->
@@ -510,32 +502,8 @@
     <div id="insBox"></div>
   </div>
 
-  <!-- 4.5 잠금 티저 (조건 충족 시에만 노출) -->
-  <section class="teaser" id="teaser" hidden aria-label="배당 리셋 리포트 안내">
-    <div class="teaser-head">
-      <span class="teaser-badge warn" id="teaserBadge">한도 임박</span>
-      <span class="teaser-lock">
-        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7.5 10V7.8a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-        내 숫자로 만든 리포트
-      </span>
-    </div>
-    <p class="teaser-hl" id="teaserHeadline"></p>
-    <p class="teaser-sub" id="teaserSub"></p>
-    <ul class="teaser-list" id="teaserList"></ul>
-    <div class="teaser-pay">
-      <div class="teaser-price"><span>배당 2,000만 리셋 리포트 · 6장</span><b data-div-price>₩2,900</b></div>
-      <a class="btn-gold js-pay" id="openPayDiv" href="https://litt.ly/moneypick__k/sale/RLcVcid" target="_blank" rel="noopener">₩2,900 · 바로 결제</a>
-    </div>
-    <form class="teaser-form" id="teaserCodeForm" novalidate>
-      <input id="teaserCodeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="잠금 해제 코드" aria-label="잠금 해제 코드">
-      <button type="submit">코드로 열기</button>
-    </form>
-    <p class="teaser-err" id="teaserCodeError" role="alert" hidden></p>
-    <p class="teaser-note">한 번 열면 이 브라우저에서는 계속 볼 수 있습니다 · <button type="button" class="teaser-more" id="openPayDivHelp">결제·코드 안내</button></p>
-  </section>
-
-  <!-- 잠금 해제된 리포트 -->
-  <section id="reportDiv" hidden aria-label="배당 2,000만 리셋 리포트"></section>
+  <!-- 배당 2,000만 리셋 리포트 (전면 무료) -->
+  <section id="reportDiv" aria-label="배당 2,000만 리셋 리포트"></section>
 
   <!-- 5. tips -->
   <div class="card">
@@ -551,36 +519,6 @@
     </ul>
   </div>
 
-  <!-- 올인원 시트 업셀 -->
-  <section class="up-sheet" aria-label="2026 연말 절세·배당 올인원 시트 안내">
-    <style>
-      .up-sheet{margin:18px 0 4px;padding:20px 18px 18px;border:1px solid #4A411F;border-radius:16px;background:linear-gradient(160deg,rgba(245,197,24,.10),rgba(26,27,31,.85) 55%,#141518)}
-      .up-sheet .up-kicker{margin:0 0 8px;font-size:10.5px;letter-spacing:.16em;color:var(--gold);font-weight:700}
-      .up-sheet h2{margin:0 0 8px;font-size:18px;line-height:1.35;color:var(--white);font-weight:800;letter-spacing:-.02em}
-      .up-sheet h2 em{font-style:normal;color:var(--gold-soft)}
-      .up-sheet .up-desc{margin:0 0 13px;font-size:13.5px;line-height:1.6;color:var(--gray)}
-      .up-sheet ul{margin:0 0 15px;padding:0;list-style:none;display:grid;gap:7px}
-      .up-sheet li{position:relative;padding-left:16px;font-size:13px;color:var(--gray2)}
-      .up-sheet li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
-      .up-sheet .up-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:#171203;font-size:15px;font-weight:800;text-decoration:none}
-      .up-sheet .up-btn:active{transform:scale(.985)}
-      .up-sheet .up-note{margin:9px 0 0;text-align:center;font-size:11.5px;color:var(--gray2)}
-    </style>
-    <p class="up-kicker">ALL-IN-ONE · 2026</p>
-    <h2>계산은 여기까지, <em>실행은 파일 하나로</em></h2>
-    <p class="up-desc">배당 2,000만·건보료 계산이 끝났다면, 12월에 할 일은 순서표대로. 연말 절세·배당·건보료·DSR을 한 파일에서 정리하는 엑셀 4시트 + PDF 12페이지입니다.</p>
-    <ul>
-      <li>엑셀 4시트 — 절세·환급 / 배당·건보료 / DSR / 12~5월 캘린더</li>
-      <li>2,000만 초과분 합산 vs 비교과세·고배당 분리과세 비교까지</li>
-      <li>PDF 실전 가이드 12페이지 (출력용 체크리스트 포함)</li>
-    </ul>
-    <a class="up-btn" href="https://litt.ly/moneypick__k/sale/ApVIoEp" target="_blank" rel="noopener">
-      <span>2026 연말 절세·배당 올인원 시트 · 12,900원</span>
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
-    <p class="up-note">정가 19,900원 → 35% 할인 · 리틀리 판매 페이지에서 카드로 결제합니다</p>
-  </section>
-
   <button class="reset" id="resetBtn">입력값 초기화</button>
 
   <footer>
@@ -595,74 +533,10 @@
   </footer>
 </div>
 
-<!-- 스티키 CTA -->
-<div class="sticky-cta-d" id="stickyCtaDiv" hidden>
-  <div class="in">
-    <div class="l"><span>배당 2,000만 리셋 리포트</span><b data-div-price>₩2,900</b></div>
-    <a class="btn-gold js-pay" id="openPayDivTop" href="https://litt.ly/moneypick__k/sale/RLcVcid" target="_blank" rel="noopener">₩2,900 · 바로 결제</a>
-  </div>
-</div>
-
-<!-- 결제 · 잠금 해제 모달 -->
-<div class="pm-d" id="payModalDiv" hidden>
-  <div class="pm-backdrop" data-pm-close-div></div>
-  <div class="pm-sheet" role="dialog" aria-modal="true" aria-labelledby="pmTitleDiv">
-    <div class="pm-head-d">
-      <div>
-        <p class="pm-kicker-d">REPORT · 2026</p>
-        <h2 class="pm-title-d" id="pmTitleDiv">배당 2,000만 리셋 리포트</h2>
-      </div>
-      <button type="button" class="pm-close-d" id="pmCloseDiv" aria-label="닫기">✕</button>
-    </div>
-
-    <p class="pm-lead">결제하면 코드가 바로 옵니다. <b>₩2,900</b> 한 번, 코드 한 번.</p>
-
-    <div class="pm-includes">
-      <span>대안 3안 비교</span>
-      <span>12월·1월·5월 실행 순서</span>
-      <span>내 종목 월별 배당 캘린더</span>
-    </div>
-
-    <section class="pm-step">
-      <div class="pm-step-d"><span>STEP 1</span><h3>리틀리에서 결제</h3></div>
-      <p>아래 버튼을 누르면 리틀리 결제 페이지가 열립니다. 카드·카카오페이·네이버페이로 <b>2,900원</b>을 결제해 주세요.</p>
-      <a class="pm-toss js-pay" id="pmPayBtnDiv" href="https://litt.ly/moneypick__k/sale/RLcVcid" target="_blank" rel="noopener">
-        <span>₩2,900 · 리틀리에서 바로 결제</span>
-        <span aria-hidden="true">→</span>
-      </a>
-      <p class="pm-mini">결제가 끝나면 해제 코드와 원클릭 열기 링크가 자동으로 발송됩니다.</p>
-    </section>
-
-    <section class="pm-step">
-      <div class="pm-step-d"><span>STEP 2</span><h3>코드 확인</h3></div>
-      <p>결제 완료 화면과 리틀리 <b>전달 메시지</b>로 코드와 원클릭 링크가 발송됩니다. 메시지를 못 받으셨다면 <b>@deokkeypick</b> DM으로 결제자명을 보내 주세요.</p>
-      <a class="pm-ig" href="https://ig.me/m/deokkeypick" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.2" cy="6.9" r="1.1" fill="currentColor"/></svg>
-        <span>@deokkeypick DM 보내기</span>
-      </a>
-      <p class="pm-mini">결제 직후 자동 발송되며, 보통 1분 안에 도착합니다.</p>
-    </section>
-
-    <section class="pm-step">
-      <div class="pm-step-d"><span>STEP 3</span><h3>잠금 해제</h3></div>
-      <p>받은 코드를 그대로 입력해 주세요. 한 번 열면 이 브라우저에서는 계속 열려 있습니다.</p>
-      <form class="pm-form" id="pmCodeFormDiv" novalidate>
-        <input id="pmCodeInputDiv" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DIV-2026-XXXX-XXXX" aria-label="잠금 해제 코드">
-        <button type="submit">잠금 해제</button>
-      </form>
-      <p class="pm-err" id="pmErrorDiv" role="alert" hidden></p>
-    </section>
-
-    <p class="pm-foot-d">결제·코드 문의는 같은 DM으로 주세요. 코드는 1인 1회 사용을 원칙으로 합니다. 단순 정보 제공 상품으로 청약철회가 제한될 수 있습니다.</p>
-  </div>
-</div>
-
-<div class="toast-d" id="toastDiv" role="status" aria-live="polite"></div>
-
 <script src="./calc_div.js?v=20261217d"></script>
-<script src="./report_div.js?v=20261217e"></script>
+<script src="./report_div.js?v=20261222a"></script>
 <script src="./presets_div.js?v=20261215c"></script>
-<script src="./app_div.js?v=20261217d"></script>
+<script src="./app_div.js?v=20261222a"></script>
 <script>
 (function(){
   "use strict";
@@ -740,36 +614,23 @@
     exEl.className = "v mnum" + (c.over > 0 ? " red" : "");
   }
 
-  /* 무료/유료 경계: 계산 과정 · 세후 실수령 · 건보료 금액은 PRO 잠금 */
-  function lockedNow(){
-    return !(window.DivReport && window.DivReport.isUnlocked());
-  }
-
   function renderTax(c){
-    var locked = lockedNow();
     document.getElementById("rWithhold").textContent = won(c.withheld + Math.round(c.withheld * LOCAL));
     document.getElementById("rExtra").textContent = c.refund ? ("-" + won(Math.abs(c.extra + c.extraLocal))) : won(c.extra + c.extraLocal);
     var sub = document.getElementById("rExtraSub");
     if (c.fin <= LIMIT) { sub.textContent = "신고 대상 아님 · 원천징수로 종결"; }
     else if (c.refund) { sub.textContent = "비교과세로 환급 예상"; }
     else if (c.extra === 0) { sub.textContent = "비교과세로 추가 납부 0원 · 신고는 필요"; }
-    else if (locked) { sub.textContent = "소득세 + 지방소득세 · 계산 과정은 PRO"; }
     else { sub.textContent = "소득세 " + won(c.extra) + " + 지방세 " + won(c.extraLocal); }
 
     var netEl = document.getElementById("rNet"), netSub = document.getElementById("rNetSub");
     var rateEl = document.getElementById("rRate");
-    if (locked) {
-      netEl.textContent = "PRO"; netEl.className = "v mnum lock";
-      netSub.textContent = "잠금 해제 후 표시";
-      rateEl.textContent = "PRO"; rateEl.className = "v mnum lock";
-    } else {
-      netEl.textContent = won(c.net); netEl.className = "v mnum";
-      netSub.textContent = "세전 " + won(c.fin) + " − 세금 " + won(c.totalTax);
-      var rate = c.fin > 0 ? (c.totalTax / c.fin * 100) : 0;
-      rateEl.textContent = rate.toFixed(1) + "%"; rateEl.className = "v mnum";
-    }
+    netEl.textContent = won(c.net); netEl.className = "v mnum";
+    netSub.textContent = "세전 " + won(c.fin) + " − 세금 " + won(c.totalTax);
+    var rate = c.fin > 0 ? (c.totalTax / c.fin * 100) : 0;
+    rateEl.textContent = rate.toFixed(1) + "%"; rateEl.className = "v mnum";
 
-    /* alert — 종합과세 대상 여부와 추가 납부액은 무료(핵심 결과) */
+    /* alert — 종합과세 대상 여부와 추가 납부액 */
     var box = document.getElementById("alertBox");
     if (c.fin <= LIMIT) {
       box.innerHTML = '<div class="alert ok"><i>OK</i><div>아직 2,000만원 이하입니다. 받을 때 떼는 <b>15.4%</b>로 세금이 끝나고, 5월에 따로 신고할 필요가 없습니다.</div></div>';
@@ -779,22 +640,7 @@
       box.innerHTML = '<div class="alert over"><i>!</i><div>2,000만원 초과분 <b>' + won(c.over) + '</b>이 다른 소득과 합산됩니다. 5월에 <b>' + won(c.extra + c.extraLocal) + '</b>을 더 내야 할 것으로 보입니다.</div></div>';
     }
 
-    /* 상세 계산 — PRO 잠금 (잠금 상태에서는 금액을 DOM에 그리지 않는다) */
-    var det = document.getElementById("detailBox");
-    var lk = document.getElementById("detailLock");
-    if (det && lk) {
-      if (locked) {
-        det.hidden = true;
-        det.open = false;
-        document.getElementById("detailRows").innerHTML = "";
-        lk.hidden = false;
-      } else {
-        det.hidden = false;
-        lk.hidden = true;
-      }
-    }
-    if (locked) return;
-
+    /* 상세 계산 — 항상 모두 공개 */
     var rows = [
       ["금융소득 합계(세전)", won(c.fin)],
       ["2,000만원 초과분", won(c.over)],
@@ -816,15 +662,9 @@
   }
 
   function renderIns(c){
-    var locked = lockedNow();
     var insEl = document.getElementById("rIns"), insYearEl = document.getElementById("rInsYear");
-    if (locked) {
-      insEl.textContent = "PRO"; insEl.className = "v mnum lock";
-      insYearEl.textContent = "PRO"; insYearEl.className = "v mnum lock";
-    } else {
-      insEl.textContent = won(c.insMonth); insEl.className = "v mnum";
-      insYearEl.textContent = won(c.insMonth * 12); insYearEl.className = "v mnum";
-    }
+    insEl.textContent = won(c.insMonth); insEl.className = "v mnum";
+    insYearEl.textContent = won(c.insMonth * 12); insYearEl.className = "v mnum";
     var box = document.getElementById("insBox");
     var t = c.insType;
     if (t === "none") {
@@ -833,9 +673,7 @@
     }
     if (t === "employee") {
       if (c.fin > LIMIT) {
-        box.innerHTML = locked
-          ? '<div class="alert warn"><i>i</i><div>직장가입자는 <b>보수 외 소득 2,000만원 초과분</b>에 소득월액보험료가 붙습니다(본인 전액 부담 · 급여 보험료와 별도). 초과분과 예상 월 보험료는 <b>리포트</b>에서 확인할 수 있습니다.</div></div>'
-          : '<div class="alert warn"><i>i</i><div>직장가입자는 <b>보수 외 소득 2,000만원 초과분</b>에 소득월액보험료가 붙습니다. 초과분(' + won(c.over) + ')을 12로 나눈 뒤 7.19%를 적용한 금액이며, <b>본인이 전액 부담</b>합니다. 급여 보험료와 별도입니다.</div></div>';
+        box.innerHTML = '<div class="alert warn"><i>i</i><div>직장가입자는 <b>보수 외 소득 2,000만원 초과분</b>에 소득월액보험료가 붙습니다. 초과분(' + won(c.over) + ')을 12로 나눈 뒤 7.19%를 적용한 금액이며, <b>본인이 전액 부담</b>합니다. 급여 보험료와 별도입니다.</div></div>';
       } else {
         box.innerHTML = '<div class="alert ok"><i>OK</i><div>보수 외 소득이 2,000만원 이하라면 <b>소득월액보험료는 0원</b>입니다. 다만 이자·배당이 1,000만원을 넘으면 보험료 산정 소득에 포함되니, 다른 소득과 합쳐 2,000만원을 넘는지 확인하세요.</div></div>';
       }
@@ -912,7 +750,7 @@
     renderTax(c);
     renderIns(c);
     updateHoldSum();
-    /* 잠금 티저 · 리포트 (app_div.js) */
+    /* 배당 2,000만 리셋 리포트 (app_div.js) */
     if (window.DivApp) window.DivApp.update(c, S);
   }
 

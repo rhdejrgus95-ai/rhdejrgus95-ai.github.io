@@ -1,5 +1,5 @@
 /* ============================================================
-   div.test.js — 배당 계산기 단위 테스트 (계산 · 티저 조건 · 해제 코드 · 리포트)
+   div.test.js — 배당 계산기 단위 테스트 (계산 · 티저 조건 · 리포트)
    실행: python3 work/dividend_tests/run.py  (quickjs)
    결과: globalThis.__RESULTS = {total, pass, fail, failures[]}
    ============================================================ */
@@ -8,8 +8,6 @@
 
   var C = globalThis.DivCalc;
   var R = globalThis.DivReport;
-  var CODES = globalThis.__CODES || [];
-  var RETIRED = globalThis.__RETIRED || [];   // 폐기(노출·판매 금지) 코드 — 로컬 러너가 주입
 
   var results = [];
   function ok(name, cond, detail) {
@@ -199,63 +197,6 @@
   ok('near(건보 없음) 티저 불릿 3개', teaserOf(st(15000000)).bullets.length === 3,
     teaserOf(st(15000000)).bullets.length);
   eq('안전 구간 badge', teaserOf(st(5000000)).badgeClass, 'ok');
-
-  /* ============================================================
-     4) 해제 코드 검증
-     ============================================================ */
-  ok('코드 목록 로드', CODES.length > 0, CODES.length);
-  eq('해시 개수 = 판매 코드 수', R.CODE_HASHES.length, CODES.length);
-
-  var uniq = {}, dupe = false;
-  R.CODE_HASHES.forEach(function (h) {
-    if (uniq[h]) dupe = true;
-    uniq[h] = 1;
-    if (!/^[0-9a-f]{64}$/.test(h)) dupe = true;
-  });
-  eq('해시 모두 64자 hex·중복 없음', dupe, false);
-
-  CODES.forEach(function (c) {
-    eq('발급 코드 #' + c.no + ' 해시 일치', R.sha256(c.norm), c.sha256);
-    eq('발급 코드 #' + c.no + ' 통과', R.checkCode(c.code), true);
-  });
-  eq('소문자·공백 입력도 통과', R.checkCode(' ' + CODES[0].code.toLowerCase() + ' '), true);
-  eq('하이픈 없이 입력해도 통과', R.checkCode(CODES[0].norm), true);
-  eq('틀린 코드 거부', R.checkCode('DIV-2026-AAAA-AAAA'), false);
-  eq('짧은 코드 거부', R.checkCode('DIV'), false);
-  eq('빈 값 거부', R.checkCode(''), false);
-  eq('평문 코드는 페이지 소스에 없음',
-    R.CODE_HASHES.indexOf(CODES[0].code) === -1, true);
-
-  /* 폐기 코드는 실제로 거부되는가 (노출된 테스트·검증용 코드) */
-  if (RETIRED.length) {
-    RETIRED.forEach(function (c) {
-      eq('폐기 코드 #' + c.no + ' 거부', R.checkCode(c.code), false);
-      eq('폐기 코드 #' + c.no + ' 해시 미등재', R.CODE_HASHES.indexOf(c.sha256), -1);
-    });
-  } else {
-    console.log('  (폐기 코드 미주입 — 거부 검증 생략)');
-  }
-
-  eq('초기 잠금 상태', R.isUnlocked(), false);
-  R.unlock();
-  eq('unlock 후 열림', R.isUnlocked(), true);
-  R.lock();
-  eq('lock 후 다시 잠김', R.isUnlocked(), false);
-
-  eq('가격 2,900', R.PRICE, 2900);
-  eq('결제 URL은 리틀리 판매 페이지', R.PAY_URL, 'https://litt.ly/moneypick__k/sale/RLcVcid');
-  ok('리틀리 링크 도메인', R.PAY_URL.indexOf('https://litt.ly/moneypick__k/sale/') === 0, R.PAY_URL);
-  eq('저장 키', R.STORE_KEY, 'div.report.2026');
-
-  /* ============================================================
-     4-1) ?code= 원클릭 해제 — 주소에서 코드 추출
-     ============================================================ */
-  eq('URL 코드 추출', R.codeFromSearch('?code=DIV-2026-XXXX-YYYY'), 'DIV-2026-XXXX-YYYY');
-  eq('URL 코드 없음', R.codeFromSearch(''), '');
-  eq('URL 코드 없음(null)', R.codeFromSearch(null), '');
-  eq('URL 다른 파라미터 혼재', R.codeFromSearch('?utm=ig&code=DIV-2026-XXXX-YYYY&x=1'), 'DIV-2026-XXXX-YYYY');
-  eq('URL 인코딩 코드', R.codeFromSearch('?code=DIV%2D2026%2DXXXX%2DYYYY'), 'DIV-2026-XXXX-YYYY');
-  eq('URL 코드로 바로 해제 가능', R.checkCode(R.codeFromSearch('?code=' + CODES[2].code)), true);
 
   /* ============================================================
      5) 리포트 (6장 구성·계산·캘린더)

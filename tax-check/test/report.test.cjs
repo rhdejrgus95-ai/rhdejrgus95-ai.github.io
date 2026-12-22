@@ -40,37 +40,6 @@ ok('man 포맷', R.fmt.man(9000000) === '900만원', R.fmt.man(9000000));
 ok('D-day 숫자', typeof R.fmt.daysLeft() === 'number');
 ok('마지막 매도일이 12월', R.fmt.lastSellDate().getMonth() === 11, R.fmt.fmtDate(R.fmt.lastSellDate()));
 
-// 코드 검증 — 실제 코드는 공개 파일에 쓰지 않는다(환경변수 TAX_CODE로 주입)
-const SAMPLE = process.env.TAX_CODE || '';
-if (SAMPLE) {
-  ok('실코드 통과', R.checkCode(SAMPLE) === true);
-  ok('소문자·구분자 무시', R.checkCode(' ' + SAMPLE.toLowerCase().replace(/-/g, ' ') + ' ') === true);
-} else {
-  console.log('  (TAX_CODE 미설정 — 실코드 검증 생략)');
-}
-
-// 폐기 코드 거부 — 로컬 러너가 환경변수 TAX_RETIRED(JSON 배열)로 주입, 공개 파일엔 코드·해시 없음
-let RETIRED = [];
-try { RETIRED = JSON.parse(process.env.TAX_RETIRED || '[]'); } catch (e) { RETIRED = []; }
-if (RETIRED.length) {
-  RETIRED.forEach(c => ok('폐기 코드 #' + c.no + ' 거부', R.checkCode(c.code) === false,
-    R.checkCode(c.code)));
-} else {
-  console.log('  (TAX_RETIRED 미설정 — 폐기 코드 거부 검증 생략)');
-}
-ok('가짜 코드 거부', R.checkCode('TAX-2026-AAAA-AAAA') === false);
-ok('짧은 코드 거부', R.checkCode('TAX') === false);
-ok('마스터 코드 없음', R.checkCode('TAX-MASTER-2026') === false);
-
-// ?code= 원클릭 해제 — 주소에서 코드 추출
-ok('URL 코드 추출', R.codeFromSearch('?code=TAX-2026-XXXX-YYYY') === 'TAX-2026-XXXX-YYYY');
-ok('URL 코드 없음', R.codeFromSearch('') === '' && R.codeFromSearch(null) === '');
-ok('URL 다른 파라미터 혼재', R.codeFromSearch('?utm=ig&code=TAX-2026-XXXX-YYYY&x=1') === 'TAX-2026-XXXX-YYYY');
-ok('URL 인코딩 코드', R.codeFromSearch('?code=TAX%2D2026%2DXXXX%2DYYYY') === 'TAX-2026-XXXX-YYYY');
-if (SAMPLE) {
-  ok('URL 코드로 바로 해제 가능', R.checkCode(R.codeFromSearch('?code=' + encodeURIComponent(SAMPLE))) === true);
-}
-
 // 개인화 확인: 입력이 리포트 본문에 반영되는가
 const r1 = T.compute(scenarios[1].s);
 const h1 = R.render(scenarios[1].s, r1);

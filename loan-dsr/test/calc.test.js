@@ -105,11 +105,5 @@ for (const t of targets) {
   eq('render no undefined', /undefined/.test(html), false);
   eq('render no null', />null|:null|null</.test(html), false);
 }
-// 코드 검증
-eq('code LOAN2026', R.checkCode('loan2026'), true);
-eq('code DSRPRO26', R.checkCode('DSR-PRO-26'), true);
-eq('code 정규화', R.normCode(' loan-2026 '), 'LOAN2026');
-eq('code invalid', R.checkCode('LOAN2025'), false);
-
 console.log(`\nPASS ${pass} / FAIL ${fail}`);
 if (fail) Deno.exit(1);
